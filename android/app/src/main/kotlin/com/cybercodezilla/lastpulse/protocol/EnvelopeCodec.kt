@@ -445,6 +445,38 @@ object EnvelopeCodec {
         return CanonicalJson.canonicalBytes(obj)
     }
 
+    fun canonicalRosterAckBytes(
+        missionId: String,
+        rosterVersion: Int,
+        receiverKeyId: String,
+        committedAtEpochS: Long
+    ): ByteArray {
+        val obj = buildJsonObject {
+            put("committedAtEpochS", committedAtEpochS)
+            put("missionId", missionId)
+            put("receiverKeyId", receiverKeyId)
+            put("rosterVersion", rosterVersion)
+        }
+        return CanonicalJson.canonicalBytes(obj)
+    }
+
+    fun canonicalPeerStatusBytes(payload: PeerStatusPayload): ByteArray {
+        val obj = buildJsonObject {
+            if (payload.chargePercent == null) put("chargePercent", JsonNull) else put("chargePercent", payload.chargePercent)
+            if (payload.csiScore == null) put("csiScore", JsonNull) else put("csiScore", payload.csiScore)
+            put("isSynthetic", payload.isSynthetic)
+            if (payload.latestRouteRevisionId == null) put("latestRouteRevisionId", JsonNull) else put("latestRouteRevisionId", payload.latestRouteRevisionId)
+            put("missionId", payload.missionId)
+            put("quality", payload.quality)
+            put("sampleAgeS", payload.sampleAgeS)
+            put("senderKeyId", payload.senderKeyId)
+            put("sessionSeq", payload.sessionSeq)
+            put("stressState", payload.stressState)
+            if (payload.tempC == null) put("tempC", JsonNull) else put("tempC", payload.tempC.toString())
+        }
+        return CanonicalJson.canonicalBytes(obj)
+    }
+
     fun canonicalRosterSigningBytes(
         version: Int,
         missionId: String,

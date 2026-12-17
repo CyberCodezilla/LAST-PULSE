@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cybercodezilla.lastpulse.data.MissionEntity
+import com.cybercodezilla.lastpulse.data.RestoredMissionEntity
 import com.cybercodezilla.lastpulse.data.SyntheticRouteExamples
 import com.cybercodezilla.lastpulse.domain.Limits
 import com.cybercodezilla.lastpulse.domain.RouteCard
@@ -51,12 +52,14 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun WelcomeScreen(
     missions: List<MissionEntity>,
+    restoredMissions: List<RestoredMissionEntity>,
     isLocalTestCloud: Boolean,
     hasSyntheticReplay: Boolean,
     onCreateMission: () -> Unit,
     onJoinNearby: () -> Unit,
     onRestoreCloud: () -> Unit,
     onSelectMission: (String) -> Unit,
+    onSelectRestoredMission: (String) -> Unit,
     onOpenSettings: () -> Unit
 ) {
     Column(
@@ -192,6 +195,47 @@ fun WelcomeScreen(
                     color = MutedSlate,
                     modifier = Modifier.padding(14.dp)
                 )
+            }
+        }
+
+        if (restoredMissions.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Restored Read-Only Backups (Isolated)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }
+            )
+            restoredMissions.forEach { rm ->
+                Card(
+                    onClick = { onSelectRestoredMission(rm.missionId) },
+                    colors = CardDefaults.cardColors(containerColor = NavyCard),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 56.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Restored ${rm.missionId.take(8)}…",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "READ-ONLY · ${rm.cloudEventCount} verified rev(s)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = IceBlue
+                            )
+                        }
+                        Text("View →", color = IceBlue, fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
         }
 

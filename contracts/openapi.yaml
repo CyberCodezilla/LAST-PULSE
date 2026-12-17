@@ -29,8 +29,8 @@ paths:
       operationId: createChallenge
       summary: Issue a one-use challenge for signed device proof (<= 300s)
       security:
-        - CognitoJwt: [lp/write]
-        - CognitoJwt: [lp/admin]
+        - CognitoOAuth2: [lp/write]
+        - CognitoOAuth2: [lp/admin]
       requestBody:
         required: true
         content:
@@ -59,7 +59,7 @@ paths:
       operationId: registerMission
       summary: Register creator mission metadata and protected recovery key blob
       security:
-        - CognitoJwt: [lp/admin]
+        - CognitoOAuth2: [lp/admin]
       requestBody:
         required: true
         content:
@@ -97,7 +97,7 @@ paths:
       operationId: listMissions
       summary: Discover missions owned by the authenticated Cognito subject
       security:
-        - CognitoJwt: [lp/read]
+        - CognitoOAuth2: [lp/read]
       parameters:
         - name: limit
           in: query
@@ -133,7 +133,7 @@ paths:
       operationId: getMissionStatus
       summary: Get server-authoritative mission cloud counters, state, and head hash
       security:
-        - CognitoJwt: [lp/read]
+        - CognitoOAuth2: [lp/read]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       responses:
@@ -156,7 +156,7 @@ paths:
       operationId: getMissionRecovery
       summary: Fetch protected recovery blob and pinned creator public key
       security:
-        - CognitoJwt: [lp/read]
+        - CognitoOAuth2: [lp/read]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       responses:
@@ -176,9 +176,11 @@ paths:
           $ref: "#/components/responses/Error429"
     put:
       operationId: rotateMissionRecovery
-      summary: P1 only — rotate recovery key wrapper with optimistic version check
+      x-lastpulse-tier: P1-deferred
+      summary: P1 deferred in v1.2 P0 — rotate recovery key wrapper with optimistic version check
+      description: Deferred P1 capability (tracked as DEFERRED in TRACE.csv). Clients do not invoke in P0.
       security:
-        - CognitoJwt: [lp/admin]
+        - CognitoOAuth2: [lp/admin]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       requestBody:
@@ -213,7 +215,7 @@ paths:
       operationId: uploadEventsBatch
       summary: Upload signed, client-encrypted BackupEnvelopeV1 batch (<=10 items, <=196608 bytes)
       security:
-        - CognitoJwt: [lp/write]
+        - CognitoOAuth2: [lp/write]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       requestBody:
@@ -250,7 +252,7 @@ paths:
       operationId: listMissionEvents
       summary: Page ordered encrypted backup events for owner read-only restore
       security:
-        - CognitoJwt: [lp/read]
+        - CognitoOAuth2: [lp/read]
       parameters:
         - $ref: "#/components/parameters/MissionId"
         - name: limit
@@ -289,7 +291,7 @@ paths:
       operationId: deleteMission
       summary: Immediately block access and enqueue verified cloud deletion cleanup
       security:
-        - CognitoJwt: [lp/admin]
+        - CognitoOAuth2: [lp/admin]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       requestBody:
@@ -322,7 +324,7 @@ paths:
       operationId: getDeletionStatus
       summary: Read non-mutating deletion cleanup status for original subject
       security:
-        - CognitoJwt: [lp/read]
+        - CognitoOAuth2: [lp/read]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       responses:
@@ -341,7 +343,7 @@ paths:
       operationId: createErasureRequest
       summary: Request separately verified erasure review when signing key is lost
       security:
-        - CognitoJwt: [lp/admin]
+        - CognitoOAuth2: [lp/admin]
       parameters:
         - $ref: "#/components/parameters/MissionId"
       requestBody:
@@ -370,7 +372,7 @@ paths:
       operationId: getErasureRequest
       summary: Check subject-bound status of an erasure review request
       security:
-        - CognitoJwt: [lp/read]
+        - CognitoOAuth2: [lp/read]
       parameters:
         - name: caseId
           in: path
@@ -391,11 +393,18 @@ paths:
 
 components:
   securitySchemes:
-    CognitoJwt:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: Cognito User Pool access token (token_use=access) via PKCE S256
+    CognitoOAuth2:
+      type: oauth2
+      description: Cognito User Pool access token (token_use=access) via Authorization Code + PKCE S256
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.lastpulse.invalid/oauth2/authorize
+          tokenUrl: https://auth.lastpulse.invalid/oauth2/token
+          scopes:
+            openid: OpenID subject claim
+            lp/read: Read owned mission metadata, recovery blob, encrypted events, and deletion/erasure status
+            lp/write: Request upload challenges and upload encrypted BackupEnvelopeV1 event batches
+            lp/admin: Register/delete missions, rotate recovery wrapper (P1), and submit erasure review requests
   parameters:
     MissionId:
       name: id
@@ -710,6 +719,54 @@ components:
         recoveryDomain:
           type: string
           enum: [route-v1]
+    CloudRouteV1:
+      type: object
+      additionalProperties: false
+      description: Strict cloud route projection allowlist (R06). Excludes emergency contacts, private notes, and raw coordinates.
+      required: [alias, meetingPoint, returnTimeEpochS, returnTimeZoneId, checkpoints]
+      properties:
+        alias:
+          type: string
+          minLength: 1
+          maxLength: 40
+        meetingPoint:
+          type: string
+          minLength: 1
+          maxLength: 100
+        returnTimeEpochS:
+          $ref: "#/components/schemas/UnixSeconds"
+        returnTimeZoneId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        checkpoints:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+    BackupRoutePlaintextV1:
+      type: object
+      additionalProperties: false
+      required: [sourceEventId, sourceHash, parentIds, revision, route, createdAt]
+      properties:
+        sourceEventId:
+          $ref: "#/components/schemas/UuidV4"
+        sourceHash:
+          $ref: "#/components/schemas/Sha256Hex"
+        parentIds:
+          type: array
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/UuidV4"
+        revision:
+          type: integer
+          minimum: 1
+        route:
+          $ref: "#/components/schemas/CloudRouteV1"
+        createdAt:
+          $ref: "#/components/schemas/UnixSeconds"
     BackupEnvelopeV1:
       type: object
       additionalProperties: false
@@ -749,7 +806,9 @@ components:
           type: string
           enum: [COMMITTED, DUPLICATE, DEFERRED, REJECTED]
         storedAt:
-          $ref: "#/components/schemas/UnixSeconds"
+          type: integer
+          format: int64
+          minimum: 1700000000
           nullable: true
         errorCode:
           type: string
@@ -848,7 +907,9 @@ components:
         requestedAt:
           $ref: "#/components/schemas/UnixSeconds"
         completedAt:
-          $ref: "#/components/schemas/UnixSeconds"
+          type: integer
+          format: int64
+          minimum: 1700000000
           nullable: true
     CreateErasureRequest:
       type: object
@@ -875,7 +936,9 @@ components:
         createdAt:
           $ref: "#/components/schemas/UnixSeconds"
         updatedAt:
-          $ref: "#/components/schemas/UnixSeconds"
+          type: integer
+          format: int64
+          minimum: 1700000000
           nullable: true
     ErrorDetail:
       type: object

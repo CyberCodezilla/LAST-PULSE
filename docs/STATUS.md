@@ -2,7 +2,7 @@
 
 - **Role & Track**: Sahil · Mobile, offline continuity, frozen contract, and handoff (`S0–S6`)
 - **Active Branch**: `sahil/mobile-v12` (branched from `origin/main` at `5895295241bb9dfab361792e9508579a55f7f20d`)
-- **Last Verified Checkpoint**: `S0, S1, S3, S4, S5 (automated/offline), S6` verified locally on `2026-12-17 16:58 IST`
+- **Last Verified Checkpoint**: `R01–R14` review remediations verified offline (`40` unit tests passing across `demoDebug` and `productionDebug`, APKs & R8 lint passing) on `2026-12-17 IST`; awaiting physical phones and Yash AWS deployment
 - **Remaining Time**: ~79h 02m until official cutoff (`2026-12-21 00:00 IST`)
 
 ## Environment & Hardware Profile (Observed 2026-12-17)
@@ -20,8 +20,8 @@
 | S2 · Phone B | Blocked on hardware | `NearbyPeerTransport` & `ReplicationCoordinator` implemented & unit-tested via `FakePeerTransport`; physical two-phone pairing & power-off video require attaching two Android phones over USB |
 | S3 · Winter behavior | Done | `ColdStressEngine` (`csi-v1`), separated poll/broadcast freshness (`T47`), `RoleScheduler` (`RANK_POLICY_2`), demo-only synthetic replay |
 | S4 · Client side of AWS | Done | `contracts/openapi.yaml`, `HttpCloudBackupClient`, `CognitoPkceAuthProvider`, `CloudSyncCoordinator`, `CloudSyncWorker`, offline `InMemoryMockCloudAdapter` (`LOCAL TEST`), production disabled when unconfigured |
-| S5 · Evidence | Done (offline) | CI workflow, `experiments.csv`, `generate_plots.py`, `ridgeline-hero.svg`, `README.md`, `test-report.md`, `gitleaks` clean, unsigned `productionRelease` (`3.9 MB`) |
-| S6 · Transfer | Done | `verify_handoff.py`, `CLIENT_MAP.md`, `AWS_INPUTS.md`, `TRACE.csv`, `manifest.json`, `SAHIL_TO_YASH.md`, clean-worktree check |
+| S5 · Evidence | Done (offline) | CI workflow (full-depth handoff job + PR contract check), report-driven `TRACE.csv`, `manual-tests.json`, `README.md`, `test-report.md`, `productionRelease` (`3.99 MB`) |
+| S6 · Transfer | Done | `verify_handoff.py` (`openapi-spec-validator` + `jsonschema` + ECDSA vector checks), `CLIENT_MAP.md`, `AWS_INPUTS.md`, `TRACE.csv`, `manifest.json`, `SAHIL_TO_YASH.md` |
 
 ## Next Command
 

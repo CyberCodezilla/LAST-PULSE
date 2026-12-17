@@ -2,9 +2,12 @@ name: Mobile CI & Contract Verification
 
 on:
   push:
-    branches: ["main", "sahil/**"]
+    branches: ["main", "sahil/**", "yash/**"]
   pull_request:
     branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
   secret-scan:
@@ -13,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Run gitleaks
         uses: gitleaks/gitleaks-action@v2
         env:
@@ -22,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,14 +37,38 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDemoDebug :app:testDemoDebugUnitTest :app:lintDemoDebug :app:testProductionDebugUnitTest :app:assembleProductionRelease --no-daemon
+          ./gradlew :app:assembleDemoDebug :app:testDemoDebugUnitTest :app:lintDemoDebug :app:testProductionDebugUnitTest :app:assembleProductionRelease --max-workers=2 --no-daemon
+      - name: Ensure tracked public vectors are immutable after tests
+        run: git diff --exit-code -- contracts/vectors/public_vectors.json
 
-  handoff-and-contracts:
+  contracts-and-hygiene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Verify contracts, limits, and handoff manifest
+      - name: Install OpenAPI & JSON Schema validators
+        run: pip install --quiet pyyaml jsonschema openapi-spec-validator cryptography
+      - name: Validate OpenAPI, schemas, examples, vectors, and repo hygiene
+        run: python scripts/verify_handoff.py --skip-manifest --ci
+
+  handoff-integrity:
+    if: startsWith(github.head_ref || github.ref_name, 'sahil/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install OpenAPI & JSON Schema validators
+        run: pip install --quiet pyyaml jsonschema openapi-spec-validator cryptography
+      - name: Verify strict C->H handoff manifest and git ancestry
         run: python scripts/verify_handoff.py --ci

@@ -56,11 +56,12 @@ class RoomPersistenceTest {
         val peerRepo = MissionRepository(peerDb, peerRepoKeyDir, peerSigner, InMemoryKeyWrapper())
         peerRepo.ensureLocalIdentity("Phone B")
 
-        repo.enrollPeerAndLockRoster(
+        repo.enrollPeerPendingAck(
             mId,
             RosterMemberWire(peerSigner.deviceKeyId, peerSigner.publicKeySpkiBase64Url, "Phone B", false),
             shareHistory = false
         )
+        repo.confirmPeerRosterAck(mId, peerSigner.deviceKeyId)
 
         val mission = db.missionDao().getMission(mId)!!
         val members = db.rosterDao().getMembers(mId).map {

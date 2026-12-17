@@ -91,7 +91,7 @@ class DemoFlavorIsolationAndMockTest {
         // Upload 1 revision & check duplicate idempotency
         val card = RouteCard("Synthetic Demo", "Gate 1", nowS + 3600L, "UTC", listOf("CP1"))
         val hdr = BackupHeaderV1(1, mId, 1, UUID.randomUUID().toString().lowercase(), null, signer.deviceKeyId, true, expS)
-        val pt = BackupRoutePlaintext(UUID.randomUUID().toString().lowercase(), "a".repeat(64), emptyList(), 1, card, nowS)
+        val pt = BackupRoutePlaintext(UUID.randomUUID().toString().lowercase(), "a".repeat(64), emptyList(), 1, card.toCloudRouteV1(), nowS)
         val (bEnv, _) = EnvelopeCodec.sealAndSignBackupEnvelope(hdr, pt, bKey, signer)
         val batchHash = CanonicalJson.sha256Hex(
             CanonicalJson.canonicalBytes(buildJsonObject {

@@ -39,7 +39,10 @@ data class MissionEntity(
     val cloudHeadHash: String?,
     val cloudEventCount: Int,
     val cloudBytesTotal: Long,
-    val lastCloudError: String?
+    val lastCloudError: String?,
+    val cloudOwnerSubject: String? = null,
+    val pendingRecoveryBlob: String? = null,
+    val rosterConfirmedByPeersCsv: String = ""
 )
 
 @Entity(
@@ -70,7 +73,9 @@ data class RosterMemberEntity(
     val lastTelemetryQuality: String?,
     val lastChargePercent: Int?,
     val lastTempC: Double?,
-    val lastSampleAgeS: Long?
+    val lastSampleAgeS: Long?,
+    val lastSampleReceivedElapsedMs: Long? = null,
+    val lastSessionSeq: Long = 0L
 )
 
 @Entity(
@@ -100,6 +105,26 @@ data class EventEntity(
     val envelopeJson: String,
     val committedAtEpochS: Long,
     val isQuarantined: Boolean = false
+)
+
+@Entity(
+    tableName = "peer_event_grants",
+    primaryKeys = ["missionId", "peerKeyId", "eventId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = MissionEntity::class,
+            parentColumns = ["missionId"],
+            childColumns = ["missionId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["missionId", "peerKeyId"])]
+)
+data class PeerEventGrantEntity(
+    val missionId: String,
+    val peerKeyId: String,
+    val eventId: String,
+    val grantedAtEpochS: Long
 )
 
 @Entity(
@@ -150,6 +175,31 @@ data class OutboxEntity(
 )
 
 @Entity(
+    tableName = "pending_cloud_envelopes",
+    primaryKeys = ["missionId", "sourceEventId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = MissionEntity::class,
+            parentColumns = ["missionId"],
+            childColumns = ["missionId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["missionId", "cloudSeq"])]
+)
+data class PendingCloudEnvelopeEntity(
+    val missionId: String,
+    val sourceEventId: String,
+    val sourceHash: String,
+    val cloudSeq: Int,
+    val cloudEventId: String,
+    val prevHash: String?,
+    val envelopeDigest: String,
+    val envelopeJson: String,
+    val status: String // PENDING | COMMITTED
+)
+
+@Entity(
     tableName = "cloud_receipts",
     primaryKeys = ["missionId", "sourceEventId"],
     foreignKeys = [
@@ -171,6 +221,64 @@ data class CloudReceiptEntity(
     val cloudEnvelopeHash: String,
     val cloudEnvelopeJson: String,
     val storedAtEpochS: Long
+)
+
+@Entity(
+    tableName = "restored_missions"
+)
+data class RestoredMissionEntity(
+    @PrimaryKey val missionId: String,
+    val creatorKeyId: String,
+    val creatorPubSpki: String,
+    val createdAtEpochS: Long,
+    val expiresAtEpochS: Long,
+    val cloudHeadHash: String?,
+    val cloudGeneration: Int,
+    val cloudEventCount: Int,
+    val isCompleteChain: Boolean,
+    val restoredAtEpochS: Long
+)
+
+@Entity(
+    tableName = "restored_revisions",
+    primaryKeys = ["missionId", "cloudSeq"],
+    foreignKeys = [
+        ForeignKey(
+            entity = RestoredMissionEntity::class,
+            parentColumns = ["missionId"],
+            childColumns = ["missionId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("missionId")]
+)
+data class RestoredRevisionEntity(
+    val missionId: String,
+    val cloudSeq: Int,
+    val sourceEventId: String,
+    val sourceHash: String,
+    val cloudDigest: String,
+    val envelopeJson: String,
+    val parentIdsCsv: String,
+    val revision: Int,
+    val createdAtEpochS: Long
+)
+
+@Entity(tableName = "restore_staging")
+data class RestoreStagingEntity(
+    @PrimaryKey val missionId: String,
+    val creatorPubSpki: String,
+    val expiresAtEpochS: Long,
+    val nextCursor: String?,
+    val expectedSeq: Int,
+    val expectedPrevHash: String?,
+    val expectedGeneration: Int,
+    val expectedEventCount: Int,
+    val expectedHeadHash: String?,
+    val totalBytesFetched: Long,
+    val pagesFetched: Int,
+    val stagedItemsJson: String,
+    val updatedAtEpochS: Long
 )
 
 @Entity(

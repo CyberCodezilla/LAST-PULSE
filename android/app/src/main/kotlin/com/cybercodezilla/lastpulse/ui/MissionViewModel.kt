@@ -13,6 +13,8 @@ import com.cybercodezilla.lastpulse.cloud.MissionSummaryItem
 import com.cybercodezilla.lastpulse.cloud.RestoreProgressResult
 import com.cybercodezilla.lastpulse.data.MissionEntity
 import com.cybercodezilla.lastpulse.data.MissionSnapshot
+import com.cybercodezilla.lastpulse.data.RestoredMissionEntity
+import com.cybercodezilla.lastpulse.data.RestoredMissionSnapshot
 import com.cybercodezilla.lastpulse.data.SettingsEntity
 import com.cybercodezilla.lastpulse.domain.BatteryHealthFlag
 import com.cybercodezilla.lastpulse.domain.ColdObservation
@@ -33,6 +35,7 @@ import com.cybercodezilla.lastpulse.transport.PendingHostApproval
 import com.cybercodezilla.lastpulse.transport.PendingPeerVerification
 import com.cybercodezilla.lastpulse.transport.TransportAvailability
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,7 +44,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.security.SecureRandom
 
 enum class AppScreen {
     WELCOME,
@@ -55,14 +60,16 @@ enum class AppScreen {
     CHECK_IN,
     CLOUD_SETTINGS,
     CLOUD_RESTORE,
+    RESTORED_VIEW,
     PRIVACY_AND_END
 }
 
 data class RecoveryCodeSetupUi(
     val missionId: String,
-    val generatedCode: RecoveryCode.GeneratedCode,
+    val generatedFormattedCode: String,
+    val rawBytes: ByteArray,
     val challengeGroupIndices: List<Int>,
-    val verifiedBlob: String? = null,
+    val verified: Boolean = false,
     val error: String? = null
 )
 
@@ -73,12 +80,16 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     private val cloud = container.cloudCoordinator
     private val batteryMonitor = container.batteryMonitor
     private val flavorEnv = container.flavorEnv
+    private val secureRandom = SecureRandom()
 
     private val _currentScreen = MutableStateFlow(AppScreen.WELCOME)
     val currentScreen: StateFlow<AppScreen> = _currentScreen.asStateFlow()
 
     private val _selectedMissionId = MutableStateFlow<String?>(null)
     val selectedMissionId: StateFlow<String?> = _selectedMissionId.asStateFlow()
+
+    private val _selectedRestoredMissionId = MutableStateFlow<String?>(null)
+    val selectedRestoredMissionId: StateFlow<String?> = _selectedRestoredMissionId.asStateFlow()
 
     private val _statusBanner = MutableStateFlow<String?>(null)
     val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
@@ -88,6 +99,10 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _manualRoleKeyId = MutableStateFlow<String?>(null)
     val manualRoleKeyId: StateFlow<String?> = _manualRoleKeyId.asStateFlow()
+
+    // Real holder tracking for 60s dwell enforcement (R08)
+    private var trackedHolderKeyId: String? = null
+    private var trackedHolderSinceElapsedMs: Long = SystemClock.elapsedRealtime()
 
     private val _recoverySetup = MutableStateFlow<RecoveryCodeSetupUi?>(null)
     val recoverySetup: StateFlow<RecoveryCodeSetupUi?> = _recoverySetup.asStateFlow()
@@ -110,6 +125,9 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     val missions: StateFlow<List<MissionEntity>> = repo.observeAllMissions()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val restoredMissions: StateFlow<List<RestoredMissionEntity>> = repo.observeAllRestoredMissions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val settings: StateFlow<SettingsEntity> = combine(repo.observeSettings(), flowOf(Unit)) { s, _ ->
         s ?: SettingsEntity()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsEntity())
@@ -119,29 +137,23 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         .flatMapLatest { id -> if (id == null) flowOf(null) else repo.observeMissionSnapshot(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val activeRestoredSnapshot: StateFlow<RestoredMissionSnapshot?> = _selectedRestoredMissionId
+        .flatMapLatest { id -> if (id == null) flowOf(null) else repo.observeRestoredSnapshot(id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     val localObservation: StateFlow<ColdObservation> = combine(
         batteryMonitor.observation,
         batteryMonitor.syntheticOverride
-    ) { real, synthetic ->
-        val effective = synthetic ?: real
-        coordinator.updateLocalObservation(effective)
-        effective
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), batteryMonitor.observation.value)
+    ) { real, synthetic -> synthetic ?: real }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), batteryMonitor.observation.value)
 
-    val transportAvailability: StateFlow<TransportAvailability> =
-        coordinator.transport.availability
-
-    val connectedEndpoints: StateFlow<Set<String>> =
-        coordinator.transport.connectedEndpoints
-
-    val pendingVerifications: StateFlow<List<PendingPeerVerification>> =
-        coordinator.pendingVerifications
-
-    val pendingHostApprovals: StateFlow<List<PendingHostApproval>> =
-        coordinator.pendingHostApprovals
-
-    val authSession: StateFlow<CloudAuthSession?> =
-        flavorEnv.authProvider.session
+    val transportAvailability: StateFlow<TransportAvailability> = coordinator.transport.availability
+    val connectedEndpoints: StateFlow<Set<String>> = coordinator.transport.connectedEndpoints
+    val pendingVerifications: StateFlow<List<PendingPeerVerification>> = coordinator.pendingVerifications
+    val pendingHostApprovals: StateFlow<List<PendingHostApproval>> = coordinator.pendingHostApprovals
+    val peerLinkProbes: StateFlow<Map<String, List<LinkProbeSample>>> = coordinator.peerLinkProbes
+    val authSession: StateFlow<CloudAuthSession?> = flavorEnv.authProvider.session
 
     val isCloudConfigured: Boolean get() = cloud.cloudPort.isConfigured
     val isLocalTestCloudAdapter: Boolean get() = cloud.cloudPort.isLocalTestAdapter
@@ -154,25 +166,55 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
             repo.ensureLocalIdentity()
             coordinator.startListening()
         }
+        // Periodic expiry check even when screen remains open without DB writes (R09)
+        viewModelScope.launch {
+            while (isActive) {
+                delay(15_000L)
+                _selectedMissionId.value?.let { id ->
+                    if (repo.enforceExpiryIfDue(id)) {
+                        CloudSyncWorker.cancelForMission(getApplication(), id)
+                    }
+                }
+            }
+        }
     }
 
     fun navigate(screen: AppScreen) {
+        if (screen != AppScreen.CLOUD_SETTINGS) {
+            clearRecoverySetupSecrets()
+        }
         _statusBanner.value = null
         _currentScreen.value = screen
     }
 
     fun selectMission(missionId: String) {
+        clearRecoverySetupSecrets()
         _selectedMissionId.value = missionId
         _manualRoleKeyId.value = null
+        trackedHolderKeyId = null
+        trackedHolderSinceElapsedMs = SystemClock.elapsedRealtime()
         _currentScreen.value = AppScreen.MISSION_HOME
     }
 
-    fun clearBanner() {
-        _statusBanner.value = null
+    fun selectRestoredMission(missionId: String) {
+        clearRecoverySetupSecrets()
+        _selectedRestoredMissionId.value = missionId
+        _currentScreen.value = AppScreen.RESTORED_VIEW
     }
 
-    fun refreshConnectivity(): ConnectivitySnapshot =
-        BatteryMonitor.readConnectivity(getApplication())
+    fun deleteRestoredMission(missionId: String) {
+        viewModelScope.launch {
+            repo.deleteRestoredMission(missionId)
+            _selectedRestoredMissionId.value = null
+            _currentScreen.value = AppScreen.WELCOME
+            _statusBanner.value = "Removed local restored read-only view"
+        }
+    }
+
+    private fun clearRecoverySetupSecrets() {
+        _recoverySetup.value?.rawBytes?.fill(0)
+        _recoverySetup.value = null
+    }
 
     fun refreshTransportPermissions() {
         coordinator.transport.refreshAvailability()
@@ -202,6 +244,8 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }.onSuccess { id ->
                 _selectedMissionId.value = id
+                trackedHolderKeyId = null
+                trackedHolderSinceElapsedMs = SystemClock.elapsedRealtime()
                 _isOperationPending.value = false
                 if (goToPair) {
                     _currentScreen.value = AppScreen.PAIR
@@ -272,7 +316,7 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     fun startJoiningNearby() {
         coordinator.transport.refreshAvailability()
         MissionForegroundService.start(getApplication())
-        coordinator.startJoiningMission(settings.value.localAlias)
+        coordinator.startJoiningMission(settings.value.localAlias, _selectedMissionId.value)
         _statusBanner.value = "Searching for nearby host..."
     }
 
@@ -304,11 +348,12 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.setPaused(snap.mission.missionId, shouldPause)
             if (shouldPause) {
+                CloudSyncWorker.cancelForMission(getApplication(), snap.mission.missionId)
                 coordinator.stop()
                 MissionForegroundService.stop(getApplication())
-                _statusBanner.value = "Sharing paused"
+                _statusBanner.value = "Sharing paused (pending items deferred)"
             } else {
-                _statusBanner.value = "Mission resumed (restart nearby session if needed)"
+                _statusBanner.value = "Mission resumed — pending items requeued"
             }
         }
     }
@@ -317,6 +362,7 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         val snap = activeSnapshot.value ?: return
         viewModelScope.launch {
             repo.closeMission(snap.mission.missionId)
+            CloudSyncWorker.cancelForMission(getApplication(), snap.mission.missionId)
             coordinator.stop()
             MissionForegroundService.stop(getApplication())
             _statusBanner.value = "Mission closed; new edits disabled"
@@ -326,6 +372,8 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteLocalMission() {
         val snap = activeSnapshot.value ?: return
         viewModelScope.launch {
+            clearRecoverySetupSecrets()
+            CloudSyncWorker.cancelForMission(getApplication(), snap.mission.missionId)
             coordinator.stop()
             MissionForegroundService.stop(getApplication())
             repo.deleteLocalMission(snap.mission.missionId)
@@ -335,15 +383,24 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---- Role recommendation (§10.3) ----
-
-    fun computeRoleRecommendation(snapshot: MissionSnapshot, obs: ColdObservation): RoleRecommendation {
+    /**
+     * Real measured role recommendation (R08): uses real PING/PONG RTT probes from coordinator,
+     * dynamic monotonic sample aging with overflow protection, and actual holder transition dwell time.
+     */
+    fun computeRoleRecommendation(
+        snapshot: MissionSnapshot,
+        obs: ColdObservation,
+        probesByPeer: Map<String, List<LinkProbeSample>> = peerLinkProbes.value
+    ): RoleRecommendation {
         val syntheticOverride = _syntheticRoleDemo.value
         if (obs.isSynthetic && syntheticOverride != null) {
             return syntheticOverride
         }
         val nowMs = SystemClock.elapsedRealtime()
         val latestRevId = snapshot.reduced.activeRouteEvent?.eventId
+        val remotePeers = snapshot.roster.filter { it.deviceKeyId != snapshot.localIdentity.deviceKeyId }
+        val anyRemoteHasProbes = remotePeers.any { (probesByPeer[it.deviceKeyId]?.size ?: 0) >= Limits.RANK_MIN_LINK_PROBES }
+
         val candidates = snapshot.roster.map { member ->
             val isSelf = member.deviceKeyId == snapshot.localIdentity.deviceKeyId
             val memberObs = if (isSelf) {
@@ -355,13 +412,21 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
                 val st = runCatching {
                     ColdStressState.valueOf(member.lastStressState ?: "UNKNOWN")
                 }.getOrDefault(ColdStressState.UNKNOWN)
+                val baseAge = member.lastSampleAgeS
+                val rxAt = member.lastSampleReceivedElapsedMs
+                val dynamicAgeS = if (baseAge == null || rxAt == null) {
+                    Long.MAX_VALUE
+                } else {
+                    val deltaS = ((nowMs - rxAt).coerceAtLeast(0L)) / 1000L
+                    if (baseAge > Long.MAX_VALUE - deltaS) Long.MAX_VALUE else baseAge + deltaS
+                }
                 ColdObservation(
                     csiScore = member.lastCsiScore,
                     state = st,
                     quality = q,
                     reasons = listOf("PEER_REPORTED"),
                     availability = emptyList(),
-                    sampleAgeS = member.lastSampleAgeS ?: Long.MAX_VALUE,
+                    sampleAgeS = dynamicAgeS,
                     latestChargePercent = member.lastChargePercent,
                     latestTempC = member.lastTempC,
                     healthWarning = BatteryHealthFlag.UNKNOWN,
@@ -375,15 +440,22 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
                     it.receiverKeyId == member.deviceKeyId && it.eventId == latestRevId
                 }
             }
-            val probes = if (isSelf || member.isReachable) {
-                listOf(
-                    LinkProbeSample(10.0, nowMs - 3000L),
-                    LinkProbeSample(12.0, nowMs - 2000L),
-                    LinkProbeSample(11.0, nowMs - 1000L)
-                )
+            // Never fabricate RTTs: remote peers use measured PING/PONG probes; local self only has
+            // local-bus access (0ms) when at least one peer has real measured probes, else manual choice.
+            val probes = if (isSelf) {
+                if (anyRemoteHasProbes || remotePeers.isEmpty()) {
+                    listOf(
+                        LinkProbeSample(0.0, nowMs - 2000L),
+                        LinkProbeSample(0.0, nowMs - 1000L),
+                        LinkProbeSample(0.0, nowMs)
+                    )
+                } else {
+                    emptyList()
+                }
             } else {
-                emptyList()
+                probesByPeer[member.deviceKeyId].orEmpty()
             }
+
             RoleCandidateInput(
                 deviceKeyId = member.deviceKeyId,
                 alias = member.alias,
@@ -396,17 +468,32 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
                 linkProbes = probes
             )
         }
-        return RoleScheduler.recommend(
+
+        val currentHolder = _manualRoleKeyId.value ?: trackedHolderKeyId ?: snapshot.mission.creatorKeyId
+        if (trackedHolderKeyId == null) {
+            trackedHolderKeyId = currentHolder
+            trackedHolderSinceElapsedMs = nowMs
+        }
+        val rec = RoleScheduler.recommend(
             candidates = candidates,
-            currentHolderKeyId = _manualRoleKeyId.value ?: snapshot.mission.creatorKeyId,
-            currentHolderSinceElapsedMs = nowMs - 90_000L,
+            currentHolderKeyId = currentHolder,
+            currentHolderSinceElapsedMs = trackedHolderSinceElapsedMs,
             nowElapsedMs = nowMs,
             isPartitionedSubgroup = snapshot.roster.count { !it.isReachable } > 0 && snapshot.roster.size > 1
         )
+        if (rec.suggestedDeviceKeyId != null && rec.suggestedDeviceKeyId != trackedHolderKeyId) {
+            trackedHolderKeyId = rec.suggestedDeviceKeyId
+            trackedHolderSinceElapsedMs = nowMs
+        }
+        return rec
     }
 
     fun selectManualNavigator(deviceKeyId: String?) {
         _manualRoleKeyId.value = deviceKeyId
+        if (deviceKeyId != null) {
+            trackedHolderKeyId = deviceKeyId
+            trackedHolderSinceElapsedMs = SystemClock.elapsedRealtime()
+        }
         _statusBanner.value = "Manual navigator selection updated (human authority)"
     }
 
@@ -424,37 +511,39 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         _statusBanner.value = "Cleared synthetic trace; restored live sensor readings"
     }
 
-    // ---- Cloud S4 flows ----
-
     fun startRecoveryCodeSetup(missionId: String) {
+        clearRecoverySetupSecrets()
         val generated = RecoveryCode.generate()
-        val indices = listOf(0, 3, 7)
+        // Randomize 3 distinct challenge group indices on each setup (R10)
+        val indices = (0 until Limits.RECOVERY_CODE_GROUPS)
+            .shuffled(secureRandom)
+            .take(3)
+            .sorted()
         _recoverySetup.value = RecoveryCodeSetupUi(
             missionId = missionId,
-            generatedCode = generated,
+            generatedFormattedCode = generated.formatted,
+            rawBytes = generated.rawBytes,
             challengeGroupIndices = indices
         )
     }
 
-    fun verifyRecoveryCodeGroups(group0: String, group3: String, group7: String) {
+    fun verifyRecoveryCodeGroups(firstInput: String, secondInput: String, thirdInput: String) {
         val setup = _recoverySetup.value ?: return
-        val expected = setup.generatedCode.groups()
-        if (group0.trim().uppercase() != expected[0] ||
-            group3.trim().uppercase() != expected[3] ||
-            group7.trim().uppercase() != expected[7]
+        val expectedGroups = setup.generatedFormattedCode.split("-")
+        val idx = setup.challengeGroupIndices
+        if (firstInput.trim().uppercase() != expectedGroups[idx[0]] ||
+            secondInput.trim().uppercase() != expectedGroups[idx[1]] ||
+            thirdInput.trim().uppercase() != expectedGroups[idx[2]]
         ) {
             _recoverySetup.value = setup.copy(error = "Entered groups do not match generated code")
             return
         }
         viewModelScope.launch {
             runCatching {
-                val blob = repo.prepareRecoveryBlobAndConfirm(setup.missionId, setup.generatedCode.rawBytes)
-                // Perform immediate local test unwrap (§13.2)
-                RecoveryCode.unwrapBackupKey(setup.generatedCode.rawBytes, setup.missionId, blob, 1)
-                blob
-            }.onSuccess { blob ->
-                _recoverySetup.value = setup.copy(verifiedBlob = blob, error = null)
-                _cloudStatusMessage.value = "Recovery code confirmed & unwrapped locally"
+                repo.prepareRecoveryBlobAndConfirm(setup.missionId, setup.rawBytes)
+            }.onSuccess {
+                clearRecoverySetupSecrets()
+                _cloudStatusMessage.value = "Recovery code confirmed, unwrapped locally & persisted"
             }.onFailure { err ->
                 _recoverySetup.value = setup.copy(error = err.message ?: "Unwrap failed")
             }
@@ -474,18 +563,19 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun signOutCloud() {
+        clearRecoverySetupSecrets()
+        CloudSyncWorker.cancelAll(getApplication())
         flavorEnv.authProvider.signOut()
         _discoveredCloudMissions.value = emptyList()
-        _cloudStatusMessage.value = "Signed out"
+        _cloudStatusMessage.value = "Signed out; background cloud sync cancelled"
     }
 
     fun enableAndSyncCloud(missionId: String) {
-        val blob = _recoverySetup.value?.takeIf { it.missionId == missionId }?.verifiedBlob
         viewModelScope.launch {
             _isOperationPending.value = true
             runCatching {
                 repo.setCloudSyncEnabled(missionId, true)
-                cloud.registerAndSyncMission(missionId, blob.orEmpty())
+                cloud.registerAndSyncMission(missionId)
             }.onSuccess { res ->
                 _isOperationPending.value = false
                 _cloudStatusMessage.value = when (res) {
@@ -493,12 +583,12 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
                         "Cloud synced: ${res.data.eventCount} rev(s), gen ${res.data.generation}"
                     is CloudCallResult.HttpError -> {
                         if (res.retryable) {
-                            CloudSyncWorker.enqueue(getApplication(), missionId, blob.orEmpty())
+                            CloudSyncWorker.enqueue(getApplication(), missionId)
                         }
                         "Cloud error ${res.httpStatus} (${res.errorCode}) — local & peer unaffected"
                     }
                     is CloudCallResult.NetworkError -> {
-                        CloudSyncWorker.enqueue(getApplication(), missionId, blob.orEmpty())
+                        CloudSyncWorker.enqueue(getApplication(), missionId)
                         "Offline — queued for WorkManager retry (${res.message})"
                     }
                     is CloudCallResult.Unconfigured -> "Cloud endpoints not configured in this build"
@@ -537,7 +627,7 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
                     _lastRestoreResult.value = res
                     _cloudStatusMessage.value = res.message
                     if (res.hasRootRoute) {
-                        _selectedMissionId.value = missionId
+                        _selectedRestoredMissionId.value = missionId
                     }
                 }
                 .onFailure { err ->
@@ -551,8 +641,10 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _isOperationPending.value = true
             when (val res = cloud.deleteCloudMission(missionId)) {
-                is CloudCallResult.Success ->
+                is CloudCallResult.Success -> {
+                    CloudSyncWorker.cancelForMission(getApplication(), missionId)
                     _cloudStatusMessage.value = "Cloud deletion accepted (${res.data.status}); reads/writes blocked"
+                }
                 is CloudCallResult.HttpError ->
                     _cloudStatusMessage.value = "Cloud delete error ${res.httpStatus} (${res.errorCode})"
                 is CloudCallResult.NetworkError ->

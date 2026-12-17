@@ -1,8 +1,8 @@
 package com.cybercodezilla.lastpulse.protocol
 
+import com.cybercodezilla.lastpulse.domain.CloudRouteV1
 import com.cybercodezilla.lastpulse.domain.EventPriority
 import com.cybercodezilla.lastpulse.domain.Limits
-import com.cybercodezilla.lastpulse.domain.RouteCard
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -11,11 +11,14 @@ enum class PeerMessageType {
     CHALLENGE,
     PROOF,
     ROSTER,
+    ROSTER_ACK,
     INVENTORY,
     WANT,
     EVENT,
     RECEIPT,
     STATUS,
+    PING,
+    PONG,
     ROLE_HINT,
     CLOSE_NOTICE,
     ERROR
@@ -80,6 +83,15 @@ data class RosterBundlePayload(
 )
 
 @Serializable
+data class RosterAckPayload(
+    val missionId: String,
+    val rosterVersion: Int,
+    val receiverKeyId: String,
+    val committedAtEpochS: Long,
+    val signature: String
+)
+
+@Serializable
 data class PeerEnvelopeV1(
     val version: Int = Limits.PROTOCOL_VERSION,
     val missionId: String,
@@ -127,6 +139,7 @@ data class WantPayload(
 
 @Serializable
 data class PeerStatusPayload(
+    val missionId: String,
     val senderKeyId: String,
     val sessionSeq: Long,
     val sampleAgeS: Long,
@@ -138,6 +151,18 @@ data class PeerStatusPayload(
     val latestRouteRevisionId: String?,
     val isSynthetic: Boolean = false,
     val signature: String
+)
+
+@Serializable
+data class PingPayload(
+    val probeId: String,
+    val sentElapsedMs: Long
+)
+
+@Serializable
+data class PongPayload(
+    val probeId: String,
+    val sentElapsedMs: Long
 )
 
 @Serializable
@@ -176,7 +201,7 @@ data class BackupRoutePlaintext(
     val sourceHash: String,
     val parentIds: List<String>,
     val revision: Int,
-    val route: RouteCard,
+    val route: CloudRouteV1,
     val createdAt: Long
 )
 

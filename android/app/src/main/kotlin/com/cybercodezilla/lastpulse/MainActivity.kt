@@ -34,6 +34,7 @@ import com.cybercodezilla.lastpulse.ui.screens.MissionHomeScreen
 import com.cybercodezilla.lastpulse.ui.screens.PairScreen
 import com.cybercodezilla.lastpulse.ui.screens.PrivacyAndEndScreen
 import com.cybercodezilla.lastpulse.ui.screens.ProtectionPanelScreen
+import com.cybercodezilla.lastpulse.ui.screens.RestoredMissionViewScreen
 import com.cybercodezilla.lastpulse.ui.screens.RolePanelScreen
 import com.cybercodezilla.lastpulse.ui.screens.RouteDetailScreen
 import com.cybercodezilla.lastpulse.ui.screens.WelcomeScreen
@@ -51,12 +52,15 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsState()
             val screen by viewModel.currentScreen.collectAsState()
             val missions by viewModel.missions.collectAsState()
+            val restoredMissions by viewModel.restoredMissions.collectAsState()
             val snapshot by viewModel.activeSnapshot.collectAsState()
+            val restoredSnapshot by viewModel.activeRestoredSnapshot.collectAsState()
             val observation by viewModel.localObservation.collectAsState()
             val availability by viewModel.transportAvailability.collectAsState()
             val connectedEndpoints by viewModel.connectedEndpoints.collectAsState()
             val pendingVerifications by viewModel.pendingVerifications.collectAsState()
             val pendingHostApprovals by viewModel.pendingHostApprovals.collectAsState()
+            val peerLinkProbes by viewModel.peerLinkProbes.collectAsState()
             val authSession by viewModel.authSession.collectAsState()
             val recoverySetup by viewModel.recoverySetup.collectAsState()
             val discoveredCloud by viewModel.discoveredCloudMissions.collectAsState()
@@ -69,9 +73,9 @@ class MainActivity : ComponentActivity() {
             var isEditRevision by remember { mutableStateOf(false) }
             var showLocalSettings by remember { mutableStateOf(false) }
 
-            // Secure recovery code display against screen capture while code is unverified on screen (§13.2)
-            val protectScreen = screen == AppScreen.CLOUD_SETTINGS &&
-                recoverySetup != null && recoverySetup?.verifiedBlob == null
+            // Protect BOTH recovery code generation AND CLOUD_RESTORE entry screens against capture (R10)
+            val protectScreen = (screen == AppScreen.CLOUD_SETTINGS && recoverySetup != null && recoverySetup?.verified != true) ||
+                screen == AppScreen.CLOUD_RESTORE
             LaunchedEffect(protectScreen) {
                 if (protectScreen) {
                     window.setFlags(
@@ -105,6 +109,7 @@ class MainActivity : ComponentActivity() {
                             when (screen) {
                                 AppScreen.WELCOME -> WelcomeScreen(
                                     missions = missions,
+                                    restoredMissions = restoredMissions,
                                     isLocalTestCloud = viewModel.isLocalTestCloudAdapter,
                                     hasSyntheticReplay = viewModel.hasSyntheticReplay,
                                     onCreateMission = {
@@ -114,6 +119,7 @@ class MainActivity : ComponentActivity() {
                                     onJoinNearby = { viewModel.navigate(AppScreen.PAIR) },
                                     onRestoreCloud = { viewModel.navigate(AppScreen.CLOUD_RESTORE) },
                                     onSelectMission = { id -> viewModel.selectMission(id) },
+                                    onSelectRestoredMission = { id -> viewModel.selectRestoredMission(id) },
                                     onOpenSettings = { showLocalSettings = true }
                                 )
 
@@ -163,7 +169,7 @@ class MainActivity : ComponentActivity() {
                                     if (snap == null) {
                                         Text("Loading mission…")
                                     } else {
-                                        val roleRec = viewModel.computeRoleRecommendation(snap, observation)
+                                        val roleRec = viewModel.computeRoleRecommendation(snap, observation, peerLinkProbes)
                                         MissionHomeScreen(
                                             snapshot = snap,
                                             observation = observation,
@@ -218,7 +224,7 @@ class MainActivity : ComponentActivity() {
                                 AppScreen.ROLE_PANEL -> {
                                     val snap = snapshot
                                     if (snap != null) {
-                                        val rec = viewModel.computeRoleRecommendation(snap, observation)
+                                        val rec = viewModel.computeRoleRecommendation(snap, observation, peerLinkProbes)
                                         RolePanelScreen(
                                             snapshot = snap,
                                             recommendation = rec,
@@ -274,9 +280,22 @@ class MainActivity : ComponentActivity() {
                                     onSignIn = { viewModel.signInCloud() },
                                     onDiscover = { viewModel.discoverCloudMissions() },
                                     onRestore = { id, code -> viewModel.restoreFromCloud(id, code) },
-                                    onOpenRestoredMission = { id -> viewModel.selectMission(id) },
+                                    onOpenRestoredMission = { id -> viewModel.selectRestoredMission(id) },
                                     onBack = { viewModel.navigate(AppScreen.WELCOME) }
                                 )
+
+                                AppScreen.RESTORED_VIEW -> {
+                                    val rs = restoredSnapshot
+                                    if (rs == null) {
+                                        Text("Loading restored backup…")
+                                    } else {
+                                        RestoredMissionViewScreen(
+                                            snapshot = rs,
+                                            onDeleteRestored = { viewModel.deleteRestoredMission(rs.mission.missionId) },
+                                            onBack = { viewModel.navigate(AppScreen.WELCOME) }
+                                        )
+                                    }
+                                }
 
                                 AppScreen.PRIVACY_AND_END -> {
                                     val snap = snapshot

@@ -12,8 +12,9 @@ import androidx.work.workDataOf
 import com.cybercodezilla.lastpulse.LastPulseApp
 
 /**
- * Constrained deferred cloud backup worker (§7.2, §16.2).
- * Enqueued as unique work; never blocks local saves or peer transfers.
+ * Constrained deferred cloud backup worker (§7.2, §16.2, R09).
+ * Re-validates mission state, expiry, consent, and auth session inside coordinator lock;
+ * cancels cleanly on pause, sign-out, expiry, or local deletion.
  */
 class CloudSyncWorker(
     appContext: Context,
@@ -22,7 +23,6 @@ class CloudSyncWorker(
 
     override suspend fun doWork(): Result {
         val missionId = inputData.getString(KEY_MISSION_ID) ?: return Result.failure()
-        val recoveryBlob = inputData.getString(KEY_RECOVERY_BLOB) ?: ""
         val app = applicationContext as? LastPulseApp ?: return Result.failure()
         val coordinator = app.container.cloudCoordinator
 
@@ -30,7 +30,7 @@ class CloudSyncWorker(
             return Result.success()
         }
 
-        return when (val res = coordinator.registerAndSyncMission(missionId, recoveryBlob)) {
+        return when (val res = coordinator.registerAndSyncMission(missionId)) {
             is CloudCallResult.Success -> Result.success()
             is CloudCallResult.HttpError -> {
                 if (res.retryable) Result.retry() else Result.failure()
@@ -42,27 +42,31 @@ class CloudSyncWorker(
 
     companion object {
         const val KEY_MISSION_ID = "mission_id"
-        const val KEY_RECOVERY_BLOB = "recovery_blob"
+        private const val WORK_TAG = "lastpulse_cloud_sync"
 
-        fun enqueue(context: Context, missionId: String, recoveryBlob: String) {
+        fun enqueue(context: Context, missionId: String) {
             val req = OneTimeWorkRequestBuilder<CloudSyncWorker>()
+                .addTag(WORK_TAG)
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build()
                 )
-                .setInputData(
-                    workDataOf(
-                        KEY_MISSION_ID to missionId,
-                        KEY_RECOVERY_BLOB to recoveryBlob
-                    )
-                )
+                .setInputData(workDataOf(KEY_MISSION_ID to missionId))
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "lp_cloud_sync_$missionId",
                 ExistingWorkPolicy.KEEP,
                 req
             )
+        }
+
+        fun cancelForMission(context: Context, missionId: String) {
+            WorkManager.getInstance(context).cancelUniqueWork("lp_cloud_sync_$missionId")
+        }
+
+        fun cancelAll(context: Context) {
+            WorkManager.getInstance(context).cancelAllWorkByTag(WORK_TAG)
         }
     }
 }

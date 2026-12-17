@@ -97,6 +97,49 @@ data class RouteCard(
         }
         return errors
     }
+
+    /**
+     * Strict cloud backup projection (R06): excludes emergency contacts, private notes,
+     * and raw coordinates so a cloud recovery holder cannot inspect peer-only fields.
+     */
+    fun toCloudRouteV1(): CloudRouteV1 = CloudRouteV1(
+        alias = alias,
+        meetingPoint = meetingPoint,
+        returnTimeEpochS = returnTimeEpochS,
+        returnTimeZoneId = returnTimeZoneId,
+        checkpoints = checkpoints
+    )
+}
+
+@Serializable
+data class CloudRouteV1(
+    val alias: String,
+    val meetingPoint: String,
+    val returnTimeEpochS: Long,
+    val returnTimeZoneId: String,
+    val checkpoints: List<String>
+) {
+    fun validate(): List<String> {
+        val errors = mutableListOf<String>()
+        if (alias.isBlank() || alias.length > Limits.MISSION_ALIAS_MAX_CHARS) {
+            errors.add("Cloud route alias must be 1..${Limits.MISSION_ALIAS_MAX_CHARS} chars")
+        }
+        if (meetingPoint.isBlank() || meetingPoint.length > Limits.CHECKPOINT_MAX_CHARS) {
+            errors.add("Cloud meeting point must be 1..${Limits.CHECKPOINT_MAX_CHARS} chars")
+        }
+        if (checkpoints.size > Limits.MAX_CHECKPOINTS) {
+            errors.add("Cloud route checkpoints exceed ${Limits.MAX_CHECKPOINTS}")
+        }
+        checkpoints.forEachIndexed { idx, cp ->
+            if (cp.isBlank() || cp.length > Limits.CHECKPOINT_MAX_CHARS) {
+                errors.add("Cloud checkpoint ${idx + 1} must be 1..${Limits.CHECKPOINT_MAX_CHARS} chars")
+            }
+        }
+        if (returnTimeZoneId.isBlank() || returnTimeZoneId.length > 64) {
+            errors.add("Invalid cloud route timezone")
+        }
+        return errors
+    }
 }
 
 @Serializable

@@ -12,6 +12,8 @@ import com.cybercodezilla.lastpulse.transport.ReplicationCoordinator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 class AppContainer(app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -42,6 +44,16 @@ class LastPulseApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.batteryMonitor.start(container.appScope)
+        // Forward telemetry to ReplicationCoordinator independently of UI collection (R08)
+        container.appScope.launch {
+            combine(
+                container.batteryMonitor.observation,
+                container.batteryMonitor.syntheticOverride
+            ) { real, synthetic -> synthetic ?: real }
+                .collect { obs ->
+                    container.replicationCoordinator.updateLocalObservation(obs)
+                }
+        }
     }
 
     override fun onTerminate() {

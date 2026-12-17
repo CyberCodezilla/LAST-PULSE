@@ -46,11 +46,17 @@ interface MissionDao {
     @Query("SELECT * FROM missions WHERE state IN ('DRAFT', 'PAIRING', 'ACTIVE', 'PAUSED') ORDER BY createdAtEpochS DESC LIMIT 1")
     suspend fun getCurrentActiveMission(): MissionEntity?
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertStrict(mission: MissionEntity)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(mission: MissionEntity)
 
     @Query("UPDATE missions SET state = :state WHERE missionId = :missionId")
     suspend fun updateState(missionId: String, state: MissionState)
+
+    @Query("UPDATE missions SET rosterConfirmedByPeersCsv = :csv, state = :state WHERE missionId = :missionId")
+    suspend fun updateRosterConfirmed(missionId: String, csv: String, state: MissionState)
 
     @Query("UPDATE missions SET maxSeenWallEpochS = :maxWall WHERE missionId = :missionId")
     suspend fun updateMaxSeenWall(missionId: String, maxWall: Long)
@@ -58,8 +64,19 @@ interface MissionDao {
     @Query("UPDATE missions SET cloudSyncEnabled = :enabled, cloudState = :cloudState WHERE missionId = :missionId")
     suspend fun updateCloudSync(missionId: String, enabled: Boolean, cloudState: CloudBackupState)
 
-    @Query("UPDATE missions SET cloudRecoveryVerified = :verified, cloudState = :cloudState WHERE missionId = :missionId")
-    suspend fun updateCloudRecoveryVerified(missionId: String, verified: Boolean, cloudState: CloudBackupState)
+    @Query(
+        "UPDATE missions SET cloudRecoveryVerified = :verified, pendingRecoveryBlob = :blob, " +
+            "cloudState = :cloudState WHERE missionId = :missionId"
+    )
+    suspend fun updateCloudRecoveryVerified(
+        missionId: String,
+        verified: Boolean,
+        blob: String?,
+        cloudState: CloudBackupState
+    )
+
+    @Query("UPDATE missions SET cloudOwnerSubject = :subject WHERE missionId = :missionId AND cloudOwnerSubject IS NULL")
+    suspend fun bindCloudOwnerSubjectIfUnset(missionId: String, subject: String)
 
     @Query(
         "UPDATE missions SET cloudRegistered = :registered, cloudState = :cloudState, " +
@@ -104,7 +121,8 @@ interface RosterDao {
     @Query(
         "UPDATE roster_members SET lastCsiScore = :csi, lastStressState = :stressState, " +
             "lastTelemetryQuality = :quality, lastChargePercent = :charge, lastTempC = :tempC, " +
-            "lastSampleAgeS = :ageS, lastKnownRevisionId = :revId, lastContactEpochS = :contactAt, " +
+            "lastSampleAgeS = :ageS, lastSampleReceivedElapsedMs = :receivedElapsedMs, " +
+            "lastSessionSeq = :sessionSeq, lastKnownRevisionId = :revId, lastContactEpochS = :contactAt, " +
             "isReachable = 1 WHERE missionId = :missionId AND deviceKeyId = :deviceKeyId"
     )
     suspend fun updatePeerTelemetry(
@@ -116,6 +134,8 @@ interface RosterDao {
         charge: Int?,
         tempC: Double?,
         ageS: Long?,
+        receivedElapsedMs: Long,
+        sessionSeq: Long,
         revId: String?,
         contactAt: Long
     )
@@ -146,6 +166,21 @@ interface EventDao {
 }
 
 @Dao
+interface PeerEventGrantDao {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun grantAll(grants: List<PeerEventGrantEntity>)
+
+    @Query("SELECT eventId FROM peer_event_grants WHERE missionId = :missionId AND peerKeyId = :peerKeyId")
+    suspend fun getAuthorizedEventIds(missionId: String, peerKeyId: String): List<String>
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM peer_event_grants WHERE missionId = :missionId " +
+            "AND peerKeyId = :peerKeyId AND eventId = :eventId)"
+    )
+    suspend fun isAuthorized(missionId: String, peerKeyId: String, eventId: String): Boolean
+}
+
+@Dao
 interface ReceiptDao {
     @Query("SELECT * FROM peer_receipts WHERE missionId = :missionId")
     fun observePeerReceipts(missionId: String): Flow<List<PeerReceiptEntity>>
@@ -167,16 +202,77 @@ interface ReceiptDao {
 }
 
 @Dao
+interface PendingCloudEnvelopeDao {
+    @Query("SELECT * FROM pending_cloud_envelopes WHERE missionId = :missionId ORDER BY cloudSeq ASC")
+    suspend fun getAll(missionId: String): List<PendingCloudEnvelopeEntity>
+
+    @Query("SELECT * FROM pending_cloud_envelopes WHERE missionId = :missionId AND status != 'COMMITTED' ORDER BY cloudSeq ASC")
+    suspend fun getPending(missionId: String): List<PendingCloudEnvelopeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(items: List<PendingCloudEnvelopeEntity>)
+
+    @Query("UPDATE pending_cloud_envelopes SET status = 'COMMITTED' WHERE missionId = :missionId AND sourceEventId = :sourceEventId")
+    suspend fun markCommitted(missionId: String, sourceEventId: String)
+}
+
+@Dao
+interface RestoredMissionDao {
+    @Query("SELECT * FROM restored_missions ORDER BY restoredAtEpochS DESC")
+    fun observeAll(): Flow<List<RestoredMissionEntity>>
+
+    @Query("SELECT * FROM restored_missions WHERE missionId = :missionId")
+    fun observe(missionId: String): Flow<RestoredMissionEntity?>
+
+    @Query("SELECT * FROM restored_missions WHERE missionId = :missionId")
+    suspend fun get(missionId: String): RestoredMissionEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertMission(mission: RestoredMissionEntity)
+
+    @Query("SELECT * FROM restored_revisions WHERE missionId = :missionId ORDER BY cloudSeq ASC")
+    fun observeRevisions(missionId: String): Flow<List<RestoredRevisionEntity>>
+
+    @Query("SELECT * FROM restored_revisions WHERE missionId = :missionId ORDER BY cloudSeq ASC")
+    suspend fun getRevisions(missionId: String): List<RestoredRevisionEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRevisions(revisions: List<RestoredRevisionEntity>)
+
+    @Query("DELETE FROM restored_missions WHERE missionId = :missionId")
+    suspend fun deleteRestoredMission(missionId: String)
+}
+
+@Dao
+interface RestoreStagingDao {
+    @Query("SELECT * FROM restore_staging WHERE missionId = :missionId")
+    suspend fun get(missionId: String): RestoreStagingEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(staging: RestoreStagingEntity)
+
+    @Query("DELETE FROM restore_staging WHERE missionId = :missionId")
+    suspend fun delete(missionId: String)
+}
+
+@Dao
 interface OutboxDao {
     @Query("SELECT * FROM outbox WHERE missionId = :missionId ORDER BY priority ASC, nextAttemptEpochS ASC")
     fun observeOutbox(missionId: String): Flow<List<OutboxEntity>>
 
+    @Query("SELECT * FROM outbox WHERE missionId = :missionId")
+    suspend fun getAll(missionId: String): List<OutboxEntity>
+
+    /**
+     * Due-time query including expired AWAITING_RECEIPT items so lost ACKs are reliably retried (R05).
+     */
     @Query(
         "SELECT * FROM outbox WHERE missionId = :missionId AND destination LIKE 'PEER:%' " +
-            "AND state IN ('QUEUED', 'RETRY_WAIT', 'DEFERRED') " +
+            "AND (state IN ('QUEUED', 'RETRY_WAIT', 'DEFERRED') " +
+            "OR (state = 'AWAITING_RECEIPT' AND nextAttemptEpochS <= :nowEpochS)) " +
             "ORDER BY CASE WHEN priority = 'CRITICAL' THEN 0 ELSE 1 END, nextAttemptEpochS ASC"
     )
-    suspend fun getPendingPeerOutbox(missionId: String): List<OutboxEntity>
+    suspend fun getDuePeerOutbox(missionId: String, nowEpochS: Long): List<OutboxEntity>
 
     @Query(
         "SELECT * FROM outbox WHERE missionId = :missionId AND destination = 'CLOUD' " +
@@ -189,9 +285,10 @@ interface OutboxDao {
 
     @Query(
         "UPDATE outbox SET state = :state, attempts = :attempts, nextAttemptEpochS = :nextAttemptEpochS, " +
-            "lastErrorCode = :lastError WHERE missionId = :missionId AND eventId = :eventId AND destination = :destination"
+            "lastErrorCode = :lastError WHERE missionId = :missionId AND eventId = :eventId AND destination = :destination " +
+            "AND state != 'VERIFIED'"
     )
-    suspend fun updateAttempt(
+    suspend fun updateAttemptIfNotVerified(
         missionId: String,
         eventId: String,
         destination: String,
@@ -202,13 +299,40 @@ interface OutboxDao {
     )
 
     @Query(
-        "UPDATE outbox SET state = 'CANCELLED' WHERE missionId = :missionId AND state != 'VERIFIED'"
+        "UPDATE outbox SET state = 'VERIFIED', nextAttemptEpochS = 9223372036854775807, lastErrorCode = NULL " +
+            "WHERE missionId = :missionId AND eventId = :eventId AND destination = :destination AND envelopeHash = :envelopeHash"
     )
-    suspend fun cancelAllPending(missionId: String)
+    suspend fun markVerifiedExactHash(
+        missionId: String,
+        eventId: String,
+        destination: String,
+        envelopeHash: String
+    )
 
     @Query(
-        "UPDATE outbox SET state = 'CANCELLED' WHERE missionId = :missionId AND destination = 'CLOUD' AND state != 'VERIFIED'"
+        "UPDATE outbox SET state = 'DEFERRED' WHERE missionId = :missionId AND destination LIKE 'PEER:%' AND state != 'VERIFIED' AND state != 'CANCELLED'"
     )
+    suspend fun deferPendingPeerOnPause(missionId: String)
+
+    @Query(
+        "UPDATE outbox SET state = 'QUEUED', nextAttemptEpochS = :nowEpochS WHERE missionId = :missionId AND destination LIKE 'PEER:%' AND state = 'DEFERRED'"
+    )
+    suspend fun requeueDeferredPeerOnResume(missionId: String, nowEpochS: Long)
+
+    @Query(
+        "UPDATE outbox SET state = 'DEFERRED' WHERE missionId = :missionId AND destination = 'CLOUD' AND state != 'VERIFIED' AND state != 'CANCELLED'"
+    )
+    suspend fun deferCloudOnPause(missionId: String)
+
+    @Query(
+        "UPDATE outbox SET state = 'QUEUED', nextAttemptEpochS = :nowEpochS WHERE missionId = :missionId AND destination = 'CLOUD' AND state = 'DEFERRED'"
+    )
+    suspend fun requeueDeferredCloudOnResume(missionId: String, nowEpochS: Long)
+
+    @Query("UPDATE outbox SET state = 'CANCELLED' WHERE missionId = :missionId AND state != 'VERIFIED'")
+    suspend fun cancelAllPending(missionId: String)
+
+    @Query("UPDATE outbox SET state = 'CANCELLED' WHERE missionId = :missionId AND destination = 'CLOUD' AND state != 'VERIFIED'")
     suspend fun cancelCloudPending(missionId: String)
 }
 
@@ -216,6 +340,9 @@ interface OutboxDao {
 interface RoleHintDao {
     @Query("SELECT * FROM role_hints WHERE missionId = :missionId")
     fun observe(missionId: String): Flow<RoleHintEntity?>
+
+    @Query("SELECT * FROM role_hints WHERE missionId = :missionId")
+    suspend fun get(missionId: String): RoleHintEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(hint: RoleHintEntity)
@@ -226,13 +353,59 @@ interface MissionTxDao {
     @Transaction
     suspend fun commitEventWithOutbox(
         eventDao: EventDao,
+        grantDao: PeerEventGrantDao,
         outboxDao: OutboxDao,
         event: EventEntity,
+        grants: List<PeerEventGrantEntity>,
         outboxItems: List<OutboxEntity>
     ) {
         eventDao.insertStrict(event)
-        if (outboxItems.isNotEmpty()) {
-            outboxDao.upsertAll(outboxItems)
-        }
+        if (grants.isNotEmpty()) grantDao.grantAll(grants)
+        if (outboxItems.isNotEmpty()) outboxDao.upsertAll(outboxItems)
+    }
+
+    @Transaction
+    suspend fun commitPeerReceiptAndVerifyOutbox(
+        receiptDao: ReceiptDao,
+        outboxDao: OutboxDao,
+        receipt: PeerReceiptEntity
+    ) {
+        receiptDao.upsertPeerReceipt(receipt)
+        outboxDao.markVerifiedExactHash(
+            missionId = receipt.missionId,
+            eventId = receipt.eventId,
+            destination = "PEER:${receipt.receiverKeyId}",
+            envelopeHash = receipt.envelopeHash
+        )
+    }
+
+    @Transaction
+    suspend fun commitCloudReceiptAndMarkStaged(
+        receiptDao: ReceiptDao,
+        pendingDao: PendingCloudEnvelopeDao,
+        outboxDao: OutboxDao,
+        receipt: CloudReceiptEntity
+    ) {
+        receiptDao.upsertCloudReceipt(receipt)
+        pendingDao.markCommitted(receipt.missionId, receipt.sourceEventId)
+        outboxDao.markVerifiedExactHash(
+            missionId = receipt.missionId,
+            eventId = receipt.sourceEventId,
+            destination = "CLOUD",
+            envelopeHash = receipt.sourceHash
+        )
+    }
+
+    @Transaction
+    suspend fun commitRestoredMissionAtomically(
+        restoredDao: RestoredMissionDao,
+        stagingDao: RestoreStagingDao,
+        mission: RestoredMissionEntity,
+        revisions: List<RestoredRevisionEntity>
+    ) {
+        restoredDao.deleteRestoredMission(mission.missionId)
+        restoredDao.upsertMission(mission)
+        restoredDao.upsertRevisions(revisions)
+        stagingDao.delete(mission.missionId)
     }
 }

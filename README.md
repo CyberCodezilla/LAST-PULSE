@@ -26,7 +26,7 @@ Two Android phones, one winter route card, independently verified encrypted copi
 | **Two-Phone Continuity** | Nearby Connections (`P2P_POINT_TO_POINT`), human digit code verification, Tink AEAD, exact-hash ECDSA receipts | Requires supported Android radios & GMS; local-only mode if denied |
 | **Cold-Stress Heuristic (CSI)** | Transparent rule score (`csi-v1`) + `COMPLETE` / `LIMITED` / `UNKNOWN` quality + separated poll/broadcast timestamps | **Not** a shutdown countdown or safety certification |
 | **Advisory Role Ranking** | Orthogonal `RANK_POLICY_2` utility with 60 s dwell and 0.10 margin | Advisory only; humans retain navigation and safety authority |
-| **Optional Creator Cloud Backup** | Separate 256-bit AES-GCM backup key wrapped under 20-byte Crockford Base32 recovery code (`HKDF-SHA256`) | Disabled in `production` until Yash deploys AWS & injects Cognito/API endpoints |
+| **Optional Creator Cloud Backup** | Separate 256-bit AES-GCM backup key wrapped under 20-byte Crockford Base32 recovery code (`HKDF-SHA256`), uploading only `CloudRouteV1` public fields (`contracts/schemas/cloud-route-v1.schema.json`) | Excludes contacts/notes/coordinates; disabled in `production` until Yash deploys AWS & injects Cognito/API endpoints |
 
 ---
 

@@ -64,7 +64,7 @@ class CloudHttpClientTest {
         val card = RouteCard("Demo", "Gate", 1766100000L, "UTC", listOf("CP1"))
         val items = (1..11).map { seq ->
             val h = BackupHeaderV1(1, mId, seq, UUID.randomUUID().toString().lowercase(), null, signer.deviceKeyId, true, 1766200000L)
-            val pt = BackupRoutePlaintext(UUID.randomUUID().toString().lowercase(), "0".repeat(64), emptyList(), 1, card, 1766000000L)
+            val pt = BackupRoutePlaintext(UUID.randomUUID().toString().lowercase(), "0".repeat(64), emptyList(), 1, card.toCloudRouteV1(), 1766000000L)
             EnvelopeCodec.sealAndSignBackupEnvelope(h, pt, bKey, signer).first
         }
         val res = client.uploadEventsBatch(

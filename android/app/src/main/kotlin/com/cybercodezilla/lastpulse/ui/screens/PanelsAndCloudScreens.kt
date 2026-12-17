@@ -28,11 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.cybercodezilla.lastpulse.cloud.CloudAuthSession
 import com.cybercodezilla.lastpulse.cloud.MissionSummaryItem
 import com.cybercodezilla.lastpulse.cloud.RestoreProgressResult
 import com.cybercodezilla.lastpulse.data.MissionSnapshot
+import com.cybercodezilla.lastpulse.data.RestoredMissionSnapshot
 import com.cybercodezilla.lastpulse.data.SettingsEntity
 import com.cybercodezilla.lastpulse.di.MockFaultControl
 import com.cybercodezilla.lastpulse.domain.ColdObservation
@@ -346,13 +349,15 @@ fun CloudSettingsScreen(
             }
         }
 
+        val cloudPreview = snapshot.reduced.activeRouteEvent?.content?.routeCard?.toCloudRouteV1()
         Card(colors = CardDefaults.cardColors(containerColor = NavyCard), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Consent & Key Separation", fontWeight = FontWeight.Bold)
+                Text("Consent & Exact Cloud Projection (CloudRouteV1)", fontWeight = FontWeight.Bold)
                 Text(
                     "• Root consent: ${if (snapshot.mission.cloudConsentForRoot) "Approved" else "Not approved"}\n" +
-                        "• Uses an independent 256-bit AES-GCM backup key (never uploads peer Tink key or signing key)\n" +
-                        "• AWS still sees metadata: subject ID, mission UUID, timestamps, sizes, hashes",
+                        "• Independent 256-bit AES-GCM backup key (never uploads peer key or signing key)\n" +
+                        "• Excluded from cloud: emergency contacts, private notes, raw coordinates, check-ins\n" +
+                        "• Exact fields eligible: alias=\"${cloudPreview?.alias ?: "—"}\", meeting=\"${cloudPreview?.meetingPoint ?: "—"}\", checkpoints=${cloudPreview?.checkpoints?.size ?: 0}",
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (snapshot.reduced.hasPrivateAncestorOnHead) {
@@ -365,7 +370,7 @@ fun CloudSettingsScreen(
             }
         }
 
-        // Step 1: Recovery Code Generation + 3-group verification
+        // Step 1: Recovery Code Generation + 3 random group verification
         if (!snapshot.mission.isReadOnlyRestored) {
             if (!snapshot.mission.cloudRecoveryVerified) {
                 if (recoverySetup == null) {
@@ -377,20 +382,21 @@ fun CloudSettingsScreen(
                         Text("Step 1: Generate Recovery Code (Shown Once)")
                     }
                 } else {
+                    val idx = recoverySetup.challengeGroupIndices
                     Card(colors = CardDefaults.cardColors(containerColor = NavyCard), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("WRITE THIS RECOVERY CODE DOWN (Screen capture blocked)", color = AmberPending, fontWeight = FontWeight.Bold)
                             Text(
-                                text = recoverySetup.generatedCode.formatted,
+                                text = recoverySetup.generatedFormattedCode,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 color = IceBlue
                             )
-                            Text("Re-enter groups #1, #4, and #8 to confirm local test unwrap:")
+                            Text("Re-enter groups #${idx[0] + 1}, #${idx[1] + 1}, and #${idx[2] + 1} to confirm local test unwrap:")
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedTextField(g0, { g0 = it }, label = { Text("G1") }, singleLine = true, modifier = Modifier.weight(1f))
-                                OutlinedTextField(g3, { g3 = it }, label = { Text("G4") }, singleLine = true, modifier = Modifier.weight(1f))
-                                OutlinedTextField(g7, { g7 = it }, label = { Text("G8") }, singleLine = true, modifier = Modifier.weight(1f))
+                                OutlinedTextField(g0, { g0 = it }, label = { Text("G${idx[0] + 1}") }, singleLine = true, modifier = Modifier.weight(1f))
+                                OutlinedTextField(g3, { g3 = it }, label = { Text("G${idx[1] + 1}") }, singleLine = true, modifier = Modifier.weight(1f))
+                                OutlinedTextField(g7, { g7 = it }, label = { Text("G${idx[2] + 1}") }, singleLine = true, modifier = Modifier.weight(1f))
                             }
                             recoverySetup.error?.let { Text(it, color = RedAlert) }
                             Button(
@@ -505,6 +511,7 @@ fun CloudRestoreScreen(
 ) {
     var selectedMissionId by remember { mutableStateOf("") }
     var codeInput by remember { mutableStateOf("") }
+    var showCode by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -565,8 +572,14 @@ fun CloudRestoreScreen(
         OutlinedTextField(
             value = codeInput,
             onValueChange = { codeInput = it },
-            label = { Text("Recovery Code (8x4 + 2 checksum)") },
+            label = { Text("Recovery Code (8x4 + 2 checksum, capture blocked)") },
             singleLine = true,
+            visualTransformation = if (showCode) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { showCode = !showCode }) {
+                    Text(if (showCode) "Hide" else "Show")
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         )
         Button(
@@ -585,6 +598,68 @@ fun CloudRestoreScreen(
             ) {
                 Text("Open Restored Read-Only Route →")
             }
+        }
+    }
+}
+
+@Composable
+fun RestoredMissionViewScreen(
+    snapshot: RestoredMissionSnapshot,
+    onDeleteRestored: () -> Unit,
+    onBack: () -> Unit
+) {
+    val latest = snapshot.latestRevision
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TextButton(onClick = onBack, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+            Text("← Back to Missions")
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = IceBlue.copy(alpha = 0.16f)), modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "ISOLATED READ-ONLY RESTORED BACKUP · No signing, editing, or peer replication rights",
+                color = IceBlue,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(12.dp)
+            )
+        }
+        if (snapshot.isExpired) {
+            Text("Warning: This restored backup has reached its expiry timestamp.", color = RedAlert, fontWeight = FontWeight.Bold)
+        }
+        if (latest == null) {
+            Text("No verified route revision present in restored backup.", color = RedAlert)
+        } else {
+            val route = latest.route
+            val tz = runCatching { ZoneId.of(route.returnTimeZoneId) }.getOrElse { ZoneId.systemDefault() }
+            val localStr = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm z")
+                .withZone(tz)
+                .format(Instant.ofEpochSecond(route.returnTimeEpochS))
+            Card(colors = CardDefaults.cardColors(containerColor = NavyCard), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(route.alias, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Revision #${latest.revision} (Cloud seq ${latest.cloudSeq})", color = IceBlue)
+                    Text("Meeting Point: ${route.meetingPoint}", style = MaterialTheme.typography.titleMedium)
+                    Text("Target Return: $localStr", color = MutedSlate)
+                    Text("Checkpoints:", fontWeight = FontWeight.SemiBold)
+                    route.checkpoints.forEachIndexed { idx, cp -> Text("${idx + 1}. $cp") }
+                    Text(
+                        "Verified Origin Key: ${snapshot.mission.creatorKeyId.take(16)}… · Chain Complete: ${snapshot.mission.isCompleteChain}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MutedSlate
+                    )
+                }
+            }
+        }
+        OutlinedButton(
+            onClick = onDeleteRestored,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = RedAlert),
+            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+        ) {
+            Text("Remove Local Restored Copy")
         }
     }
 }

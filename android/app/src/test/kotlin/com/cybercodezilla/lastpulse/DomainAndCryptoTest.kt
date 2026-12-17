@@ -337,7 +337,7 @@ class DomainAndCryptoTest {
             expiresAt = 1766200000L,
             recoveryDomain = Limits.RECOVERY_DOMAIN
         )
-        val pt = BackupRoutePlaintext(ev1Id, hash1, emptyList(), 1, route1, 1766000000L)
+        val pt = BackupRoutePlaintext(ev1Id, hash1, emptyList(), 1, route1.toCloudRouteV1(), 1766000000L)
         val (bEnv, bDigest) = EnvelopeCodec.sealAndSignBackupEnvelope(header, pt, bKey, alice)
         val dec = EnvelopeCodec.verifyAndDecryptBackupEnvelope(bEnv, alice.publicKeySpkiBase64Url, bKey)
         assertEquals(pt, dec)
