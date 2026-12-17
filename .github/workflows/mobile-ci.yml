@@ -1,0 +1,44 @@
+name: Mobile CI & Contract Verification
+
+on:
+  push:
+    branches: ["main", "sahil/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  android-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build & test demo and production variants
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDemoDebug :app:testDemoDebugUnitTest :app:lintDemoDebug :app:testProductionDebugUnitTest :app:assembleProductionRelease --no-daemon
+
+  handoff-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify contracts, limits, and handoff manifest
+        run: python scripts/verify_handoff.py --ci

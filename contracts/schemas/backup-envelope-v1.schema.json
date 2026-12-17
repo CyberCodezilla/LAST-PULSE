@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lastpulse.invalid/schemas/backup-envelope-v1.schema.json",
+  "title": "BackupEnvelopeV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["header", "ciphertext", "signature"],
+  "properties": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "missionId",
+        "seq",
+        "eventId",
+        "prevHash",
+        "authorKeyId",
+        "cloudAllowed",
+        "expiresAt",
+        "recoveryDomain"
+      ],
+      "properties": {
+        "v": { "type": "integer", "const": 1 },
+        "missionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "prevHash": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authorKeyId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "cloudAllowed": { "type": "boolean", "const": true },
+        "expiresAt": { "type": "integer", "minimum": 1700000000 },
+        "recoveryDomain": { "type": "string", "const": "route-v1" }
+      }
+    },
+    "ciphertext": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  }
+}

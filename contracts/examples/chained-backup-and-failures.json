@@ -1,0 +1,89 @@
+{
+  "description": "Synthetic chained backup, tamper, duplicate, missing-parent, and private-ancestor contract cases",
+  "missionId": "11111111-1111-4111-8111-111111111111",
+  "chainedBatchRequest": {
+    "events": [
+      {
+        "header": {
+          "v": 1,
+          "missionId": "11111111-1111-4111-8111-111111111111",
+          "seq": 1,
+          "eventId": "66666666-6666-4666-8666-666666666661",
+          "prevHash": null,
+          "authorKeyId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "cloudAllowed": true,
+          "expiresAt": 1766086400,
+          "recoveryDomain": "route-v1"
+        },
+        "ciphertext": "SYNTHETIC_AES256GCM_IV_CT_TAG_1",
+        "signature": "SYNTHETIC_ECDSA_DER_SIG_1"
+      },
+      {
+        "header": {
+          "v": 1,
+          "missionId": "11111111-1111-4111-8111-111111111111",
+          "seq": 2,
+          "eventId": "66666666-6666-4666-8666-666666666662",
+          "prevHash": "111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000",
+          "authorKeyId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "cloudAllowed": true,
+          "expiresAt": 1766086400,
+          "recoveryDomain": "route-v1"
+        },
+        "ciphertext": "SYNTHETIC_AES256GCM_IV_CT_TAG_2",
+        "signature": "SYNTHETIC_ECDSA_DER_SIG_2"
+      }
+    ],
+    "proof": {
+      "challengeId": "77777777-7777-4777-8777-777777777777",
+      "nonce": "YmF0Y2gtbm9uY2U",
+      "deviceKeyId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bodyHash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "signature": "SYNTHETIC_PROOF_SIG"
+    }
+  },
+  "duplicateIdempotentBatchResponse": {
+    "results": [
+      {
+        "eventId": "66666666-6666-4666-8666-666666666661",
+        "hash": "111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000",
+        "status": "DUPLICATE",
+        "storedAt": 1766000100,
+        "errorCode": null
+      }
+    ],
+    "headHash": "111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000",
+    "generation": 1,
+    "eventCount": 1,
+    "bytesTotal": 740
+  },
+  "missingPredecessorDeferredResponse": {
+    "results": [
+      {
+        "eventId": "66666666-6666-4666-8666-666666666663",
+        "hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "status": "DEFERRED",
+        "storedAt": null,
+        "errorCode": "MISSING_PREDECESSOR"
+      }
+    ],
+    "headHash": "111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000",
+    "generation": 1,
+    "eventCount": 1,
+    "bytesTotal": 740
+  },
+  "tamperErrorResponse422": {
+    "requestId": "req-tamper-1",
+    "error": {
+      "code": "SIGNATURE_INVALID",
+      "retryable": false
+    }
+  },
+  "sameIdDifferentHashConflict409": {
+    "requestId": "req-conflict-1",
+    "error": {
+      "code": "CONFLICT",
+      "retryable": false
+    }
+  }
+}
