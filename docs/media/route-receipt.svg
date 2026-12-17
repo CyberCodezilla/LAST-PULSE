@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 360" width="1080" height="360" role="img" aria-label="Protocol illustration: Three steps showing Revision 2 of Meeting point North Gate saved on Phone A, verified and stored in Phone B encrypted storage, and confirmed by a signed receipt returned to Phone A">
+  <rect width="1080" height="360" rx="16" fill="#10283D"/>
+
+  <!-- Subtle winter horizon line -->
+  <path d="M0 302 L190 274 L380 294 L620 266 L860 288 L1080 270 L1080 360 L0 360 Z" fill="#0B1D2E"/>
+
+  <!-- Header & Protocol Illustration badge -->
+  <text x="36" y="42" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="18" font-weight="700">What a durable peer receipt proves</text>
+  <rect x="862" y="20" width="182" height="28" rx="14" fill="#173854" stroke="#7DD3FC" stroke-width="1"/>
+  <text x="953" y="39" text-anchor="middle" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="600">Protocol illustration</text>
+
+  <!-- Winter trail motif connecting revision to signed receipt -->
+  <path d="M 326 178 C 360 154, 376 154, 404 178" fill="none" stroke="#7DD3FC" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <path d="M 676 178 C 710 154, 726 154, 754 178" fill="none" stroke="#087975" stroke-width="3"/>
+  <polygon points="404,178 393,172 396,184" fill="#7DD3FC"/>
+  <polygon points="754,178 743,172 746,184" fill="#087975"/>
+
+  <!-- Card 1: Saved on A (Pending) -->
+  <rect x="36" y="70" width="290" height="214" rx="14" fill="#15324B" stroke="#FFBE63" stroke-width="2"/>
+  <rect x="56" y="90" width="154" height="26" rx="13" fill="#2A241A" stroke="#FFBE63" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="72" cy="103" r="5.5" fill="none" stroke="#FFBE63" stroke-width="1.8"/>
+  <text x="86" y="107" fill="#FFBE63" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="700">1 · SAVED ON A</text>
+  <text x="56" y="144" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">Creator edits route</text>
+  <rect x="56" y="160" width="250" height="58" rx="8" fill="#0D2032" stroke="#294D6D" stroke-width="1"/>
+  <text x="68" y="182" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Revision 2 (encrypted)</text>
+  <text x="68" y="204" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600">Meeting point • North Gate</text>
+  <text x="56" y="246" fill="#FFBE63" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600">Pending peer verification</text>
+  <text x="56" y="266" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Only Phone A holds Revision 2 so far</text>
+
+  <!-- Card 2: Stored on B -->
+  <rect x="395" y="70" width="290" height="214" rx="14" fill="#15324B" stroke="#7DD3FC" stroke-width="2"/>
+  <rect x="415" y="90" width="154" height="26" rx="13" fill="#0E3442" stroke="#7DD3FC" stroke-width="1.5"/>
+  <circle cx="431" cy="103" r="5.5" fill="#7DD3FC"/>
+  <text x="445" y="107" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="700">2 · STORED ON B</text>
+  <text x="415" y="144" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">Companion commits copy</text>
+  <rect x="415" y="160" width="250" height="58" rx="8" fill="#0D2032" stroke="#294D6D" stroke-width="1"/>
+  <text x="427" y="182" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Verified AEAD + ECDSA hash</text>
+  <text x="427" y="204" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600">Meeting point • North Gate</text>
+  <text x="415" y="246" fill="#7DD3FC" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600">Saved to offline Room storage</text>
+  <text x="415" y="266" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Signs receipt binding exact Rev 2 hash</text>
+
+  <!-- Card 3: Receipt Verified on A -->
+  <rect x="754" y="70" width="290" height="214" rx="14" fill="#15324B" stroke="#087975" stroke-width="2.5"/>
+  <rect x="774" y="90" width="206" height="26" rx="13" fill="#087975"/>
+  <circle cx="791" cy="103" r="7" fill="#F1F6F7"/>
+  <path d="M787 103 L790 106 L795 100" fill="none" stroke="#087975" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="805" y="107" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="700">3 · RECEIPT VERIFIED ON A</text>
+  <text x="774" y="144" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="700">Sender sees verified proof</text>
+  <rect x="774" y="160" width="250" height="58" rx="8" fill="#0D2032" stroke="#087975" stroke-width="1.5"/>
+  <text x="786" y="182" fill="#86EFAC" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12" font-weight="600">1 verified peer copy (rev 2)</text>
+  <text x="786" y="204" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600">Meeting point • North Gate</text>
+  <text x="774" y="246" fill="#86EFAC" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="600">B holds Revision 2 cleanly offline</text>
+  <text x="774" y="266" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">Later edit (Rev 3) clears only A's badge</text>
+
+  <!-- Footer legend / fourth case reminder -->
+  <text x="36" y="330" fill="#F1F6F7" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13">Note: Editing again on A (Revision 3) awaits a new receipt; Phone B retains Revision 2 until updated.</text>
+</svg>
