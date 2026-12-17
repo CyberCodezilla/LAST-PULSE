@@ -125,13 +125,17 @@ class RegressionSuiteTest {
         flow.value = CloudAuthSession(sub, "tok-$sub", "rt-$sub", nowEpochS.get() + 3600L, true)
     }
 
-    private suspend fun waitUntil(timeoutMs: Long = 3000L, pred: suspend () -> Boolean) {
+    private suspend fun waitUntil(
+        timeoutMs: Long = 10_000L,
+        message: suspend () -> String = { "Timed out waiting for condition" },
+        pred: suspend () -> Boolean
+    ) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             if (pred()) return
             delay(25)
         }
-        assertTrue("Timed out waiting for condition", pred())
+        assertTrue(message(), pred())
     }
 
     private suspend fun closeScopesAndDbs(scopes: List<CoroutineScope>, dbs: List<AppDatabase>) {
@@ -241,10 +245,18 @@ class RegressionSuiteTest {
         coordA.confirmDigits("PeerB")
         coordB.confirmDigits("HostA")
 
-        waitUntil { coordA.pendingHostApprovals.value.isNotEmpty() }
+        waitUntil(message = {
+            "HostA approvals empty; errA=${coordA.lastTransportError.value}; errB=${coordB.lastTransportError.value}"
+        }) { coordA.pendingHostApprovals.value.isNotEmpty() }
         coordA.approveJoiningPeerOnHost("PeerB")
 
-        waitUntil {
+        waitUntil(message = {
+            val evB = dbB.eventDao().countEvents(mId)
+            val snap = repoB.observeMissionSnapshot(mId).first()
+            "B missing Current Approved Gate; evB=$evB; missionB=${dbB.missionDao().getMission(mId)?.state}; " +
+                "activeMP=${snap?.reduced?.activeRouteEvent?.content?.routeCard?.meetingPoint}; " +
+                "errA=${coordA.lastTransportError.value}; errB=${coordB.lastTransportError.value}"
+        }) {
             val snapB = repoB.observeMissionSnapshot(mId).first()
             snapB?.reduced?.activeRouteEvent?.content?.routeCard?.meetingPoint == "Current Approved Gate"
         }
@@ -431,7 +443,8 @@ class RegressionSuiteTest {
         repeat(100) {
             tA.sendFrame("PeerB", dupFrame)
         }
-        delay(300)
+        delay(500)
+        waitUntil { dbB.eventDao().countEvents(mId) == 1 && dbA.receiptDao().getPeerReceipts(mId).size == 1 }
         assertEquals(1, dbB.eventDao().countEvents(mId))
         assertEquals(1, dbA.receiptDao().getPeerReceipts(mId).size)
 

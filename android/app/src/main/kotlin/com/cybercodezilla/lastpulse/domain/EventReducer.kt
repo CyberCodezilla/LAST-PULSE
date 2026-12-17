@@ -97,7 +97,11 @@ object EventReducer {
 
         val heads = resolvedRoutes.values
             .filter { it.eventId !in referencedAsParent }
-            .sortedWith(compareBy<VerifiedMissionEvent> { it.content.createdAtEpochS }.thenBy { it.eventId })
+            .sortedWith(
+                compareBy<VerifiedMissionEvent> { it.content.createdAtEpochS }
+                    .thenBy { it.content.revisionNumber ?: 0 }
+                    .thenBy { it.eventId }
+            )
 
         val activeRoute = if (heads.size == 1) heads.first() else heads.lastOrNull()
         val conflictingHeads = if (heads.size > 1) heads else emptyList()

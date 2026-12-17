@@ -518,17 +518,34 @@ class MissionRepository(
         val authorizedRows: List<EventEntity> = if (shareHistory) {
             events
         } else {
-            // Find current route revision; if it has parents or prior history exists, mint a fresh root snapshot
-            val verifiedRoutes = events.mapNotNull { row ->
+            // Reduce verified route events through EventReducer so DAG head (not UUID sort order) selects active route
+            val verifiedRoutePairs = events.mapNotNull { row ->
                 if (row.authorKeyId != mission.creatorKeyId) return@mapNotNull null
                 runCatching {
                     val (env, content) = EnvelopeCodec.verifyAndDecryptPeerEvent(
                         row.envelopeJson, missionId, mission.rosterVersion, mission.creatorPubSpki, keyset
                     )
-                    if (content.kind == EventKind.ROUTE_REVISION) row to content else null
+                    if (content.kind == EventKind.ROUTE_REVISION) {
+                        row to VerifiedMissionEvent(
+                            eventId = env.eventId,
+                            authorKeyId = env.authorKeyId,
+                            envelopeHash = row.envelopeHash,
+                            cloudAllowed = env.cloudAllowed,
+                            expiresAtEpochS = env.expiresAt,
+                            content = content
+                        )
+                    } else null
                 }.getOrNull()
             }
-            val latest = verifiedRoutes.lastOrNull()
+            val reducedHeadId = EventReducer.reduce(
+                events = verifiedRoutePairs.map { it.second },
+                creatorKeyId = mission.creatorKeyId,
+                peerCopies = emptyList(),
+                cloudStoredSourceEventIds = emptySet()
+            ).activeRouteEvent?.eventId
+            val latest = verifiedRoutePairs.firstOrNull { it.second.eventId == reducedHeadId }?.let {
+                it.first to it.second.content
+            }
             if (latest == null) {
                 emptyList()
             } else if (latest.second.parentEventIds.isEmpty() && events.size == 1) {
