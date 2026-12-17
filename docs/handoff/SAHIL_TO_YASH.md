@@ -2,8 +2,8 @@
 
 - **Repository**: `https://github.com/CyberCodezilla/LAST-PULSE`
 - **Branch**: `sahil/mobile-v12`
-- **Immutable Code Commit (`C`)**: `2d10589b40708ab151fab6f13fe9b2513e9db27c`
-- **Contract Version**: `1.2.0` (`contracts/openapi.yaml` + `shared/limits.json`)
+- **Immutable Code Commit (`C`)**: `de46031e53c88ebf17b4798bd225473e4bacfa77`
+- **Contract Version**: `1.2.0` (`contracts/openapi.yaml` + `contracts/schemas/cloud-route-v1.schema.json` + `shared/limits.json`)
 - **Application IDs**:
   - `production`: `com.cybercodezilla.lastpulse` (`IS_DEMO_BUILD = false`)
   - `demo`: `com.cybercodezilla.lastpulse.demo` (`IS_DEMO_BUILD = true`)
@@ -14,20 +14,22 @@
 - **JDK**: Java 21 LTS (`21.0.7`)
 - **Android SDK**: `platform-tools 37.0.3`, `platforms/android-35`, `platforms/android-36`, `build-tools 35.0.0 & 36.0.0`
 - **Gradle / AGP / Kotlin**: Gradle Wrapper `9.1.0`, AGP `9.0.1`, Kotlin `2.3.20`, KSP `2.3.16`
-- **Verified Local Gradle Tasks** (all passed on `C` with `--no-daemon`):
-  - `.\gradlew.bat :app:testDemoDebugUnitTest :app:assembleDemoDebug :app:lintDemoDebug --no-daemon` → `PASS` (`app-demo-debug.apk`, `69.86 MB`)
-  - `.\gradlew.bat :app:testProductionDebugUnitTest :app:assembleProductionRelease --no-daemon` → `PASS` (`app-production-release-unsigned.apk`, `3.9 MB`)
-  - `gitleaks detect --no-git --source . --verbose` → `PASS` (`141.29 MB`, 0 leaks)
+- **Verified Local Gradle Tasks** (all passed on `C` with `--max-workers=2 --no-daemon`):
+  - `.\gradlew.bat :app:testDemoDebugUnitTest --max-workers=2 --no-daemon` → `PASS` (`26/26` unit tests, `0` failures, `0` skipped, incl. `RegressionSuiteTest` `11/11`)
+  - `.\gradlew.bat :app:testProductionDebugUnitTest --max-workers=2 --no-daemon` → `PASS` (`14/14` unit tests, `0` failures, `0` skipped, incl. `ProductionFlavorSafetyTest`)
+  - `.\gradlew.bat :app:assembleDemoDebug :app:lintDemoDebug :app:assembleProductionRelease --max-workers=2 --no-daemon` → `PASS` (`app-demo-debug.apk` `70.14 MB`, `app-production-release-unsigned.apk` `3.99 MB`, `lintDemoDebug` & `lintVitalProductionRelease` `0` fatal errors)
+  - `python scripts/verify_handoff.py` → Verified with `openapi-spec-validator`, `jsonschema` (`CloudRouteV1`), ECDSA P-256 vector checks, and clean-worktree `C -> H` gate
+  - `gitleaks detect --no-git --source . --verbose` → `PASS` (`144.95 MB` scanned, `0` leaks)
 
 ## Feature & Stage Status
 
 | Item | Status | Owner | Notes |
 |---|---|---|---|
-| Offline Route Card, Room DB, Tink AEAD, Keystore ECDSA (`S1`) | Complete (local build & unit-tested) | Sahil | Room schema exported (`schemas/.../1.json`); instrumentation test in `RoomPersistenceTest.kt` |
-| Nearby Connections `P2P_POINT_TO_POINT` & Replication (`S2`) | Code complete; physical 2-phone test `BLOCKED` on hardware | Sahil / Yash regression | Tested via `FakePeerTransport`; `0` physical phones attached via `adb` during build session |
-| Cold-Stress Index (`csi-v1`) & `RANK_POLICY_2` (`S3`) | Complete & unit-tested | Sahil | Separated poll vs broadcast timestamps (`T47`); demo-only synthetic replay isolated from `production` (`T27`/`T40`) |
-| Cloud Client Contract, Cognito PKCE, Recovery Code & Mock Adapter (`S4`) | Complete offline | Sahil (client) → Yash (AWS) | All §16 HTTP statuses reproducible via `InMemoryMockCloudAdapter` (`LOCAL TEST`); `production` disabled if unconfigured |
-| Evidence, CI, Plots & Handoff Verifier (`S5–S6`) | Complete offline | Sahil | `README.md`, `experiments.csv`, `synthetic-replay-plot.svg`, `ridgeline-hero.svg`, `verify_handoff.py` |
+| Offline Route Card, Room DB `v2`, Tink AEAD, Keystore ECDSA (`S1`) | Complete (local build & unit-tested) | Sahil | Room schema `v2` (`MIGRATION_1_2`) exported (`schemas/.../2.json`); isolated `RestoredMissionEntity` store + `RegressionSuiteTest` |
+| Nearby Connections `P2P_POINT_TO_POINT` & Replication (`S2`) | Code complete; physical 2-phone test `BLOCKED` on hardware | Sahil / Yash regression | Multi-stage peer auth + `ROSTER_ACK` + per-peer grant isolation tested via `FakePeerTransport`; `0` physical phones attached via `adb` during build session |
+| Cold-Stress Index (`csi-v1`) & `RANK_POLICY_2` (`S3`) | Complete & unit-tested | Sahil | Real `PING`/`PONG` RTT probes, signed monotonic `PeerStatusPayload`, live dwell tracking, separated poll/broadcast (`T47`); demo isolation (`T27`/`T40`) |
+| Cloud Client Contract, Cognito PKCE, Recovery Code & Mock Adapter (`S4`) | Complete offline | Sahil (client) → Yash (AWS) | OpenAPI 3.0.3 `CognitoOAuth2` scopes, strict `CloudRouteV1` allowlist, single-flight `Mutex` + fresh challenge/proof per retry, server commit reconciliation; `production` disabled if unconfigured |
+| Evidence, CI, Plots & Handoff Verifier (`S5–S6`) | Complete offline | Sahil | Full-depth CI handoff gate + PR contract check, report-driven `TRACE.csv` + `manual-tests.json`, read-only `public_vectors.json`, `verify_handoff.py` |
 | AWS SAM Stack, Cognito Setup, Live Recovery/Cleanup, Release Signing & Video (`CP3–CP6`) | Queued | Yash | Zero AWS console/CLI actions performed by Sahil |
 
 ## First Three Actions for Yash

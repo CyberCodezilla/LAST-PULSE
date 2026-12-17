@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "contractVersion": "1.2.0",
-  "codeSha": "2d10589b40708ab151fab6f13fe9b2513e9db27c",
+  "codeSha": "de46031e53c88ebf17b4798bd225473e4bacfa77",
   "branch": "sahil/mobile-v12",
-  "generatedAtUtc": "2026-12-17T12:06:14Z",
+  "generatedAtUtc": "2026-12-17T15:10:21Z",
   "app": {
     "applicationIdProduction": "com.cybercodezilla.lastpulse",
     "applicationIdDemo": "com.cybercodezilla.lastpulse.demo",
@@ -14,11 +14,10 @@
     "compileSdk": 36
   },
   "suiteSummary": {
+    "observedJUnitTestCases": 27,
+    "observedJUnitFailures": 0,
     "demoUnitTests": "PASSED",
     "productionUnitTests": "PASSED",
-    "demoDebugBuild": "PASSED",
-    "demoLint": "PASSED",
-    "productionReleaseUnsignedBuild": "PASSED",
     "physicalTwoPhoneNearby": "NOT RUN (0 phones connected via adb)",
     "awsLiveTests": "QUEUED FOR YASH"
   },
@@ -31,8 +30,8 @@
   "files": [
     {
       "path": ".github/workflows/mobile-ci.yml",
-      "bytes": 1242,
-      "sha256": "15fcacec38fe28a7b903cba603f0b899a0f90c6ed496622d741b07d08cf4728a"
+      "bytes": 2434,
+      "sha256": "b9f55dc63f6df89f4f8ef18dc01ab0ec266850a6fd4e03131773f600a0b89ee2"
     },
     {
       "path": ".gitignore",
@@ -51,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6232,
-      "sha256": "dd353e28f77f7e6f4695fd640af223110058d8241d36372dd72b6a68a466b6e6"
+      "bytes": 6363,
+      "sha256": "eb4c6496d1123cf8defc7f7a40abecc4afdd4852b8d12ba8c7c5eb5b361023d6"
     },
     {
       "path": "SECURITY.md",
@@ -76,8 +75,8 @@
     },
     {
       "path": "android/app/build.gradle.kts",
-      "bytes": 5027,
-      "sha256": "c7e1f3a8f280bdbbb8de6e89201948f229337055fb10455a2a0e30ace8f1970f"
+      "bytes": 5163,
+      "sha256": "bf5c5fe36c6f4ec092088f82531680c282973da1c9a1d846401bacd6a93244ba"
     },
     {
       "path": "android/app/proguard-rules.pro",
@@ -90,9 +89,14 @@
       "sha256": "0c24597fb28a4d6416b82756b46bbf2e71007f2500019517f42644eaced411d4"
     },
     {
+      "path": "android/app/schemas/com.cybercodezilla.lastpulse.data.AppDatabase/2.json",
+      "bytes": 38870,
+      "sha256": "ab92faf0075678bdbe91bd2c08315a315f842cc6a337a1f5893e69c363d8fc2c"
+    },
+    {
       "path": "android/app/src/androidTest/kotlin/com/cybercodezilla/lastpulse/RoomPersistenceTest.kt",
-      "bytes": 3792,
-      "sha256": "550ec1abd1fcac19d065ff5e4b54c406c13189bd3f095ed7aedc870f9f7a6cef"
+      "bytes": 3852,
+      "sha256": "cfab8d369f21f1ddb9869d91fbd7b4107117a780828d6fba8030d74728c6ca58"
     },
     {
       "path": "android/app/src/demo/kotlin/com/cybercodezilla/lastpulse/di/FlavorEnvironmentProvider.kt",
@@ -106,13 +110,13 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/LastPulseApp.kt",
-      "bytes": 1984,
-      "sha256": "0e6182baad0afd32ca6946429a101621ade6b4ad956c6303679a1c5c8f390b49"
+      "bytes": 2516,
+      "sha256": "14f665fcd0684677341544f0ab2e5ff4f08f5a49bafc0a9ff80d87b0b0932855"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/MainActivity.kt",
-      "bytes": 18625,
-      "sha256": "ba6e4adba256aa05766c1fab277c18b40c269e874fdbec635bc3b1f2cf1a53a2"
+      "bytes": 19948,
+      "sha256": "ac758969014cd184b75d1d1117ae0d4c3b8884c519c28e84cb908aa592d60d5d"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/cloud/CloudContractModels.kt",
@@ -126,13 +130,13 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/cloud/CloudSyncCoordinator.kt",
-      "bytes": 22076,
-      "sha256": "70ab7b2acb378bbbae48094cee2afb9167469bb1ee9b879e4fadb55fc9fc8338"
+      "bytes": 32101,
+      "sha256": "67a17573cdec9a4b17a78a757ebae78a0279e52806088e56ceefee4d5db559d7"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/cloud/CloudSyncWorker.kt",
-      "bytes": 2458,
-      "sha256": "8b6ed5d59f80826935d9e3424de5a5151cc0b978c61654b55117303c885256d8"
+      "bytes": 2632,
+      "sha256": "fdbf14664a49882aa13fcaa43a654fbc361673204bf3063d18d9336b1e099346"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/cloud/HttpCloudBackupClient.kt",
@@ -146,23 +150,23 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/data/AppDatabase.kt",
-      "bytes": 2474,
-      "sha256": "4870481889073a7c433cebfcf342737befbe41dbb8cadb234e4072dd88b5c8a1"
+      "bytes": 7945,
+      "sha256": "24317cfb84a177942ecb78ffcaedfc65a1b27f88fc468a0a7b8c0d0608ae2496"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/data/Daos.kt",
-      "bytes": 9305,
-      "sha256": "44f0b2c2bfc101fb7ddae26c439503bb33061e8018842bcb6fb173491d9f64af"
+      "bytes": 16520,
+      "sha256": "14e2e9e572273d50e024b94d8138cd3215f31f571513e01d1e4f0a980518c5b1"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/data/Entities.kt",
-      "bytes": 5714,
-      "sha256": "dcb9bc2cf3397d4d7f3d0cd33ffb7d8a66f408918911e7ba3a763e9bd581fb9b"
+      "bytes": 8723,
+      "sha256": "881c4028ad2e792fed9d7cb7c7e34714e00cd1f5f85e0072da984b5d26631a4c"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/data/MissionRepository.kt",
-      "bytes": 47551,
-      "sha256": "88e6a70b4e704eec6a0e9aa8af893bf58701f7f4b49d1df74a28a3a260c56a3d"
+      "bytes": 59834,
+      "sha256": "3ad0d6cdf083461dd72e13b2c88e911301553a5d6ca9e32e2994a9e792817761"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/di/EnvironmentPort.kt",
@@ -191,8 +195,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/domain/Models.kt",
-      "bytes": 5802,
-      "sha256": "5b316b1561e56f366aebf8062058128068ed13e5ff023cf5f19c9299eaa59c5c"
+      "bytes": 7469,
+      "sha256": "959a263cbc3cbe5581c70631bdcf3a514e544c8041c33e7be05acfacda6f3ca1"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/domain/RecoveryCode.kt",
@@ -206,13 +210,13 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/protocol/EnvelopeCodec.kt",
-      "bytes": 18056,
-      "sha256": "274e317038916575b55372383ff973fa7a690088ffaf72efd40e6a92d7ea7fc0"
+      "bytes": 19543,
+      "sha256": "0404dccd805a932d61a562bb13242a595bd5d8209e727e1ec6dc28194a8bd6c6"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/protocol/WireModels.kt",
-      "bytes": 4347,
-      "sha256": "0f53e5beb32f3e5fd973e96a67e74ee20bda4f27618daba9a70137338fd016ca"
+      "bytes": 4795,
+      "sha256": "72c126176404055925176458fb9f1bc443070fc54355cee245af33fa531bcffb"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/telemetry/BatteryMonitor.kt",
@@ -236,13 +240,13 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/transport/ReplicationCoordinator.kt",
-      "bytes": 30806,
-      "sha256": "8fed9b8fb6a9ae1c05708b49d7a2db17c43c729a09f22e15bb81cb844273d4e5"
+      "bytes": 50304,
+      "sha256": "1673ffa80636c23b995b99bb2e6aa6e3cba6e214a3924a8715ba9e469f64997b"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/ui/MissionViewModel.kt",
-      "bytes": 25217,
-      "sha256": "f02c85e1bb66bdd75422053d567a55f986606557f2692bdc3ec2eda776b18f2b"
+      "bytes": 30104,
+      "sha256": "9e679f42b62b8dabd6b5370169edad254bbbf7347164eee0bbaa0853c8f7ff8d"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/ui/screens/PairAndHomeScreens.kt",
@@ -251,13 +255,13 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/ui/screens/PanelsAndCloudScreens.kt",
-      "bytes": 32659,
-      "sha256": "87536c0b25d9c5128b8399fa77fe678157388982f42d78a39ed3b0aec44271d8"
+      "bytes": 36730,
+      "sha256": "69b6176ea4afe82a61713edb5bde71ca5898286844455dd6e40201b40226a690"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/ui/screens/WelcomeAndCreateScreens.kt",
-      "bytes": 18624,
-      "sha256": "ed56904db4004915c3ae522c40bfe3150ce44f23ff7b70b7a5d0c278933a8089"
+      "bytes": 20667,
+      "sha256": "f6cbba457facbfc8efd51c4df51e95177671cbe0c8d6ffdb0352f9b0d97bf7b6"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/ui/theme/Color.kt",
@@ -371,23 +375,28 @@
     },
     {
       "path": "android/app/src/test/kotlin/com/cybercodezilla/lastpulse/CloudHttpClientTest.kt",
-      "bytes": 4304,
-      "sha256": "bd2f4102237334dfc0fa87f2208bf90eb6d41b4f6d0739b8c89679434c37332a"
+      "bytes": 4321,
+      "sha256": "a75a0566479026ac297e742357e20ac0ca9eb1daf987ffde53dbcb5a1a638aaf"
     },
     {
       "path": "android/app/src/test/kotlin/com/cybercodezilla/lastpulse/DomainAndCryptoTest.kt",
-      "bytes": 16961,
-      "sha256": "4f2f3f0649d43b04f4d514c78ba47d7ccd2ea9f9e22c7da1efc75f766c22d6ab"
+      "bytes": 16978,
+      "sha256": "49777d0d960dfd16686d61f991e908a18be37c44f33422d2262cf984af0ab2f9"
     },
     {
       "path": "android/app/src/test/kotlin/com/cybercodezilla/lastpulse/FakeTransportAndVectorsTest.kt",
-      "bytes": 7043,
-      "sha256": "8af7dbf1024cfdc965bbc90c948dd04120d074b230ffbd8c159ba2022ef12f49"
+      "bytes": 5419,
+      "sha256": "6212c76688562c79115b5e7b4c0c17ba83552c782d4470fcd0e47d02c4d0b5d4"
     },
     {
       "path": "android/app/src/testDemo/kotlin/com/cybercodezilla/lastpulse/DemoFlavorIsolationAndMockTest.kt",
-      "bytes": 7117,
-      "sha256": "10b91c6245ce41e7d2e8b874dade34a0ead769f459f9ede57ee3d2232b8be983"
+      "bytes": 7134,
+      "sha256": "8f437cbca65dbd543044dba82f1d38c37fb6201486af6210ec7570a86767f143"
+    },
+    {
+      "path": "android/app/src/testDemo/kotlin/com/cybercodezilla/lastpulse/RegressionSuiteTest.kt",
+      "bytes": 38592,
+      "sha256": "90dce80aff0c880f1d24011a8bf68fa1d01446b631f0dd062ddeb3e51bd0e531"
     },
     {
       "path": "android/app/src/testProduction/kotlin/com/cybercodezilla/lastpulse/ProductionFlavorSafetyTest.kt",
@@ -406,8 +415,8 @@
     },
     {
       "path": "android/gradle/libs.versions.toml",
-      "bytes": 4381,
-      "sha256": "45802d1fef7f8b4162eaf13d69d0522648e0307f4d8890feb3440f21966ceac5"
+      "bytes": 4490,
+      "sha256": "1fd58105e0e29868cce81162b06ed8b0f4a02485d5cea0cb50b18e1c68a4cfcc"
     },
     {
       "path": "android/gradle/wrapper/gradle-wrapper.jar",
@@ -441,18 +450,23 @@
     },
     {
       "path": "contracts/examples/chained-backup-and-failures.json",
-      "bytes": 2950,
-      "sha256": "153dafcef77aa68f48ead18de92d18faefb72c2357fd823ba8cc86a37ef9284a"
+      "bytes": 3507,
+      "sha256": "a935709409c77439f9d82171d744d73854159e02a15862507636ed3ef88bae79"
     },
     {
       "path": "contracts/openapi.yaml",
-      "bytes": 28056,
-      "sha256": "9e70bbc4fd05e1cd54de49756aacdbf2a1d4233679eddb65b5b3d9e97ef291c5"
+      "bytes": 30344,
+      "sha256": "d432620b8bb8946b0e065d9ddda7210dc9ddd03f0296a5af11b814b231e19da6"
     },
     {
       "path": "contracts/schemas/backup-envelope-v1.schema.json",
       "bytes": 1601,
       "sha256": "15645a1fa08da49d31c4c65bdfea0011b4acb587ece1b6b781d9d06de7857146"
+    },
+    {
+      "path": "contracts/schemas/cloud-route-v1.schema.json",
+      "bytes": 1742,
+      "sha256": "ad145c6a134ea2bd43965b5d2129256197e4243dc33ade14c0746d9b3c05bc78"
     },
     {
       "path": "contracts/schemas/error-response.schema.json",
@@ -466,13 +480,13 @@
     },
     {
       "path": "docs/DECISIONS.md",
-      "bytes": 1818,
-      "sha256": "10aa5257a195bfce375329404edc99735faa6b7439d0dd251ca0b0d435b3ad62"
+      "bytes": 2633,
+      "sha256": "8ef9fe038a8bfc55dd560a528454fcabd1cca2d01783262829d71a57ca913cdd"
     },
     {
       "path": "docs/STATUS.md",
-      "bytes": 2748,
-      "sha256": "1be48b35fd436dbd2bbec1aff33ead383599426d1675c22bf8a75bba3e9de2a7"
+      "bytes": 2917,
+      "sha256": "4da0e8b886584d3a978ee65ebc7a6931aaddf4e72b21efd30623034810e63a5c"
     },
     {
       "path": "docs/architecture.md",
@@ -483,6 +497,11 @@
       "path": "docs/evidence/experiments.csv",
       "bytes": 622,
       "sha256": "4ebc6261c3c0c3dac8d0a9175eec7f41fccb4b104b7d138a581220e3662070ea"
+    },
+    {
+      "path": "docs/evidence/manual-tests.json",
+      "bytes": 1099,
+      "sha256": "4d2d815408890538d21488db37d3c77a9541cc9451d1a53925d311482ae5e248"
     },
     {
       "path": "docs/evidence/usability-and-a11y.md",
@@ -496,8 +515,8 @@
     },
     {
       "path": "docs/handoff/CLIENT_MAP.md",
-      "bytes": 5177,
-      "sha256": "13a5410adb1f7196cde349c6288840920e1e6e94b285a1be59e15437981deb20"
+      "bytes": 5797,
+      "sha256": "6d513ff75e56f5adaae65ce0c4dd2b230e993d61f0904e51a7ffb6282e8311df"
     },
     {
       "path": "docs/incident-runbook.md",
@@ -521,8 +540,8 @@
     },
     {
       "path": "docs/test-report.md",
-      "bytes": 1786,
-      "sha256": "b798dc649775f458a08f277c6fa339560fa833edde516913cab48bb7ec24c7be"
+      "bytes": 2024,
+      "sha256": "92e5c5a3883c5f8cf9df88e4e79dfa265eeaedd4c50e0863aaf61133aba09d4c"
     },
     {
       "path": "docs/threat-model.md",
@@ -536,8 +555,8 @@
     },
     {
       "path": "scripts/build_trace_and_manifest.py",
-      "bytes": 11076,
-      "sha256": "e94a9021a27a36847a1623349e1eb82f57447e0d438433d9e1aa020028aa5d29"
+      "bytes": 16499,
+      "sha256": "37eb895cf5f1ec6c279fa20c50e636628b3091c90e5f5b18bc4f651ef9e8be27"
     },
     {
       "path": "scripts/generate_plots.py",
@@ -546,8 +565,8 @@
     },
     {
       "path": "scripts/verify_handoff.py",
-      "bytes": 6652,
-      "sha256": "3547772cbc09a1e30a6c07e04812f27b35fe450d3a7de89cd4a2d52e568da6b1"
+      "bytes": 14256,
+      "sha256": "be928466e6f67885eb633e67a6344c48ed7d4e5b2a99c55c2836c42ec64c83b0"
     },
     {
       "path": "shared/limits.json",
