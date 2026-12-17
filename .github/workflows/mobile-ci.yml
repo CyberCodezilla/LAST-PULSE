@@ -36,6 +36,17 @@ jobs:
       - name: Prepare Gradle wrapper
         working-directory: android
         run: chmod +x gradlew
+      - name: Prefetch & verify Robolectric SDK artifact (bounded retries)
+        working-directory: android
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew :app:syncRobolectricOfflineDeps --max-workers=2 --no-daemon; then
+              exit 0
+            fi
+            echo "Robolectric SDK prefetch attempt $attempt failed; retrying in 10s..."
+            sleep 10
+          done
+          exit 1
       - name: Assemble Demo Debug APK
         working-directory: android
         run: ./gradlew :app:assembleDemoDebug --max-workers=2 --no-daemon
@@ -51,8 +62,36 @@ jobs:
       - name: Assemble Production Release APK
         working-directory: android
         run: ./gradlew :app:assembleProductionRelease --max-workers=2 --no-daemon
-      - name: Upload test & lint reports on failure
-        if: failure()
+      - name: Summarize JUnit test reports
+        if: always()
+        shell: python {0}
+        run: |
+          import glob, os, xml.etree.ElementTree as ET
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = ["### Android Unit Test Summary", ""]
+          for suite in ("testDemoDebugUnitTest", "testProductionDebugUnitTest"):
+              files = sorted(glob.glob(f"android/app/build/test-results/{suite}/*.xml"))
+              if not files:
+                  lines.append(f"- `{suite}`: no JUnit XML files produced")
+                  continue
+              tests = fails = skips = errs = 0
+              for fp in files:
+                  root = ET.parse(fp).getroot()
+                  tests += int(root.attrib.get("tests", 0))
+                  fails += int(root.attrib.get("failures", 0))
+                  skips += int(root.attrib.get("skipped", 0))
+                  errs += int(root.attrib.get("errors", 0))
+                  for tc in root.findall("testcase"):
+                      bad = tc.find("failure") or tc.find("error")
+                      if bad is not None:
+                          msg = (bad.attrib.get("message") or bad.text or "failure").splitlines()[0][:240]
+                          print(f"::error title={tc.attrib.get('classname')}.{tc.attrib.get('name')}::{msg}")
+              lines.append(f"- `{suite}`: tests={tests}, failures={fails}, errors={errs}, skipped={skips}")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+      - name: Upload diagnostic test & lint reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-ci-reports

@@ -17,10 +17,10 @@
 |---|---|---|
 | S0 · Current state | Done | Cloned repo, created `sahil/mobile-v12`, installed Android CLI + SDK, added `.gitignore`, `STATUS.md`, `DECISIONS.md` |
 | S1 · First walking path | Done (local build/tests) | Single `:app` Gradle module with Compose UI, Room DB, Tink AEAD, Keystore ECDSA, two synthetic route examples |
-| S2 · Phone B | Blocked on hardware | `NearbyPeerTransport` & `ReplicationCoordinator` implemented & unit-tested via `FakePeerTransport`; physical two-phone pairing & power-off video require attaching two Android phones over USB |
+| S2 · Phone B | Blocked on hardware | `NearbyPeerTransport` & `ReplicationCoordinator` implemented & unit-tested via `FakePeerTransport`; physical guide written (`docs/testing/PHYSICAL_TWO_PHONE_TEST.md`); pairing & power-off video require attaching two Android phones over USB |
 | S3 · Winter behavior | Done | `ColdStressEngine` (`csi-v1`), separated poll/broadcast freshness (`T47`), `RoleScheduler` (`RANK_POLICY_2`), demo-only synthetic replay |
 | S4 · Client side of AWS | Done | `contracts/openapi.yaml`, `HttpCloudBackupClient`, `CognitoPkceAuthProvider`, `CloudSyncCoordinator`, `CloudSyncWorker`, offline `InMemoryMockCloudAdapter` (`LOCAL TEST`), production disabled when unconfigured |
-| S5 · Evidence | Done (offline) | CI workflow (full-depth handoff job + PR contract check), report-driven `TRACE.csv`, `manual-tests.json`, `README.md`, `test-report.md`, `productionRelease` (`3.99 MB`) |
+| S5 · Evidence | Done (offline) | CI workflow (Gradle-cached offline Robolectric `14`+`15` SDKs + bounded retries + diagnostic report uploads + full-depth handoff check), `PHYSICAL_TWO_PHONE_TEST.md`, report-driven `TRACE.csv`, `manual-tests.json`, `README.md`, `test-report.md`, `productionRelease` (`3.99 MB`) |
 | S6 · Transfer | Done | `verify_handoff.py` (`openapi-spec-validator` + `jsonschema` + ECDSA vector checks), `CLIENT_MAP.md`, `AWS_INPUTS.md`, `TRACE.csv`, `manifest.json`, `SAHIL_TO_YASH.md` |
 
 ## Next Command

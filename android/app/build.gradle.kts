@@ -21,6 +21,22 @@ val cognitoRedirectUri = propOrEmpty("LASTPULSE_COGNITO_REDIRECT_URI").ifEmpty {
   "lastpulse://auth/callback"
 }.escapeBuildConfig()
 
+val robolectricSdk14 by configurations.creating {
+  isCanBeConsumed = false
+  isCanBeResolved = true
+}
+val robolectricSdk15 by configurations.creating {
+  isCanBeConsumed = false
+  isCanBeResolved = true
+}
+
+val robolectricOfflineDepsDir = layout.buildDirectory.dir("robolectric-deps")
+val syncRobolectricOfflineDeps by tasks.registering(Sync::class) {
+  from(robolectricSdk14)
+  from(robolectricSdk15)
+  into(robolectricOfflineDepsDir)
+}
+
 android {
   namespace = "com.cybercodezilla.lastpulse"
   compileSdk = 36
@@ -94,6 +110,12 @@ android {
       isReturnDefaultValues = true
       all {
         it.maxHeapSize = "768m"
+        it.dependsOn(syncRobolectricOfflineDeps)
+        it.systemProperty("robolectric.offline", "true")
+        it.systemProperty(
+          "robolectric.dependency.dir",
+          robolectricOfflineDepsDir.get().asFile.absolutePath
+        )
       }
     }
   }
@@ -159,6 +181,8 @@ dependencies {
   testImplementation(libs.androidx.room.testing)
   testImplementation(libs.okhttp.mockwebserver)
   testImplementation(libs.robolectric)
+  add("robolectricSdk14", libs.robolectric.android14)
+  add("robolectricSdk15", libs.robolectric.android15)
   testImplementation(libs.androidx.test.core)
   testImplementation(libs.androidx.test.ext.junit)
 

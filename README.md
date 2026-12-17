@@ -13,7 +13,7 @@ Two Android phones, one winter route card, independently verified encrypted copi
 
 - [Architecture](docs/architecture.md) · [Frozen Cloud Contract](contracts/openapi.yaml) · [Shared Limits](shared/limits.json)
 - [Threat Model](docs/threat-model.md) · [Privacy Notice](PRIVACY.md) · [Security Policy](SECURITY.md)
-- [Supported Devices](docs/supported-devices.md) · [User Guide](docs/user-guide.md) · [Incident Runbook](docs/incident-runbook.md)
+- [Supported Devices](docs/supported-devices.md) · [Physical Two-Phone Test Guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md) · [User Guide](docs/user-guide.md) · [Incident Runbook](docs/incident-runbook.md)
 - [Sahil → Yash Handoff](docs/handoff/SAHIL_TO_YASH.md) · [Status](docs/STATUS.md) · [Decisions](docs/DECISIONS.md)
 
 ---
