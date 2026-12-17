@@ -1,0 +1,1200 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "37b7c5878276d8230d5ed5faa8154995",
+    "entities": [
+      {
+        "tableName": "local_identity",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`deviceKeyId` TEXT NOT NULL, `publicKeySpki` TEXT NOT NULL, `installId` TEXT NOT NULL, `alias` TEXT NOT NULL, `createdAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`deviceKeyId`))",
+        "fields": [
+          {
+            "fieldPath": "deviceKeyId",
+            "columnName": "deviceKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "publicKeySpki",
+            "columnName": "publicKeySpki",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "installId",
+            "columnName": "installId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alias",
+            "columnName": "alias",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochS",
+            "columnName": "createdAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "deviceKeyId"
+          ]
+        }
+      },
+      {
+        "tableName": "missions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `creatorKeyId` TEXT NOT NULL, `creatorPubSpki` TEXT NOT NULL, `state` TEXT NOT NULL, `rosterVersion` INTEGER NOT NULL, `createdAtEpochS` INTEGER NOT NULL, `expiresAtEpochS` INTEGER NOT NULL, `maxSeenWallEpochS` INTEGER NOT NULL, `isReadOnlyRestored` INTEGER NOT NULL, `isSyntheticDemo` INTEGER NOT NULL, `cloudConsentForRoot` INTEGER NOT NULL, `cloudSyncEnabled` INTEGER NOT NULL, `cloudRecoveryVerified` INTEGER NOT NULL, `cloudRegistered` INTEGER NOT NULL, `cloudState` TEXT NOT NULL, `cloudGeneration` INTEGER NOT NULL, `cloudHeadHash` TEXT, `cloudEventCount` INTEGER NOT NULL, `cloudBytesTotal` INTEGER NOT NULL, `lastCloudError` TEXT, `cloudOwnerSubject` TEXT, `pendingRecoveryBlob` TEXT, `rosterConfirmedByPeersCsv` TEXT NOT NULL, PRIMARY KEY(`missionId`))",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatorKeyId",
+            "columnName": "creatorKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatorPubSpki",
+            "columnName": "creatorPubSpki",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rosterVersion",
+            "columnName": "rosterVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochS",
+            "columnName": "createdAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expiresAtEpochS",
+            "columnName": "expiresAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "maxSeenWallEpochS",
+            "columnName": "maxSeenWallEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isReadOnlyRestored",
+            "columnName": "isReadOnlyRestored",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isSyntheticDemo",
+            "columnName": "isSyntheticDemo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudConsentForRoot",
+            "columnName": "cloudConsentForRoot",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudSyncEnabled",
+            "columnName": "cloudSyncEnabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudRecoveryVerified",
+            "columnName": "cloudRecoveryVerified",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudRegistered",
+            "columnName": "cloudRegistered",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudState",
+            "columnName": "cloudState",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudGeneration",
+            "columnName": "cloudGeneration",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudHeadHash",
+            "columnName": "cloudHeadHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cloudEventCount",
+            "columnName": "cloudEventCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudBytesTotal",
+            "columnName": "cloudBytesTotal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastCloudError",
+            "columnName": "lastCloudError",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cloudOwnerSubject",
+            "columnName": "cloudOwnerSubject",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingRecoveryBlob",
+            "columnName": "pendingRecoveryBlob",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rosterConfirmedByPeersCsv",
+            "columnName": "rosterConfirmedByPeersCsv",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId"
+          ]
+        }
+      },
+      {
+        "tableName": "roster_members",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `deviceKeyId` TEXT NOT NULL, `publicKeySpki` TEXT NOT NULL, `alias` TEXT NOT NULL, `shareHistory` INTEGER NOT NULL, `isCreator` INTEGER NOT NULL, `isReachable` INTEGER NOT NULL, `lastContactEpochS` INTEGER, `lastKnownRevisionId` TEXT, `lastCsiScore` INTEGER, `lastStressState` TEXT, `lastTelemetryQuality` TEXT, `lastChargePercent` INTEGER, `lastTempC` REAL, `lastSampleAgeS` INTEGER, `lastSampleReceivedElapsedMs` INTEGER, `lastSessionSeq` INTEGER NOT NULL, PRIMARY KEY(`missionId`, `deviceKeyId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceKeyId",
+            "columnName": "deviceKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "publicKeySpki",
+            "columnName": "publicKeySpki",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alias",
+            "columnName": "alias",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "shareHistory",
+            "columnName": "shareHistory",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isCreator",
+            "columnName": "isCreator",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isReachable",
+            "columnName": "isReachable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastContactEpochS",
+            "columnName": "lastContactEpochS",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastKnownRevisionId",
+            "columnName": "lastKnownRevisionId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastCsiScore",
+            "columnName": "lastCsiScore",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastStressState",
+            "columnName": "lastStressState",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastTelemetryQuality",
+            "columnName": "lastTelemetryQuality",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastChargePercent",
+            "columnName": "lastChargePercent",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastTempC",
+            "columnName": "lastTempC",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "lastSampleAgeS",
+            "columnName": "lastSampleAgeS",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastSampleReceivedElapsedMs",
+            "columnName": "lastSampleReceivedElapsedMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastSessionSeq",
+            "columnName": "lastSessionSeq",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "deviceKeyId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_roster_members_missionId",
+            "unique": false,
+            "columnNames": [
+              "missionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_roster_members_missionId` ON `${TABLE_NAME}` (`missionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "events",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `eventId` TEXT NOT NULL, `envelopeHash` TEXT NOT NULL, `authorKeyId` TEXT NOT NULL, `priority` TEXT NOT NULL, `cloudAllowed` INTEGER NOT NULL, `expiresAtEpochS` INTEGER NOT NULL, `envelopeJson` TEXT NOT NULL, `committedAtEpochS` INTEGER NOT NULL, `isQuarantined` INTEGER NOT NULL, PRIMARY KEY(`missionId`, `eventId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventId",
+            "columnName": "eventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "envelopeHash",
+            "columnName": "envelopeHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "authorKeyId",
+            "columnName": "authorKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priority",
+            "columnName": "priority",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudAllowed",
+            "columnName": "cloudAllowed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expiresAtEpochS",
+            "columnName": "expiresAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "envelopeJson",
+            "columnName": "envelopeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "committedAtEpochS",
+            "columnName": "committedAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isQuarantined",
+            "columnName": "isQuarantined",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "eventId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_events_missionId_committedAtEpochS",
+            "unique": false,
+            "columnNames": [
+              "missionId",
+              "committedAtEpochS"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_events_missionId_committedAtEpochS` ON `${TABLE_NAME}` (`missionId`, `committedAtEpochS`)"
+          },
+          {
+            "name": "index_events_missionId_envelopeHash",
+            "unique": false,
+            "columnNames": [
+              "missionId",
+              "envelopeHash"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_events_missionId_envelopeHash` ON `${TABLE_NAME}` (`missionId`, `envelopeHash`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "peer_event_grants",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `peerKeyId` TEXT NOT NULL, `eventId` TEXT NOT NULL, `grantedAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`missionId`, `peerKeyId`, `eventId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peerKeyId",
+            "columnName": "peerKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventId",
+            "columnName": "eventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "grantedAtEpochS",
+            "columnName": "grantedAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "peerKeyId",
+            "eventId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_peer_event_grants_missionId_peerKeyId",
+            "unique": false,
+            "columnNames": [
+              "missionId",
+              "peerKeyId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_peer_event_grants_missionId_peerKeyId` ON `${TABLE_NAME}` (`missionId`, `peerKeyId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "peer_receipts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `eventId` TEXT NOT NULL, `receiverKeyId` TEXT NOT NULL, `envelopeHash` TEXT NOT NULL, `receiptJson` TEXT NOT NULL, `verifiedAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`missionId`, `eventId`, `receiverKeyId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventId",
+            "columnName": "eventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiverKeyId",
+            "columnName": "receiverKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "envelopeHash",
+            "columnName": "envelopeHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiptJson",
+            "columnName": "receiptJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verifiedAtEpochS",
+            "columnName": "verifiedAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "eventId",
+            "receiverKeyId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_peer_receipts_missionId",
+            "unique": false,
+            "columnNames": [
+              "missionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_peer_receipts_missionId` ON `${TABLE_NAME}` (`missionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "outbox",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `eventId` TEXT NOT NULL, `destination` TEXT NOT NULL, `priority` TEXT NOT NULL, `state` TEXT NOT NULL, `attempts` INTEGER NOT NULL, `nextAttemptEpochS` INTEGER NOT NULL, `lastErrorCode` TEXT, `envelopeHash` TEXT NOT NULL, PRIMARY KEY(`missionId`, `eventId`, `destination`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventId",
+            "columnName": "eventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "destination",
+            "columnName": "destination",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priority",
+            "columnName": "priority",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attempts",
+            "columnName": "attempts",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nextAttemptEpochS",
+            "columnName": "nextAttemptEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastErrorCode",
+            "columnName": "lastErrorCode",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "envelopeHash",
+            "columnName": "envelopeHash",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "eventId",
+            "destination"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_outbox_missionId_state_priority",
+            "unique": false,
+            "columnNames": [
+              "missionId",
+              "state",
+              "priority"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_outbox_missionId_state_priority` ON `${TABLE_NAME}` (`missionId`, `state`, `priority`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "pending_cloud_envelopes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `sourceEventId` TEXT NOT NULL, `sourceHash` TEXT NOT NULL, `cloudSeq` INTEGER NOT NULL, `cloudEventId` TEXT NOT NULL, `prevHash` TEXT, `envelopeDigest` TEXT NOT NULL, `envelopeJson` TEXT NOT NULL, `status` TEXT NOT NULL, PRIMARY KEY(`missionId`, `sourceEventId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceEventId",
+            "columnName": "sourceEventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceHash",
+            "columnName": "sourceHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudSeq",
+            "columnName": "cloudSeq",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudEventId",
+            "columnName": "cloudEventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "prevHash",
+            "columnName": "prevHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "envelopeDigest",
+            "columnName": "envelopeDigest",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "envelopeJson",
+            "columnName": "envelopeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "sourceEventId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_pending_cloud_envelopes_missionId_cloudSeq",
+            "unique": false,
+            "columnNames": [
+              "missionId",
+              "cloudSeq"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_pending_cloud_envelopes_missionId_cloudSeq` ON `${TABLE_NAME}` (`missionId`, `cloudSeq`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cloud_receipts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `sourceEventId` TEXT NOT NULL, `sourceHash` TEXT NOT NULL, `cloudEventId` TEXT NOT NULL, `cloudSeq` INTEGER NOT NULL, `cloudEnvelopeHash` TEXT NOT NULL, `cloudEnvelopeJson` TEXT NOT NULL, `storedAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`missionId`, `sourceEventId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceEventId",
+            "columnName": "sourceEventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceHash",
+            "columnName": "sourceHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudEventId",
+            "columnName": "cloudEventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudSeq",
+            "columnName": "cloudSeq",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudEnvelopeHash",
+            "columnName": "cloudEnvelopeHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudEnvelopeJson",
+            "columnName": "cloudEnvelopeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "storedAtEpochS",
+            "columnName": "storedAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "sourceEventId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cloud_receipts_missionId",
+            "unique": false,
+            "columnNames": [
+              "missionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cloud_receipts_missionId` ON `${TABLE_NAME}` (`missionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "restored_missions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `creatorKeyId` TEXT NOT NULL, `creatorPubSpki` TEXT NOT NULL, `createdAtEpochS` INTEGER NOT NULL, `expiresAtEpochS` INTEGER NOT NULL, `cloudHeadHash` TEXT, `cloudGeneration` INTEGER NOT NULL, `cloudEventCount` INTEGER NOT NULL, `isCompleteChain` INTEGER NOT NULL, `restoredAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`missionId`))",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatorKeyId",
+            "columnName": "creatorKeyId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatorPubSpki",
+            "columnName": "creatorPubSpki",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochS",
+            "columnName": "createdAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expiresAtEpochS",
+            "columnName": "expiresAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudHeadHash",
+            "columnName": "cloudHeadHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cloudGeneration",
+            "columnName": "cloudGeneration",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudEventCount",
+            "columnName": "cloudEventCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isCompleteChain",
+            "columnName": "isCompleteChain",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "restoredAtEpochS",
+            "columnName": "restoredAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId"
+          ]
+        }
+      },
+      {
+        "tableName": "restored_revisions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `cloudSeq` INTEGER NOT NULL, `sourceEventId` TEXT NOT NULL, `sourceHash` TEXT NOT NULL, `cloudDigest` TEXT NOT NULL, `envelopeJson` TEXT NOT NULL, `parentIdsCsv` TEXT NOT NULL, `revision` INTEGER NOT NULL, `createdAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`missionId`, `cloudSeq`), FOREIGN KEY(`missionId`) REFERENCES `restored_missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudSeq",
+            "columnName": "cloudSeq",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceEventId",
+            "columnName": "sourceEventId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceHash",
+            "columnName": "sourceHash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudDigest",
+            "columnName": "cloudDigest",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "envelopeJson",
+            "columnName": "envelopeJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "parentIdsCsv",
+            "columnName": "parentIdsCsv",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochS",
+            "columnName": "createdAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId",
+            "cloudSeq"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_restored_revisions_missionId",
+            "unique": false,
+            "columnNames": [
+              "missionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_restored_revisions_missionId` ON `${TABLE_NAME}` (`missionId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "restored_missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "restore_staging",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `creatorPubSpki` TEXT NOT NULL, `expiresAtEpochS` INTEGER NOT NULL, `nextCursor` TEXT, `expectedSeq` INTEGER NOT NULL, `expectedPrevHash` TEXT, `expectedGeneration` INTEGER NOT NULL, `expectedEventCount` INTEGER NOT NULL, `expectedHeadHash` TEXT, `totalBytesFetched` INTEGER NOT NULL, `pagesFetched` INTEGER NOT NULL, `stagedItemsJson` TEXT NOT NULL, `updatedAtEpochS` INTEGER NOT NULL, PRIMARY KEY(`missionId`))",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creatorPubSpki",
+            "columnName": "creatorPubSpki",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expiresAtEpochS",
+            "columnName": "expiresAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nextCursor",
+            "columnName": "nextCursor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "expectedSeq",
+            "columnName": "expectedSeq",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expectedPrevHash",
+            "columnName": "expectedPrevHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "expectedGeneration",
+            "columnName": "expectedGeneration",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expectedEventCount",
+            "columnName": "expectedEventCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expectedHeadHash",
+            "columnName": "expectedHeadHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "totalBytesFetched",
+            "columnName": "totalBytesFetched",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pagesFetched",
+            "columnName": "pagesFetched",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stagedItemsJson",
+            "columnName": "stagedItemsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochS",
+            "columnName": "updatedAtEpochS",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId"
+          ]
+        }
+      },
+      {
+        "tableName": "role_hints",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`missionId` TEXT NOT NULL, `holderKeyId` TEXT, `holderAlias` TEXT, `reasonCodesCsv` TEXT NOT NULL, `routeRevisionId` TEXT, `observedAtElapsedMs` INTEGER NOT NULL, `isLocalSubgroupOnly` INTEGER NOT NULL, PRIMARY KEY(`missionId`), FOREIGN KEY(`missionId`) REFERENCES `missions`(`missionId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "missionId",
+            "columnName": "missionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "holderKeyId",
+            "columnName": "holderKeyId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "holderAlias",
+            "columnName": "holderAlias",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reasonCodesCsv",
+            "columnName": "reasonCodesCsv",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "routeRevisionId",
+            "columnName": "routeRevisionId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observedAtElapsedMs",
+            "columnName": "observedAtElapsedMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isLocalSubgroupOnly",
+            "columnName": "isLocalSubgroupOnly",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "missionId"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "missions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "missionId"
+            ],
+            "referencedColumns": [
+              "missionId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "settings",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `localAlias` TEXT NOT NULL, `cloudSyncOptIn` INTEGER NOT NULL, `highContrastMode` INTEGER NOT NULL, `reduceMotionOverride` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localAlias",
+            "columnName": "localAlias",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cloudSyncOptIn",
+            "columnName": "cloudSyncOptIn",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "highContrastMode",
+            "columnName": "highContrastMode",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reduceMotionOverride",
+            "columnName": "reduceMotionOverride",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '37b7c5878276d8230d5ed5faa8154995')"
+    ]
+  }
+}

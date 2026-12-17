@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lastpulse.invalid/schemas/error-response.schema.json",
+  "title": "ErrorResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "error"],
+  "properties": {
+    "requestId": { "type": "string", "maxLength": 128 },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "BAD_REQUEST",
+            "UNAUTHORIZED",
+            "FORBIDDEN",
+            "CONFLICT",
+            "KEY_MISMATCH",
+            "CAP_REACHED",
+            "PRIVATE_ANCESTOR",
+            "EXPIRED",
+            "DELETED",
+            "PAYLOAD_TOO_LARGE",
+            "VALIDATION_FAILED",
+            "SIGNATURE_INVALID",
+            "RATE_LIMITED",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "retryable": { "type": "boolean" }
+      }
+    }
+  }
+}

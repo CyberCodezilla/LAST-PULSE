@@ -1,0 +1,17 @@
+{
+  "note": "Explicitly executed manual, hardware, and external gates only. Unexecuted items default to NOT RUN in TRACE.csv.",
+  "deferred": {
+    "E67": "P2 optional Wear OS S14 deferred until P0 gates pass and hardware available",
+    "E68": "P2 optional Wear OS S14 deferred",
+    "E71": "No prior released APK schema exists in v1.2 initial build",
+    "E112": "P1 recovery key rotation (S17/T33) deferred in v1.2 P0"
+  },
+  "manualResults": {
+    "PHYSICAL_NEARBY_PAIR_T01": { "status": "NOT RUN", "notes": "0 physical Android phones attached via adb" },
+    "PHYSICAL_POWER_OFF_T02": { "status": "NOT RUN", "notes": "Requires two physical Android phones" },
+    "PHYSICAL_LIFECYCLE_T22": { "status": "NOT RUN", "notes": "Requires physical OEM force-stop/reboot test" },
+    "USABILITY_A11Y_T26": { "status": "NOT RUN", "notes": "Requires 2-3 non-builder testers on hardware" },
+    "YASH_LIVE_AWS_T15_T21": { "status": "NOT RUN", "notes": "Queued for Yash AWS SAM deployment" },
+    "YASH_SUBMISSION_T41_T42": { "status": "NOT RUN", "notes": "Owned by Yash after live AWS integration" }
+  }
+}

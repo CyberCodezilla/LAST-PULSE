@@ -1,0 +1,6 @@
+trialId,build,mode,deviceAlias,scenario,result,durationMs,source,failureCode
+SYN-CSI-01,demoDebug,synthetic-replay,Phone-A-Synthetic,Worked-9.5-Cold-Cooling-34pct-3C,PASS,2,synthetic,NONE
+SYN-CSI-02,demoDebug,synthetic-replay,Phone-B-Synthetic,Worked-9.5-Normal-48pct-18C,PASS,2,synthetic,NONE
+SYN-CSI-03,demoDebug,synthetic-replay,Phone-C-Synthetic,Worked-9.5-Cool-Limited-82pct-8C,PASS,2,synthetic,NONE
+SYN-CSI-04,demoDebug,synthetic-replay,Phone-D-Synthetic,Worked-9.5-Temp-Unavailable,PASS,1,synthetic,TEMP_UNAVAILABLE
+SYN-RANK-01,demoDebug,synthetic-replay,Group-ABCD,Policy2-B-0.793-vs-C-0.685,PASS,3,synthetic,NONE

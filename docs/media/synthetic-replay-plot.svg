@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-label="Synthetic Cold-Stress & Rank-Policy-2 Replay Latency">
+<rect width="100%" height="100%" fill="#08121E" rx="10"/>
+<text x="70" y="26" fill="#E0F2FE" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="700">Synthetic Cold-Stress & Rank-Policy-2 Replay Latency</text>
+<text x="70" y="44" fill="#94A3B8" font-family="system-ui,Segoe UI,sans-serif" font-size="12">SYNTHETIC REPLAY ONLY (not physical cold measurement) (n=5)</text>
+<line x1="70" y1="58" x2="70" y2="275" stroke="#334155" stroke-width="1.5"/>
+<line x1="70" y1="275" x2="690" y2="275" stroke="#334155" stroke-width="1.5"/>
+<text x="16" y="166.5" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="11" transform="rotate(-90 16,166.5)">Duration (ms)</text>
+<line x1="70" y1="275.0" x2="690" y2="275.0" stroke="#1E293B" stroke-width="1"/>
+<text x="62" y="279.0" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="10">0</text>
+<line x1="70" y1="220.8" x2="690" y2="220.8" stroke="#1E293B" stroke-width="1"/>
+<text x="62" y="224.8" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="10">2</text>
+<line x1="70" y1="166.5" x2="690" y2="166.5" stroke="#1E293B" stroke-width="1"/>
+<text x="62" y="170.5" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="10">5</text>
+<line x1="70" y1="112.2" x2="690" y2="112.2" stroke="#1E293B" stroke-width="1"/>
+<text x="62" y="116.2" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="10">8</text>
+<line x1="70" y1="58.0" x2="690" y2="58.0" stroke="#1E293B" stroke-width="1"/>
+<text x="62" y="62.0" text-anchor="end" fill="#94A3B8" font-family="monospace" font-size="10">10</text>
+<rect x="108.0" y="231.6" width="48.0" height="43.4" fill="#7DD3FC" rx="3"/>
+<text x="132.0" y="226.6" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10">2ms</text>
+<text x="132.0" y="293" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="10">SYN-CSI-01</text>
+<text x="132.0" y="308" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="9">PASS</text>
+<rect x="232.0" y="231.6" width="48.0" height="43.4" fill="#7DD3FC" rx="3"/>
+<text x="256.0" y="226.6" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10">2ms</text>
+<text x="256.0" y="293" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="10">SYN-CSI-02</text>
+<text x="256.0" y="308" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="9">PASS</text>
+<rect x="356.0" y="231.6" width="48.0" height="43.4" fill="#7DD3FC" rx="3"/>
+<text x="380.0" y="226.6" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10">2ms</text>
+<text x="380.0" y="293" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="10">SYN-CSI-03</text>
+<text x="380.0" y="308" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="9">PASS</text>
+<rect x="480.0" y="253.3" width="48.0" height="21.7" fill="#7DD3FC" rx="3"/>
+<text x="504.0" y="248.3" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10">1ms</text>
+<text x="504.0" y="293" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="10">SYN-CSI-04</text>
+<text x="504.0" y="308" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="9">PASS</text>
+<rect x="604.0" y="209.9" width="48.0" height="65.1" fill="#7DD3FC" rx="3"/>
+<text x="628.0" y="204.9" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10">3ms</text>
+<text x="628.0" y="293" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="10">SYN-RANK-01</text>
+<text x="628.0" y="308" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="9">PASS</text>
+</svg>

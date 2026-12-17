@@ -1,0 +1,135 @@
+name: Mobile CI & Contract Verification
+
+on:
+  push:
+    branches: ["main", "sahil/**", "yash/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  android-build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare Gradle wrapper
+        working-directory: android
+        run: chmod +x gradlew
+      - name: Prefetch & verify Robolectric SDK artifact (bounded retries)
+        working-directory: android
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew :app:syncRobolectricOfflineDeps --max-workers=2 --no-daemon; then
+              exit 0
+            fi
+            echo "Robolectric SDK prefetch attempt $attempt failed; retrying in 10s..."
+            sleep 10
+          done
+          exit 1
+      - name: Assemble Demo Debug APK
+        working-directory: android
+        run: ./gradlew :app:assembleDemoDebug --max-workers=2 --no-daemon
+      - name: Run Demo Debug Unit Tests
+        working-directory: android
+        run: ./gradlew :app:testDemoDebugUnitTest --max-workers=2 --no-daemon
+      - name: Lint Demo Debug
+        working-directory: android
+        run: ./gradlew :app:lintDemoDebug --max-workers=2 --no-daemon
+      - name: Run Production Debug Unit Tests
+        working-directory: android
+        run: ./gradlew :app:testProductionDebugUnitTest --max-workers=2 --no-daemon
+      - name: Assemble Production Release APK
+        working-directory: android
+        run: ./gradlew :app:assembleProductionRelease --max-workers=2 --no-daemon
+      - name: Summarize JUnit test reports
+        if: always()
+        shell: python {0}
+        run: |
+          import glob, os, xml.etree.ElementTree as ET
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = ["### Android Unit Test Summary", ""]
+          for suite in ("testDemoDebugUnitTest", "testProductionDebugUnitTest"):
+              files = sorted(glob.glob(f"android/app/build/test-results/{suite}/*.xml"))
+              if not files:
+                  lines.append(f"- `{suite}`: no JUnit XML files produced")
+                  continue
+              tests = fails = skips = errs = 0
+              for fp in files:
+                  root = ET.parse(fp).getroot()
+                  tests += int(root.attrib.get("tests", 0))
+                  fails += int(root.attrib.get("failures", 0))
+                  skips += int(root.attrib.get("skipped", 0))
+                  errs += int(root.attrib.get("errors", 0))
+                  for tc in root.findall("testcase"):
+                      bad = tc.find("failure") or tc.find("error")
+                      if bad is not None:
+                          msg = (bad.attrib.get("message") or bad.text or "failure").splitlines()[0][:240]
+                          print(f"::error title={tc.attrib.get('classname')}.{tc.attrib.get('name')}::{msg}")
+              lines.append(f"- `{suite}`: tests={tests}, failures={fails}, errors={errs}, skipped={skips}")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines) + "\n")
+      - name: Upload diagnostic test & lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ci-reports
+          path: |
+            android/app/build/reports/
+            android/app/build/test-results/
+          if-no-files-found: ignore
+      - name: Ensure tracked public vectors are immutable after tests
+        run: git diff --exit-code -- contracts/vectors/public_vectors.json
+
+  contracts-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install OpenAPI & JSON Schema validators
+        run: pip install --quiet pyyaml jsonschema openapi-spec-validator cryptography
+      - name: Validate OpenAPI, schemas, examples, vectors, and repo hygiene
+        run: python scripts/verify_handoff.py --skip-manifest --ci
+
+  handoff-integrity:
+    if: startsWith(github.head_ref || github.ref_name, 'sahil/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install OpenAPI & JSON Schema validators
+        run: pip install --quiet pyyaml jsonschema openapi-spec-validator cryptography
+      - name: Verify strict C->H handoff manifest and git ancestry
+        run: python scripts/verify_handoff.py --ci

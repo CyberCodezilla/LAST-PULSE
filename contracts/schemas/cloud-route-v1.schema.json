@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lastpulse.invalid/schemas/cloud-route-v1.schema.json",
+  "title": "BackupRoutePlaintextV1",
+  "description": "Strict allowlisted cloud route backup plaintext (R06): excludes emergencyContactLabel, emergencyContactValue, notes, manualLat, manualLon.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sourceEventId", "sourceHash", "parentIds", "revision", "route", "createdAt"],
+  "properties": {
+    "sourceEventId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sourceHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parentIds": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      }
+    },
+    "revision": { "type": "integer", "minimum": 1 },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alias", "meetingPoint", "returnTimeEpochS", "returnTimeZoneId", "checkpoints"],
+      "properties": {
+        "alias": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "meetingPoint": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "returnTimeEpochS": { "type": "integer", "minimum": 1700000000 },
+        "returnTimeZoneId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "checkpoints": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        }
+      }
+    },
+    "createdAt": { "type": "integer", "minimum": 1700000000 }
+  }
+}

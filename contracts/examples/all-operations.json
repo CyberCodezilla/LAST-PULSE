@@ -1,0 +1,121 @@
+{
+  "contractVersion": "1.2.0",
+  "note": "Synthetic contract examples matching contracts/openapi.yaml and shared/limits.json. No real keys or AWS endpoints.",
+  "operations": {
+    "getHealth": {
+      "response200": {
+        "status": "ok",
+        "protocolVersion": 1,
+        "timestamp": 1766000000
+      }
+    },
+    "createChallenge": {
+      "request": {
+        "missionId": "11111111-1111-4111-8111-111111111111",
+        "deviceKeyId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "action": "REGISTER",
+        "bodyHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "response201": {
+        "challengeId": "22222222-2222-4222-8222-222222222222",
+        "nonce": "c29tZS1yYW5kb20tMTYtYnl0ZS1ub25jZQ",
+        "expiresAt": 1766000300
+      }
+    },
+    "listMissions": {
+      "response200": {
+        "items": [
+          {
+            "missionId": "11111111-1111-4111-8111-111111111111",
+            "createdAt": 1766000000,
+            "expiresAt": 1766086400,
+            "state": "ACTIVE",
+            "backupAvailable": true,
+            "recoveryVersion": 1
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "getMissionStatus": {
+      "response200": {
+        "missionId": "11111111-1111-4111-8111-111111111111",
+        "eventCount": 2,
+        "bytesTotal": 1480,
+        "expiresAt": 1766086400,
+        "state": "ACTIVE",
+        "headHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "generation": 1,
+        "recoveryVersion": 1
+      }
+    },
+    "deleteMission": {
+      "request": {
+        "confirm": true,
+        "proof": {
+          "challengeId": "33333333-3333-4333-8333-333333333333",
+          "nonce": "ZGVsZXRlLW5vbmNl",
+          "deviceKeyId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "bodyHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "signature": "MEUCIQCSYNTHETICDERPLACEHOLDER"
+        }
+      },
+      "response202": {
+        "missionId": "11111111-1111-4111-8111-111111111111",
+        "status": "DELETING",
+        "generation": 2
+      }
+    },
+    "getDeletionStatus": {
+      "response200": {
+        "missionId": "11111111-1111-4111-8111-111111111111",
+        "status": "COMPLETED",
+        "requestedAt": 1766005000,
+        "completedAt": 1766005012
+      }
+    },
+    "createErasureRequest": {
+      "request": {
+        "confirmRequest": true,
+        "clientRequestId": "44444444-4444-4444-8444-444444444444"
+      },
+      "response202": {
+        "caseId": "55555555-5555-4555-8555-555555555555",
+        "missionId": "11111111-1111-4111-8111-111111111111",
+        "status": "PENDING_REVIEW",
+        "createdAt": 1766006000,
+        "updatedAt": null
+      }
+    }
+  },
+  "errors": {
+    "capReached409": {
+      "requestId": "req-cap-1",
+      "error": { "code": "CAP_REACHED", "retryable": false }
+    },
+    "keyMismatch409": {
+      "requestId": "req-key-1",
+      "error": { "code": "KEY_MISMATCH", "retryable": false }
+    },
+    "unauthorized401": {
+      "requestId": "req-auth-1",
+      "error": { "code": "UNAUTHORIZED", "retryable": false }
+    },
+    "forbidden403": {
+      "requestId": "req-forb-1",
+      "error": { "code": "FORBIDDEN", "retryable": false }
+    },
+    "expiredOrDeleted410": {
+      "requestId": "req-gone-1",
+      "error": { "code": "DELETED", "retryable": false }
+    },
+    "payloadTooLarge413": {
+      "requestId": "req-big-1",
+      "error": { "code": "PAYLOAD_TOO_LARGE", "retryable": false }
+    },
+    "rateLimited429": {
+      "requestId": "req-rate-1",
+      "error": { "code": "RATE_LIMITED", "retryable": true }
+    }
+  }
+}

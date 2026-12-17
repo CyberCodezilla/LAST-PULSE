@@ -1,0 +1,976 @@
+openapi: 3.0.3
+info:
+  title: LASTPULSE Cloud Backup & Recovery API
+  version: "1.2.0"
+  description: |
+    Frozen mobile-and-AWS contract for LASTPULSE v1.2 (Section 16).
+    All timestamps are integer Unix seconds (UTC). All UUIDs are lowercase UUIDv4.
+    Binary payloads use unpadded base64url unless explicitly noted as lowercase SHA-256 hex.
+    Canonical JSON follows RFC 8785 (no duplicate keys, no floating cryptographic fields).
+    All limits are anchored in shared/limits.json.
+servers:
+  - url: https://api.lastpulse.invalid
+    description: Placeholder endpoint injected by Yash at AWS deployment time (/v1 appears once per path).
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      summary: Public service health probe
+      security: []
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/challenges:
+    post:
+      operationId: createChallenge
+      summary: Issue a one-use challenge for signed device proof (<= 300s)
+      security:
+        - CognitoOAuth2: [lp/write]
+        - CognitoOAuth2: [lp/admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChallengeRequest"
+      responses:
+        "201":
+          description: Challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+  /v1/missions:
+    post:
+      operationId: registerMission
+      summary: Register creator mission metadata and protected recovery key blob
+      security:
+        - CognitoOAuth2: [lp/admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterMissionRequest"
+      responses:
+        "201":
+          description: Mission registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterMissionResponse"
+        "200":
+          description: Idempotent duplicate registration for exact creator key and metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterMissionResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+    get:
+      operationId: listMissions
+      summary: Discover missions owned by the authenticated Cognito subject
+      security:
+        - CognitoOAuth2: [lp/read]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 25
+            default: 25
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        "200":
+          description: Paginated owner mission summaries (opaque IDs and dates only)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionListResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "429":
+          $ref: "#/components/responses/Error429"
+  /v1/missions/{id}/status:
+    get:
+      operationId: getMissionStatus
+      summary: Get server-authoritative mission cloud counters, state, and head hash
+      security:
+        - CognitoOAuth2: [lp/read]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      responses:
+        "200":
+          description: Mission status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionStatusResponse"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "410":
+          $ref: "#/components/responses/Error410"
+        "429":
+          $ref: "#/components/responses/Error429"
+  /v1/missions/{id}/recovery:
+    get:
+      operationId: getMissionRecovery
+      summary: Fetch protected recovery blob and pinned creator public key
+      security:
+        - CognitoOAuth2: [lp/read]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      responses:
+        "200":
+          description: Recovery blob and creator verification metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryBlobResponse"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "410":
+          $ref: "#/components/responses/Error410"
+        "429":
+          $ref: "#/components/responses/Error429"
+    put:
+      operationId: rotateMissionRecovery
+      x-lastpulse-tier: P1-deferred
+      summary: P1 deferred in v1.2 P0 — rotate recovery key wrapper with optimistic version check
+      description: Deferred P1 capability (tracked as DEFERRED in TRACE.csv). Clients do not invoke in P0.
+      security:
+        - CognitoOAuth2: [lp/admin]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RotateRecoveryRequest"
+      responses:
+        "200":
+          description: Recovery wrapper rotated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RotateRecoveryResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "410":
+          $ref: "#/components/responses/Error410"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+  /v1/missions/{id}/events:batch:
+    post:
+      operationId: uploadEventsBatch
+      summary: Upload signed, client-encrypted BackupEnvelopeV1 batch (<=10 items, <=196608 bytes)
+      security:
+        - CognitoOAuth2: [lp/write]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadEventsBatchRequest"
+      responses:
+        "200":
+          description: Per-envelope atomic commit/duplicate/deferred result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadEventsBatchResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "410":
+          $ref: "#/components/responses/Error410"
+        "413":
+          $ref: "#/components/responses/Error413"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          $ref: "#/components/responses/Error429"
+  /v1/missions/{id}/events:
+    get:
+      operationId: listMissionEvents
+      summary: Page ordered encrypted backup events for owner read-only restore
+      security:
+        - CognitoOAuth2: [lp/read]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 25
+            default: 25
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        "200":
+          description: Ordered encrypted event envelopes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MissionEventsPageResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "410":
+          $ref: "#/components/responses/Error410"
+        "429":
+          $ref: "#/components/responses/Error429"
+  /v1/missions/{id}:
+    delete:
+      operationId: deleteMission
+      summary: Immediately block access and enqueue verified cloud deletion cleanup
+      security:
+        - CognitoOAuth2: [lp/admin]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteMissionRequest"
+      responses:
+        "202":
+          description: Deletion accepted and reads/writes blocked immediately
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteMissionResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "410":
+          $ref: "#/components/responses/Error410"
+        "422":
+          $ref: "#/components/responses/Error422"
+  /v1/missions/{id}/deletion:
+    get:
+      operationId: getDeletionStatus
+      summary: Read non-mutating deletion cleanup status for original subject
+      security:
+        - CognitoOAuth2: [lp/read]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      responses:
+        "200":
+          description: Deletion status (PENDING or COMPLETED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeletionStatusResponse"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+  /v1/missions/{id}/erasure-requests:
+    post:
+      operationId: createErasureRequest
+      summary: Request separately verified erasure review when signing key is lost
+      security:
+        - CognitoOAuth2: [lp/admin]
+      parameters:
+        - $ref: "#/components/parameters/MissionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateErasureRequest"
+      responses:
+        "202":
+          description: Erasure review case queued (non-destructive until operator approval)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErasureRequestResponse"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "422":
+          $ref: "#/components/responses/Error422"
+  /v1/erasure-requests/{caseId}:
+    get:
+      operationId: getErasureRequest
+      summary: Check subject-bound status of an erasure review request
+      security:
+        - CognitoOAuth2: [lp/read]
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/UuidV4"
+      responses:
+        "200":
+          description: Erasure review case status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErasureRequestResponse"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+
+components:
+  securitySchemes:
+    CognitoOAuth2:
+      type: oauth2
+      description: Cognito User Pool access token (token_use=access) via Authorization Code + PKCE S256
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.lastpulse.invalid/oauth2/authorize
+          tokenUrl: https://auth.lastpulse.invalid/oauth2/token
+          scopes:
+            openid: OpenID subject claim
+            lp/read: Read owned mission metadata, recovery blob, encrypted events, and deletion/erasure status
+            lp/write: Request upload challenges and upload encrypted BackupEnvelopeV1 event batches
+            lp/admin: Register/delete missions, rotate recovery wrapper (P1), and submit erasure review requests
+  parameters:
+    MissionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/UuidV4"
+  responses:
+    Error400:
+      description: Malformed request syntax or schema violation
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error401:
+      description: Missing, invalid, or expired JWT (refresh once then re-authenticate)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error403:
+      description: Identical generic denial for missing mission or unauthorized subject
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error409:
+      description: State, key, version, hash, or cap conflict
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error410:
+      description: Mission expired or deleted (for authenticated owner)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error413:
+      description: Payload or batch exceeds shared/limits.json byte limit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error422:
+      description: Semantic validation, signature, or proof failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error429:
+      description: Rate limit exceeded (honor Retry-After; jittered backoff 2s..60s, max 5 tries/cycle)
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    UuidV4:
+      type: string
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    Sha256Hex:
+      type: string
+      pattern: "^[0-9a-f]{64}$"
+    Base64Url:
+      type: string
+      pattern: "^[A-Za-z0-9_-]+$"
+    UnixSeconds:
+      type: integer
+      format: int64
+      minimum: 1700000000
+    ChallengeAction:
+      type: string
+      enum: [REGISTER, UPLOAD_BATCH, DELETE, ROTATE_RECOVERY]
+    MissionCloudState:
+      type: string
+      enum: [ACTIVE, DELETING, DELETED, EXPIRED]
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, protocolVersion, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        protocolVersion:
+          type: integer
+          enum: [1]
+        timestamp:
+          $ref: "#/components/schemas/UnixSeconds"
+    CreateChallengeRequest:
+      type: object
+      additionalProperties: false
+      required: [missionId, deviceKeyId, action, bodyHash]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        deviceKeyId:
+          $ref: "#/components/schemas/Sha256Hex"
+        action:
+          $ref: "#/components/schemas/ChallengeAction"
+        bodyHash:
+          $ref: "#/components/schemas/Sha256Hex"
+    ChallengeResponse:
+      type: object
+      additionalProperties: false
+      required: [challengeId, nonce, expiresAt]
+      properties:
+        challengeId:
+          $ref: "#/components/schemas/UuidV4"
+        nonce:
+          $ref: "#/components/schemas/Base64Url"
+        expiresAt:
+          $ref: "#/components/schemas/UnixSeconds"
+    SignedDeviceProof:
+      type: object
+      additionalProperties: false
+      required: [challengeId, nonce, deviceKeyId, bodyHash, signature]
+      description: |
+        Signs canonical RFC 8785 JSON of
+        {"action":...,"bodyHash":...,"challengeId":...,"deviceKeyId":...,"expiresAt":...,"missionId":...,"nonce":...,"sub":...}
+        using SHA256withECDSA (DER signature encoded as unpadded base64url).
+      properties:
+        challengeId:
+          $ref: "#/components/schemas/UuidV4"
+        nonce:
+          $ref: "#/components/schemas/Base64Url"
+        deviceKeyId:
+          $ref: "#/components/schemas/Sha256Hex"
+        bodyHash:
+          $ref: "#/components/schemas/Sha256Hex"
+        signature:
+          $ref: "#/components/schemas/Base64Url"
+    RegisterMissionRequest:
+      type: object
+      additionalProperties: false
+      required: [missionId, creatorSignPub, createdAt, expiresAt, recoveryBlob, recoveryVersion, proof]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        creatorSignPub:
+          $ref: "#/components/schemas/Base64Url"
+          description: P-256 DER SPKI public key, unpadded base64url
+        createdAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        expiresAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        recoveryBlob:
+          $ref: "#/components/schemas/Base64Url"
+          maxLength: 2048
+        recoveryVersion:
+          type: integer
+          enum: [1]
+        proof:
+          $ref: "#/components/schemas/SignedDeviceProof"
+    RegisterMissionResponse:
+      type: object
+      additionalProperties: false
+      required: [missionId, state, generation, recoveryVersion, registeredAt]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        state:
+          $ref: "#/components/schemas/MissionCloudState"
+        generation:
+          type: integer
+          minimum: 1
+        recoveryVersion:
+          type: integer
+          minimum: 1
+        registeredAt:
+          $ref: "#/components/schemas/UnixSeconds"
+    MissionSummaryItem:
+      type: object
+      additionalProperties: false
+      required: [missionId, createdAt, expiresAt, state, backupAvailable, recoveryVersion]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        createdAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        expiresAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        state:
+          $ref: "#/components/schemas/MissionCloudState"
+        backupAvailable:
+          type: boolean
+        recoveryVersion:
+          type: integer
+          minimum: 1
+    MissionListResponse:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 25
+          items:
+            $ref: "#/components/schemas/MissionSummaryItem"
+        nextCursor:
+          type: string
+          nullable: true
+    MissionStatusResponse:
+      type: object
+      additionalProperties: false
+      required: [missionId, eventCount, bytesTotal, expiresAt, state, generation, recoveryVersion]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        eventCount:
+          type: integer
+          minimum: 0
+          maximum: 500
+        bytesTotal:
+          type: integer
+          minimum: 0
+          maximum: 4194304
+        expiresAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        state:
+          $ref: "#/components/schemas/MissionCloudState"
+        headHash:
+          type: string
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+        generation:
+          type: integer
+          minimum: 1
+        recoveryVersion:
+          type: integer
+          minimum: 1
+    RecoveryBlobResponse:
+      type: object
+      additionalProperties: false
+      required: [missionId, recoveryBlob, recoveryVersion, creatorSignPub, expiresAt]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        recoveryBlob:
+          $ref: "#/components/schemas/Base64Url"
+          maxLength: 2048
+        recoveryVersion:
+          type: integer
+          minimum: 1
+        creatorSignPub:
+          $ref: "#/components/schemas/Base64Url"
+        expiresAt:
+          $ref: "#/components/schemas/UnixSeconds"
+    RotateRecoveryRequest:
+      type: object
+      additionalProperties: false
+      required: [recoveryBlob, expectedVersion, proof]
+      properties:
+        recoveryBlob:
+          $ref: "#/components/schemas/Base64Url"
+          maxLength: 2048
+        expectedVersion:
+          type: integer
+          minimum: 1
+        proof:
+          $ref: "#/components/schemas/SignedDeviceProof"
+    RotateRecoveryResponse:
+      type: object
+      additionalProperties: false
+      required: [missionId, recoveryVersion]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        recoveryVersion:
+          type: integer
+          minimum: 2
+    BackupHeaderV1:
+      type: object
+      additionalProperties: false
+      required:
+        - v
+        - missionId
+        - seq
+        - eventId
+        - prevHash
+        - authorKeyId
+        - cloudAllowed
+        - expiresAt
+        - recoveryDomain
+      properties:
+        v:
+          type: integer
+          enum: [1]
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        seq:
+          type: integer
+          minimum: 1
+          maximum: 500
+        eventId:
+          $ref: "#/components/schemas/UuidV4"
+        prevHash:
+          type: string
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+        authorKeyId:
+          $ref: "#/components/schemas/Sha256Hex"
+        cloudAllowed:
+          type: boolean
+          enum: [true]
+        expiresAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        recoveryDomain:
+          type: string
+          enum: [route-v1]
+    CloudRouteV1:
+      type: object
+      additionalProperties: false
+      description: Strict cloud route projection allowlist (R06). Excludes emergency contacts, private notes, and raw coordinates.
+      required: [alias, meetingPoint, returnTimeEpochS, returnTimeZoneId, checkpoints]
+      properties:
+        alias:
+          type: string
+          minLength: 1
+          maxLength: 40
+        meetingPoint:
+          type: string
+          minLength: 1
+          maxLength: 100
+        returnTimeEpochS:
+          $ref: "#/components/schemas/UnixSeconds"
+        returnTimeZoneId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        checkpoints:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+    BackupRoutePlaintextV1:
+      type: object
+      additionalProperties: false
+      required: [sourceEventId, sourceHash, parentIds, revision, route, createdAt]
+      properties:
+        sourceEventId:
+          $ref: "#/components/schemas/UuidV4"
+        sourceHash:
+          $ref: "#/components/schemas/Sha256Hex"
+        parentIds:
+          type: array
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/UuidV4"
+        revision:
+          type: integer
+          minimum: 1
+        route:
+          $ref: "#/components/schemas/CloudRouteV1"
+        createdAt:
+          $ref: "#/components/schemas/UnixSeconds"
+    BackupEnvelopeV1:
+      type: object
+      additionalProperties: false
+      required: [header, ciphertext, signature]
+      properties:
+        header:
+          $ref: "#/components/schemas/BackupHeaderV1"
+        ciphertext:
+          $ref: "#/components/schemas/Base64Url"
+          description: AES-256-GCM (12B IV || ciphertext || 16B tag) with canonical header as AAD
+        signature:
+          $ref: "#/components/schemas/Base64Url"
+          description: SHA256withECDSA DER signature over canonical {"ciphertext":...,"header":...}
+    UploadEventsBatchRequest:
+      type: object
+      additionalProperties: false
+      required: [events, proof]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/BackupEnvelopeV1"
+        proof:
+          $ref: "#/components/schemas/SignedDeviceProof"
+    BatchItemResult:
+      type: object
+      additionalProperties: false
+      required: [eventId, hash, status]
+      properties:
+        eventId:
+          $ref: "#/components/schemas/UuidV4"
+        hash:
+          $ref: "#/components/schemas/Sha256Hex"
+        status:
+          type: string
+          enum: [COMMITTED, DUPLICATE, DEFERRED, REJECTED]
+        storedAt:
+          type: integer
+          format: int64
+          minimum: 1700000000
+          nullable: true
+        errorCode:
+          type: string
+          nullable: true
+    UploadEventsBatchResponse:
+      type: object
+      additionalProperties: false
+      required: [results, headHash, generation, eventCount, bytesTotal]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/BatchItemResult"
+        headHash:
+          type: string
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+        generation:
+          type: integer
+          minimum: 1
+        eventCount:
+          type: integer
+          minimum: 0
+        bytesTotal:
+          type: integer
+          minimum: 0
+    StoredBackupEventItem:
+      type: object
+      additionalProperties: false
+      required: [seq, eventId, hash, storedAt, envelope]
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+        eventId:
+          $ref: "#/components/schemas/UuidV4"
+        hash:
+          $ref: "#/components/schemas/Sha256Hex"
+        storedAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        envelope:
+          $ref: "#/components/schemas/BackupEnvelopeV1"
+    MissionEventsPageResponse:
+      type: object
+      additionalProperties: false
+      required: [items, headHash, generation]
+      properties:
+        items:
+          type: array
+          maxItems: 25
+          items:
+            $ref: "#/components/schemas/StoredBackupEventItem"
+        nextCursor:
+          type: string
+          nullable: true
+        headHash:
+          type: string
+          nullable: true
+          pattern: "^[0-9a-f]{64}$"
+        generation:
+          type: integer
+          minimum: 1
+    DeleteMissionRequest:
+      type: object
+      additionalProperties: false
+      required: [confirm, proof]
+      properties:
+        confirm:
+          type: boolean
+          enum: [true]
+        proof:
+          $ref: "#/components/schemas/SignedDeviceProof"
+    DeleteMissionResponse:
+      type: object
+      additionalProperties: false
+      required: [missionId, status, generation]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        status:
+          type: string
+          enum: [DELETING]
+        generation:
+          type: integer
+          minimum: 2
+    DeletionStatusResponse:
+      type: object
+      additionalProperties: false
+      required: [missionId, status, requestedAt]
+      properties:
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        status:
+          type: string
+          enum: [PENDING, COMPLETED]
+        requestedAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        completedAt:
+          type: integer
+          format: int64
+          minimum: 1700000000
+          nullable: true
+    CreateErasureRequest:
+      type: object
+      additionalProperties: false
+      required: [confirmRequest, clientRequestId]
+      properties:
+        confirmRequest:
+          type: boolean
+          enum: [true]
+        clientRequestId:
+          $ref: "#/components/schemas/UuidV4"
+    ErasureRequestResponse:
+      type: object
+      additionalProperties: false
+      required: [caseId, missionId, status, createdAt]
+      properties:
+        caseId:
+          $ref: "#/components/schemas/UuidV4"
+        missionId:
+          $ref: "#/components/schemas/UuidV4"
+        status:
+          type: string
+          enum: [PENDING_REVIEW, APPROVED_COMPLETED, DENIED]
+        createdAt:
+          $ref: "#/components/schemas/UnixSeconds"
+        updatedAt:
+          type: integer
+          format: int64
+          minimum: 1700000000
+          nullable: true
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [code, retryable]
+      properties:
+        code:
+          type: string
+          enum:
+            - BAD_REQUEST
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - CONFLICT
+            - KEY_MISMATCH
+            - CAP_REACHED
+            - PRIVATE_ANCESTOR
+            - EXPIRED
+            - DELETED
+            - PAYLOAD_TOO_LARGE
+            - VALIDATION_FAILED
+            - SIGNATURE_INVALID
+            - RATE_LIMITED
+            - INTERNAL_ERROR
+        retryable:
+          type: boolean
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [requestId, error]
+      properties:
+        requestId:
+          type: string
+          maxLength: 128
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
