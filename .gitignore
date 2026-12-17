@@ -1,0 +1,47 @@
+# LASTPULSE ignore rules (S0)
+# Private scratch, raw recordings, local test identities, and signing material
+.private/
+raw-media/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*local-identity*
+*test-identity*
+
+# Secrets, keys, and local environment config
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env
+.env.*
+*secret*
+*credentials*
+google-services.json
+
+# Gradle / Android build outputs
+.gradle/
+**/build/
+build/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE / OS / Python
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/

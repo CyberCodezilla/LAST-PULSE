@@ -1,0 +1,9 @@
+# Architecture & Engineering Decisions (`docs/DECISIONS.md`)
+
+| Timestamp (IST) | Owner | Scope | Decision & Reason | Impact | Evidence | Fallback |
+|---|---|---|---|---|---|---|
+| 2026-12-17 15:48 | Sahil | S0 · Toolchain | Pin Android Gradle builds to `C:\Program Files\Java\jdk-21` rather than system `jdk-24` (`JAVA_HOME`) to maintain AGP/Kotlin stability. | Reproducible builds without breaking system `JAVA_HOME`. | `jdk-21` observed on host. | Document JDK 21 prerequisite in `README.md`. |
+| 2026-12-17 15:48 | Sahil | S0 · Repo hygiene | Exclude `.private/`, `local.properties`, keystores, raw media (`*.mp4`), and test identities via `.gitignore`. | Prevents tracking secrets or raw footage. | `.gitignore` | `gitleaks` scan before commit/push. |
+| 2026-12-17 16:05 | Sahil | S0 · Low-RAM host | Tune `android/gradle.properties` (`-Xmx1536m`, `workers.max=2`, `parallel=false`, `in-process` Kotlin) for 8 GB RAM Core i5-7200U host, run `--no-daemon`, and stop daemons after sessions. | Prevents OOM / swap thrashing on 8 GB laptop. | `android/gradle.properties` | Reduce `-Xmx` to `1280m` if needed. |
+| 2026-12-17 16:20 | Sahil | S1–S4 · Libraries | Pin OkHttp to `4.12.0` (`5.5.1` requires `compileSdk 37` metadata incompatible with AGP 9.0.1 / API 36) and enable `resValues = true` in `buildFeatures`. | Clean compilation & R8 release packaging (`3.9 MB`). | `android/gradle/libs.versions.toml`, `:app:assembleProductionRelease` | None needed. |
+| 2026-12-17 16:40 | Sahil | S3 · CSI median | Use latest valid temperature when `< 3` samples exist in rolling buffer rather than `temps[size/2]` (which picked older warm sample on 2-sample pairs). | Immediate response after 2 consecutive transitions without hiding cooling drops. | `DomainAndCryptoTest` (`t09_t10`, `t11`) | Covered by unit tests. |
