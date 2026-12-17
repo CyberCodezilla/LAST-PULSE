@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "contractVersion": "1.2.0",
-  "codeSha": "de46031e53c88ebf17b4798bd225473e4bacfa77",
+  "codeSha": "7e089cef61c65317085f7655cdd5a7dcf07d137a",
   "branch": "sahil/mobile-v12",
-  "generatedAtUtc": "2026-12-17T15:10:21Z",
+  "generatedAtUtc": "2026-12-17T18:12:11Z",
   "app": {
     "applicationIdProduction": "com.cybercodezilla.lastpulse",
     "applicationIdDemo": "com.cybercodezilla.lastpulse.demo",
@@ -30,8 +30,8 @@
   "files": [
     {
       "path": ".github/workflows/mobile-ci.yml",
-      "bytes": 2434,
-      "sha256": "b9f55dc63f6df89f4f8ef18dc01ab0ec266850a6fd4e03131773f600a0b89ee2"
+      "bytes": 3286,
+      "sha256": "bed3832f5fe4f15ced55ae62eac3de09bfd5fd12b9fc2724c0f259981fb047b8"
     },
     {
       "path": ".gitignore",
@@ -75,8 +75,8 @@
     },
     {
       "path": "android/app/build.gradle.kts",
-      "bytes": 5163,
-      "sha256": "bf5c5fe36c6f4ec092088f82531680c282973da1c9a1d846401bacd6a93244ba"
+      "bytes": 5215,
+      "sha256": "f02545197a904a4e68ae90b43a8179a646b85cfe7d8ac1a0610f6a3a5e0e172c"
     },
     {
       "path": "android/app/proguard-rules.pro",
@@ -165,8 +165,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/data/MissionRepository.kt",
-      "bytes": 59834,
-      "sha256": "3ad0d6cdf083461dd72e13b2c88e911301553a5d6ca9e32e2994a9e792817761"
+      "bytes": 60686,
+      "sha256": "79e9b030f4a0ad8e9a00d44013a18cafb4d859586ea934ab482b5af021cdbb15"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/di/EnvironmentPort.kt",
@@ -185,8 +185,8 @@
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/domain/EventReducer.kt",
-      "bytes": 12612,
-      "sha256": "d2ddae8fde1c6074d6223daab74b85d22a9002aeaa413f815e08d9aecea5b543"
+      "bytes": 12726,
+      "sha256": "a774909825a601bfc85cc2508eaab77454f5406677de6260ff27c01194981550"
     },
     {
       "path": "android/app/src/main/kotlin/com/cybercodezilla/lastpulse/domain/Limits.kt",
@@ -395,8 +395,8 @@
     },
     {
       "path": "android/app/src/testDemo/kotlin/com/cybercodezilla/lastpulse/RegressionSuiteTest.kt",
-      "bytes": 38592,
-      "sha256": "90dce80aff0c880f1d24011a8bf68fa1d01446b631f0dd062ddeb3e51bd0e531"
+      "bytes": 39376,
+      "sha256": "29dce7c94b05e2ccff2c9488d5c7f985d42a520689b190066d38236311e93390"
     },
     {
       "path": "android/app/src/testProduction/kotlin/com/cybercodezilla/lastpulse/ProductionFlavorSafetyTest.kt",

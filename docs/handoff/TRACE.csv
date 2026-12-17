@@ -1,175 +1,175 @@
 id,category,requirement_or_edge,test_id,owner,result,evidence_path,updated_ist,build_sha_or_branch,open_risk
-FR-01,FR,FR-01,T01,Sahil,PASS,MissionRepository.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; 0 physical Android phones attached via adb
-FR-02,FR,FR-02,T01/T13,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; 0 physical Android phones attached via adb
-FR-03,FR,FR-03,T13,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-04,FR,FR-04,T01/T03/T04,Sahil,PASS,MissionRepository.kt;ReplicationCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; 0 physical Android phones attached via adb
-FR-05,FR,FR-05,T05,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-06,FR,FR-06,T07,Sahil,PASS,EventReducer.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-07,FR,FR-07,T09/T10/T47,Sahil,PASS,ColdStressEngine.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-08,FR,FR-08,T09/T12/T40,Sahil,PASS,RoleScheduler.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-09,FR,FR-09,T02,Sahil,NOT RUN,docs/supported-devices.md,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Requires two physical Android phones
-FR-10,FR,FR-10,T07,Sahil,PASS,EventReducer.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-11,FR,FR-11,T15/T35,Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-12,FR,FR-12,T17/T31,Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-13,FR,FR-13,T16,Yash,PASS,MissionRepository.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-14,FR,FR-14,T19/T24/T37,Sahil+Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-15,FR,FR-15,T20/T23,Sahil+Yash,PASS,MissionRepository.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-16,FR,FR-16,T21,Sahil+Yash,PASS,scripts/verify_handoff.py,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-17,FR,FR-17,T14/T38,Sahil,PASS,EnvelopeCodec.kt;HttpCloudBackupClient.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-18,FR,FR-18,T22,Sahil,NOT RUN,MissionForegroundService.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Requires physical OEM force-stop/reboot test
-FR-19,FR,FR-19,T26,Sahil,NOT RUN,docs/evidence/usability-and-a11y.md,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Requires 2-3 non-builder testers on hardware
-FR-20,FR,FR-20,T27/T40,Sahil,PASS,ProductionFlavorSafetyTest.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-FR-21,FR,FR-21,T17/T31,Sahil+Yash,PASS,RecoveryCode.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-FR-22,FR,FR-22,T41/T42,Yash,NOT RUN,README.md,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Owned by Yash after live AWS integration
-FR-23,FR,FR-23,T46,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; 0 physical Android phones attached via adb
-FR-24,FR,FR-24,T43/T44,Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-E01,EDGE,E01,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E02,EDGE,E02,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E03,EDGE,E03,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E04,EDGE,E04,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E05,EDGE,E05,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E06,EDGE,E06,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E07,EDGE,E07,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E08,EDGE,E08,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E09,EDGE,E09,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E10,EDGE,E10,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E11,EDGE,E11,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E12,EDGE,E12,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E13,EDGE,E13,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E14,EDGE,E14,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E15,EDGE,E15,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E16,EDGE,E16,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E17,EDGE,E17,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E18,EDGE,E18,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E19,EDGE,E19,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E20,EDGE,E20,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E21,EDGE,E21,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E22,EDGE,E22,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E23,EDGE,E23,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E24,EDGE,E24,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E25,EDGE,E25,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E26,EDGE,E26,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E27,EDGE,E27,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E28,EDGE,E28,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E29,EDGE,E29,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E30,EDGE,E30,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E31,EDGE,E31,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E32,EDGE,E32,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E33,EDGE,E33,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E34,EDGE,E34,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E35,EDGE,E35,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E36,EDGE,E36,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E37,EDGE,E37,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E38,EDGE,E38,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E39,EDGE,E39,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E40,EDGE,E40,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E41,EDGE,E41,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E42,EDGE,E42,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E43,EDGE,E43,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E44,EDGE,E44,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E45,EDGE,E45,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E46,EDGE,E46,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E47,EDGE,E47,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E48,EDGE,E48,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E49,EDGE,E49,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E50,EDGE,E50,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E51,EDGE,E51,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E52,EDGE,E52,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E53,EDGE,E53,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E54,EDGE,E54,-,Yash,MOCK,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-E55,EDGE,E55,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E56,EDGE,E56,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E57,EDGE,E57,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E58,EDGE,E58,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E59,EDGE,E59,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E60,EDGE,E60,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E61,EDGE,E61,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E62,EDGE,E62,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E63,EDGE,E63,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E64,EDGE,E64,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E65,EDGE,E65,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E66,EDGE,E66,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E67,EDGE,E67,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,P2 optional Wear OS S14 deferred until P0 gates pass and hardware available
-E68,EDGE,E68,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,P2 optional Wear OS S14 deferred
-E69,EDGE,E69,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E70,EDGE,E70,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E71,EDGE,E71,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No prior released APK schema exists in v1.2 initial build
-E72,EDGE,E72,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E73,EDGE,E73,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E74,EDGE,E74,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E75,EDGE,E75,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E76,EDGE,E76,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E77,EDGE,E77,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E78,EDGE,E78,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E79,EDGE,E79,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E80,EDGE,E80,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E81,EDGE,E81,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E82,EDGE,E82,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E83,EDGE,E83,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E84,EDGE,E84,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E85,EDGE,E85,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E86,EDGE,E86,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E87,EDGE,E87,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E88,EDGE,E88,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E89,EDGE,E89,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E90,EDGE,E90,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E91,EDGE,E91,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E92,EDGE,E92,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E93,EDGE,E93,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E94,EDGE,E94,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E95,EDGE,E95,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E96,EDGE,E96,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E97,EDGE,E97,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E98,EDGE,E98,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E99,EDGE,E99,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E100,EDGE,E100,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E101,EDGE,E101,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E102,EDGE,E102,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E103,EDGE,E103,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E104,EDGE,E104,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E105,EDGE,E105,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E106,EDGE,E106,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E107,EDGE,E107,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E108,EDGE,E108,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E109,EDGE,E109,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E110,EDGE,E110,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E111,EDGE,E111,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E112,EDGE,E112,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,P1 recovery key rotation (S17/T33) deferred in v1.2 P0
-E113,EDGE,E113,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E114,EDGE,E114,-,Sahil,MOCK,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E115,EDGE,E115,-,Sahil,MOCK,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E116,EDGE,E116,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E117,EDGE,E117,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E118,EDGE,E118,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E119,EDGE,E119,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E120,EDGE,E120,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E121,EDGE,E121,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E122,EDGE,E122,-,Yash,MOCK,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
-E123,EDGE,E123,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E124,EDGE,E124,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E125,EDGE,E125,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E126,EDGE,E126,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E127,EDGE,E127,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E128,EDGE,E128,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E129,EDGE,E129,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E130,EDGE,E130,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E131,EDGE,E131,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E132,EDGE,E132,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E133,EDGE,E133,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E134,EDGE,E134,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E135,EDGE,E135,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E136,EDGE,E136,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E137,EDGE,E137,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E138,EDGE,E138,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E139,EDGE,E139,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E140,EDGE,E140,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E141,EDGE,E141,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E142,EDGE,E142,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E143,EDGE,E143,-,Sahil,PASS,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E144,EDGE,E144,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E145,EDGE,E145,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E146,EDGE,E146,-,Sahil,MOCK,android/app/build/test-results,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,Verified from Gradle JUnit XML reports
-E147,EDGE,E147,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E148,EDGE,E148,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E149,EDGE,E149,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
-E150,EDGE,E150,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T20:40:01+05:30,de46031e53c88ebf17b4798bd225473e4bacfa77,No automated test mapped yet
+FR-01,FR,FR-01,T01,Sahil,PASS,MissionRepository.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; 0 physical Android phones attached via adb
+FR-02,FR,FR-02,T01/T13,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; 0 physical Android phones attached via adb
+FR-03,FR,FR-03,T13,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-04,FR,FR-04,T01/T03/T04,Sahil,PASS,MissionRepository.kt;ReplicationCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; 0 physical Android phones attached via adb
+FR-05,FR,FR-05,T05,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-06,FR,FR-06,T07,Sahil,PASS,EventReducer.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-07,FR,FR-07,T09/T10/T47,Sahil,PASS,ColdStressEngine.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-08,FR,FR-08,T09/T12/T40,Sahil,PASS,RoleScheduler.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-09,FR,FR-09,T02,Sahil,NOT RUN,docs/supported-devices.md,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Requires two physical Android phones
+FR-10,FR,FR-10,T07,Sahil,PASS,EventReducer.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-11,FR,FR-11,T15/T35,Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-12,FR,FR-12,T17/T31,Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-13,FR,FR-13,T16,Yash,PASS,MissionRepository.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-14,FR,FR-14,T19/T24/T37,Sahil+Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-15,FR,FR-15,T20/T23,Sahil+Yash,PASS,MissionRepository.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-16,FR,FR-16,T21,Sahil+Yash,PASS,scripts/verify_handoff.py,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-17,FR,FR-17,T14/T38,Sahil,PASS,EnvelopeCodec.kt;HttpCloudBackupClient.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-18,FR,FR-18,T22,Sahil,NOT RUN,MissionForegroundService.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Requires physical OEM force-stop/reboot test
+FR-19,FR,FR-19,T26,Sahil,NOT RUN,docs/evidence/usability-and-a11y.md,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Requires 2-3 non-builder testers on hardware
+FR-20,FR,FR-20,T27/T40,Sahil,PASS,ProductionFlavorSafetyTest.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+FR-21,FR,FR-21,T17/T31,Sahil+Yash,PASS,RecoveryCode.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+FR-22,FR,FR-22,T41/T42,Yash,NOT RUN,README.md,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Owned by Yash after live AWS integration
+FR-23,FR,FR-23,T46,Sahil,PASS,ReplicationCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; 0 physical Android phones attached via adb
+FR-24,FR,FR-24,T43/T44,Yash,MOCK,CloudSyncCoordinator.kt,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+E01,EDGE,E01,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E02,EDGE,E02,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E03,EDGE,E03,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E04,EDGE,E04,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E05,EDGE,E05,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E06,EDGE,E06,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E07,EDGE,E07,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E08,EDGE,E08,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E09,EDGE,E09,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E10,EDGE,E10,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E11,EDGE,E11,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E12,EDGE,E12,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E13,EDGE,E13,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E14,EDGE,E14,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E15,EDGE,E15,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E16,EDGE,E16,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E17,EDGE,E17,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E18,EDGE,E18,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E19,EDGE,E19,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E20,EDGE,E20,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E21,EDGE,E21,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E22,EDGE,E22,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E23,EDGE,E23,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E24,EDGE,E24,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E25,EDGE,E25,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E26,EDGE,E26,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E27,EDGE,E27,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E28,EDGE,E28,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E29,EDGE,E29,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E30,EDGE,E30,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E31,EDGE,E31,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E32,EDGE,E32,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E33,EDGE,E33,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E34,EDGE,E34,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E35,EDGE,E35,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E36,EDGE,E36,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E37,EDGE,E37,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E38,EDGE,E38,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E39,EDGE,E39,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E40,EDGE,E40,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E41,EDGE,E41,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E42,EDGE,E42,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E43,EDGE,E43,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E44,EDGE,E44,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E45,EDGE,E45,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E46,EDGE,E46,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E47,EDGE,E47,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E48,EDGE,E48,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E49,EDGE,E49,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E50,EDGE,E50,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E51,EDGE,E51,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E52,EDGE,E52,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E53,EDGE,E53,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E54,EDGE,E54,-,Yash,MOCK,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+E55,EDGE,E55,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E56,EDGE,E56,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E57,EDGE,E57,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E58,EDGE,E58,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E59,EDGE,E59,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E60,EDGE,E60,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E61,EDGE,E61,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E62,EDGE,E62,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E63,EDGE,E63,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E64,EDGE,E64,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E65,EDGE,E65,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E66,EDGE,E66,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E67,EDGE,E67,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,P2 optional Wear OS S14 deferred until P0 gates pass and hardware available
+E68,EDGE,E68,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,P2 optional Wear OS S14 deferred
+E69,EDGE,E69,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E70,EDGE,E70,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E71,EDGE,E71,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No prior released APK schema exists in v1.2 initial build
+E72,EDGE,E72,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E73,EDGE,E73,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E74,EDGE,E74,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E75,EDGE,E75,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E76,EDGE,E76,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E77,EDGE,E77,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E78,EDGE,E78,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E79,EDGE,E79,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E80,EDGE,E80,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E81,EDGE,E81,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E82,EDGE,E82,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E83,EDGE,E83,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E84,EDGE,E84,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E85,EDGE,E85,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E86,EDGE,E86,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E87,EDGE,E87,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E88,EDGE,E88,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E89,EDGE,E89,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E90,EDGE,E90,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E91,EDGE,E91,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E92,EDGE,E92,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E93,EDGE,E93,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E94,EDGE,E94,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E95,EDGE,E95,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E96,EDGE,E96,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E97,EDGE,E97,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E98,EDGE,E98,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E99,EDGE,E99,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E100,EDGE,E100,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E101,EDGE,E101,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E102,EDGE,E102,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E103,EDGE,E103,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E104,EDGE,E104,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E105,EDGE,E105,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E106,EDGE,E106,-,Yash,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E107,EDGE,E107,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E108,EDGE,E108,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E109,EDGE,E109,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E110,EDGE,E110,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E111,EDGE,E111,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E112,EDGE,E112,-,Sahil,DEFERRED,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,P1 recovery key rotation (S17/T33) deferred in v1.2 P0
+E113,EDGE,E113,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E114,EDGE,E114,-,Sahil,MOCK,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E115,EDGE,E115,-,Sahil,MOCK,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E116,EDGE,E116,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E117,EDGE,E117,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E118,EDGE,E118,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E119,EDGE,E119,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E120,EDGE,E120,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E121,EDGE,E121,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E122,EDGE,E122,-,Yash,MOCK,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Automated unit/coordinator passed; Queued for Yash AWS SAM deployment
+E123,EDGE,E123,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E124,EDGE,E124,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E125,EDGE,E125,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E126,EDGE,E126,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E127,EDGE,E127,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E128,EDGE,E128,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E129,EDGE,E129,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E130,EDGE,E130,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E131,EDGE,E131,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E132,EDGE,E132,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E133,EDGE,E133,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E134,EDGE,E134,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E135,EDGE,E135,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E136,EDGE,E136,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E137,EDGE,E137,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E138,EDGE,E138,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E139,EDGE,E139,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E140,EDGE,E140,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E141,EDGE,E141,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E142,EDGE,E142,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E143,EDGE,E143,-,Sahil,PASS,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E144,EDGE,E144,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E145,EDGE,E145,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E146,EDGE,E146,-,Sahil,MOCK,android/app/build/test-results,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,Verified from Gradle JUnit XML reports
+E147,EDGE,E147,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E148,EDGE,E148,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E149,EDGE,E149,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
+E150,EDGE,E150,-,Sahil,NOT RUN,docs/evidence/manual-tests.json,2026-12-17T23:41:51+05:30,7e089cef61c65317085f7655cdd5a7dcf07d137a,No automated test mapped yet
