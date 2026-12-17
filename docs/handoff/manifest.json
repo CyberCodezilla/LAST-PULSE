@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "contractVersion": "1.2.0",
-  "codeSha": "7e089cef61c65317085f7655cdd5a7dcf07d137a",
+  "codeSha": "9ef8961b2078b45ca452a16c71085b8a62ec0afa",
   "branch": "sahil/mobile-v12",
-  "generatedAtUtc": "2026-12-17T18:12:11Z",
+  "generatedAtUtc": "2026-12-17T20:41:13Z",
   "app": {
     "applicationIdProduction": "com.cybercodezilla.lastpulse",
     "applicationIdDemo": "com.cybercodezilla.lastpulse.demo",
@@ -30,8 +30,8 @@
   "files": [
     {
       "path": ".github/workflows/mobile-ci.yml",
-      "bytes": 3286,
-      "sha256": "bed3832f5fe4f15ced55ae62eac3de09bfd5fd12b9fc2724c0f259981fb047b8"
+      "bytes": 5299,
+      "sha256": "9cb6217dda1a44b0b4365e77e7d316bfc5e260dfcea21c569d58d503344f1286"
     },
     {
       "path": ".gitignore",
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6363,
-      "sha256": "eb4c6496d1123cf8defc7f7a40abecc4afdd4852b8d12ba8c7c5eb5b361023d6"
+      "bytes": 6439,
+      "sha256": "60ec3ee9815a85d00ddd9eea08c2d19bc69b8509033b694430832bdcc4de2504"
     },
     {
       "path": "SECURITY.md",
@@ -75,8 +75,8 @@
     },
     {
       "path": "android/app/build.gradle.kts",
-      "bytes": 5215,
-      "sha256": "f02545197a904a4e68ae90b43a8179a646b85cfe7d8ac1a0610f6a3a5e0e172c"
+      "bytes": 6007,
+      "sha256": "c9161640d08864d78082c1028aa70d0069de75e047b9dd2e69de8cf791f793b5"
     },
     {
       "path": "android/app/proguard-rules.pro",
@@ -415,8 +415,8 @@
     },
     {
       "path": "android/gradle/libs.versions.toml",
-      "bytes": 4490,
-      "sha256": "1fd58105e0e29868cce81162b06ed8b0f4a02485d5cea0cb50b18e1c68a4cfcc"
+      "bytes": 4842,
+      "sha256": "71763e033c81f728a8f7cb5fcaae76e208a55f27b0486d4714d5d606ca202854"
     },
     {
       "path": "android/gradle/wrapper/gradle-wrapper.jar",
@@ -480,13 +480,13 @@
     },
     {
       "path": "docs/DECISIONS.md",
-      "bytes": 2633,
-      "sha256": "8ef9fe038a8bfc55dd560a528454fcabd1cca2d01783262829d71a57ca913cdd"
+      "bytes": 3285,
+      "sha256": "505cede31d373177dec801eeb88085004a28deb408b4da069498637d8798f1fc"
     },
     {
       "path": "docs/STATUS.md",
-      "bytes": 2917,
-      "sha256": "4da0e8b886584d3a978ee65ebc7a6931aaddf4e72b21efd30623034810e63a5c"
+      "bytes": 3075,
+      "sha256": "8c295b4ed2aeb77dd24f01fbe2ff60470123904f5b48b6b99f02a5c346c87002"
     },
     {
       "path": "docs/architecture.md",
@@ -540,8 +540,13 @@
     },
     {
       "path": "docs/test-report.md",
-      "bytes": 2024,
-      "sha256": "92e5c5a3883c5f8cf9df88e4e79dfa265eeaedd4c50e0863aaf61133aba09d4c"
+      "bytes": 2337,
+      "sha256": "bd4bab208004f9c456b63caed3324c88b3f718089fb6ee4360efc851fb200e20"
+    },
+    {
+      "path": "docs/testing/PHYSICAL_TWO_PHONE_TEST.md",
+      "bytes": 14539,
+      "sha256": "ff34b4e4921a061174bcfe6a450788b8216c77e7439bcf870eb55e8f33561c88"
     },
     {
       "path": "docs/threat-model.md",
