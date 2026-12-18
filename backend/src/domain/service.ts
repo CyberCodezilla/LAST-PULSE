@@ -187,12 +187,20 @@ export class LastPulseService {
     }
     const proof = validateSignedDeviceProof(obj.proof);
 
+    const now = this.now();
+    const CLOCK_SKEW_SECONDS = 300;
+    if (createdAt > now + CLOCK_SKEW_SECONDS) {
+      throw new AppError(422, 'VALIDATION_FAILED', false, 'createdAt is too far in the future');
+    }
+    if (expiresAt <= now) {
+      throw new AppError(422, 'EXPIRED', false, 'expiresAt is already in the past');
+    }
     if (expiresAt <= createdAt) {
       throw new AppError(422, 'VALIDATION_FAILED', false, 'expiresAt must be after createdAt');
     }
     const minExp = createdAt + LIMITS.missionRetentionDays.min * 86400;
     const maxExp = createdAt + LIMITS.missionRetentionDays.max * 86400;
-    if (expiresAt < minExp || expiresAt > maxExp) {
+    if (expiresAt < minExp || expiresAt > maxExp || expiresAt > now + LIMITS.missionRetentionDays.max * 86400 + CLOCK_SKEW_SECONDS) {
       throw new AppError(422, 'VALIDATION_FAILED', false, 'expiresAt outside 1..7 day retention window');
     }
 
@@ -222,7 +230,6 @@ export class LastPulseService {
       expectedCreatorKeyId: creatorKeyId
     });
 
-    const now = this.now();
     const meta: MissionMetaRecord = {
       missionId,
       ownerSub: auth.sub,
@@ -536,12 +543,16 @@ export class LastPulseService {
           s?: string;
           m?: string;
           g?: number;
+          h?: string | null;
+          c?: number;
           seq?: number;
         };
         if (
           decoded.s !== auth.sub ||
           decoded.m !== missionId ||
           decoded.g !== meta.generation ||
+          decoded.h !== meta.headHash ||
+          decoded.c !== meta.eventCount ||
           typeof decoded.seq !== 'number' ||
           !Number.isInteger(decoded.seq) ||
           decoded.seq < 0
@@ -550,7 +561,7 @@ export class LastPulseService {
         }
         afterSeq = decoded.seq;
       } catch {
-        throw new AppError(400, 'BAD_REQUEST', false, 'Invalid or stale cursor');
+        throw new AppError(409, 'CONFLICT', true, 'Invalid or stale snapshot cursor');
       }
     }
 
@@ -561,11 +572,28 @@ export class LastPulseService {
       afterSeq
     });
 
+    const metaAfter = await this.requireOwnedMission(auth, missionId);
+    this.assertMissionActive(metaAfter);
+    if (
+      metaAfter.generation !== meta.generation ||
+      metaAfter.headHash !== meta.headHash ||
+      metaAfter.eventCount !== meta.eventCount
+    ) {
+      throw new AppError(409, 'CONFLICT', true, 'Mission snapshot changed during pagination');
+    }
+
     const lastItem = page.items[page.items.length - 1];
     const nextCursor =
       page.hasMore && lastItem
         ? Buffer.from(
-            JSON.stringify({ s: auth.sub, m: missionId, g: meta.generation, seq: lastItem.seq }),
+            JSON.stringify({
+              s: auth.sub,
+              m: missionId,
+              g: metaAfter.generation,
+              h: metaAfter.headHash,
+              c: metaAfter.eventCount,
+              seq: lastItem.seq
+            }),
             'utf8'
           ).toString('base64url')
         : null;
@@ -578,8 +606,8 @@ export class LastPulseService {
         envelope: e.envelope
       })),
       nextCursor,
-      headHash: meta.headHash,
-      generation: meta.generation
+      headHash: metaAfter.headHash,
+      generation: metaAfter.generation
     };
   }
 

@@ -1,3 +1,4 @@
+import { isValidChainAppend } from '../domain/chain.js';
 import { AppError } from '../domain/errors.js';
 import { LIMITS } from '../domain/limits.js';
 import {
@@ -148,8 +149,12 @@ export class InMemoryMissionRepository implements MissionRepository {
       meta.headHash !== params.expectedHeadHash ||
       meta.eventCount !== params.expectedEventCount ||
       meta.bytesTotal !== params.expectedBytesTotal ||
-      params.event.seq !== params.expectedEventCount + 1 ||
-      params.event.envelope.header.prevHash !== params.expectedHeadHash
+      !isValidChainAppend({
+        eventSeq: params.event.seq,
+        eventPrevHash: params.event.envelope.header.prevHash,
+        expectedEventCount: params.expectedEventCount,
+        expectedHeadHash: params.expectedHeadHash
+      })
     ) {
       return {
         status: 'CONFLICT',

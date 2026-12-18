@@ -9,6 +9,7 @@ import {
   TransactWriteCommand,
   UpdateCommand
 } from '@aws-sdk/lib-dynamodb';
+import { isValidChainAppend } from '../domain/chain.js';
 import { AppError } from '../domain/errors.js';
 import { LIMITS } from '../domain/limits.js';
 import {
@@ -27,9 +28,29 @@ function getAwsErrorName(err: unknown): string {
   return '';
 }
 
-function isConditionalOrTxCanceled(err: unknown): boolean {
+function classifyTxCanceled(err: unknown): 'CONDITIONAL' | 'THROTTLED' | 'TRANSIENT' {
   const name = getAwsErrorName(err);
-  return name === 'TransactionCanceledException' || name === 'ConditionalCheckFailedException';
+  if (name === 'ConditionalCheckFailedException') return 'CONDITIONAL';
+  if (name !== 'TransactionCanceledException') return 'TRANSIENT';
+  const reasons =
+    typeof err === 'object' && err !== null && 'CancellationReasons' in err
+      ? ((err as { CancellationReasons?: Array<{ Code?: string }> }).CancellationReasons ?? [])
+      : [];
+  const codes = reasons.map((r) => r.Code ?? '').filter((c) => c && c !== 'None');
+  if (codes.some((c) => c === 'ProvisionedThroughputExceeded' || c === 'ThrottlingError')) {
+    return 'THROTTLED';
+  }
+  if (codes.some((c) => c === 'TransactionConflict' || c === 'InternalServerError')) {
+    return 'TRANSIENT';
+  }
+  if (codes.length > 0 && codes.every((c) => c === 'ConditionalCheckFailed')) {
+    return 'CONDITIONAL';
+  }
+  return codes.length === 0 ? 'CONDITIONAL' : 'TRANSIENT';
+}
+
+function isConditionalOrTxCanceled(err: unknown): boolean {
+  return classifyTxCanceled(err) === 'CONDITIONAL';
 }
 
 function isThrottlingError(err: unknown): boolean {
@@ -37,7 +58,8 @@ function isThrottlingError(err: unknown): boolean {
   return (
     name === 'ProvisionedThroughputExceededException' ||
     name === 'ThrottlingException' ||
-    name === 'RequestLimitExceeded'
+    name === 'RequestLimitExceeded' ||
+    classifyTxCanceled(err) === 'THROTTLED'
   );
 }
 
@@ -53,11 +75,15 @@ export class DynamoDbMissionRepository implements MissionRepository {
   private readonly ddb: DynamoDBDocumentClient;
   private readonly tableName: string;
 
-  constructor(tableName: string, client?: DynamoDBClient) {
+  constructor(tableName: string, client?: DynamoDBClient | DynamoDBDocumentClient) {
     this.tableName = tableName;
-    this.ddb = DynamoDBDocumentClient.from(client ?? new DynamoDBClient({}), {
-      marshallOptions: { removeUndefinedValues: true }
-    });
+    if (client && !(client instanceof DynamoDBClient) && 'send' in client) {
+      this.ddb = client as DynamoDBDocumentClient;
+    } else {
+      this.ddb = DynamoDBDocumentClient.from((client as DynamoDBClient | undefined) ?? new DynamoDBClient({}), {
+        marshallOptions: { removeUndefinedValues: true }
+      });
+    }
   }
 
   async saveChallenge(challenge: ChallengeRecord): Promise<void> {
@@ -196,7 +222,10 @@ export class DynamoDbMissionRepository implements MissionRepository {
           existing.recoveryVersion === params.meta.recoveryVersion &&
           existing.state === 'ACTIVE'
         ) {
-          await this.consumeChallenge(params.challengeId, params.now);
+          const consumed = await this.consumeChallenge(params.challengeId, params.now);
+          if (!consumed) {
+            throw new AppError(409, 'CONFLICT', false, 'Challenge already consumed or expired');
+          }
           return { outcome: 'IDEMPOTENT', registeredAt: existing.registeredAt };
         }
         if (existing.creatorSignPub !== params.meta.creatorSignPub) {
@@ -267,6 +296,59 @@ export class DynamoDbMissionRepository implements MissionRepository {
     now: number;
     event: StoredEventRecord;
   }): Promise<CommitEventResult> {
+    const existingPre = await this.ddb.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { PK: `M#${params.missionId}`, SK: `ID#${params.event.eventId}` },
+        ConsistentRead: true
+      })
+    );
+    const metaPre = await this.getMissionMeta(params.missionId);
+    if (!metaPre || metaPre.ownerSub !== params.ownerSub) {
+      throw new AppError(403, 'FORBIDDEN', false, 'Forbidden');
+    }
+    if (metaPre.state === 'DELETING' || metaPre.state === 'DELETED') {
+      throw new AppError(410, 'DELETED', false, 'Mission deleted');
+    }
+    if (metaPre.state === 'EXPIRED' || metaPre.expiresAt <= params.now) {
+      throw new AppError(410, 'EXPIRED', false, 'Mission expired');
+    }
+    if (existingPre.Item) {
+      if (existingPre.Item.hash === params.event.hash) {
+        return {
+          status: 'DUPLICATE',
+          storedAt: existingPre.Item.storedAt as number,
+          headHash: metaPre.headHash,
+          eventCount: metaPre.eventCount,
+          bytesTotal: metaPre.bytesTotal
+        };
+      }
+      return {
+        status: 'CONFLICT',
+        storedAt: null,
+        headHash: metaPre.headHash,
+        eventCount: metaPre.eventCount,
+        bytesTotal: metaPre.bytesTotal
+      };
+    }
+
+    if (
+      !isValidChainAppend({
+        eventSeq: params.event.seq,
+        eventPrevHash: params.event.envelope.header.prevHash,
+        expectedEventCount: params.expectedEventCount,
+        expectedHeadHash: params.expectedHeadHash
+      })
+    ) {
+      return {
+        status: 'CONFLICT',
+        storedAt: null,
+        headHash: metaPre.headHash,
+        eventCount: metaPre.eventCount,
+        bytesTotal: metaPre.bytesTotal
+      };
+    }
+
     const maxExistingBytes = LIMITS.bytes.cloudMissionMaxBytes - params.event.byteSize;
     const seqPadded = String(params.event.seq).padStart(6, '0');
 
@@ -486,7 +568,10 @@ export class DynamoDbMissionRepository implements MissionRepository {
         throw new AppError(410, 'DELETED', false, 'Mission already deleted');
       }
       if (meta.state === 'DELETING') {
-        await this.consumeChallenge(params.challengeId, params.now);
+        const consumed = await this.consumeChallenge(params.challengeId, params.now);
+        if (!consumed) {
+          throw new AppError(409, 'CONFLICT', false, 'Challenge already consumed or expired');
+        }
         return { generation: meta.generation };
       }
       throw new AppError(409, 'CONFLICT', false, 'Generation or challenge conflict');
@@ -613,22 +698,26 @@ export class DynamoDbMissionRepository implements MissionRepository {
     }
   }
 
-  async purgeMissionChunk(missionId: string, ownerSub: string, _generation: number, _now: number): Promise<{
+  async purgeMissionChunk(missionId: string, ownerSub: string, generation: number, now: number): Promise<{
     deletedCount: number;
     remaining: boolean;
   }> {
     const meta = await this.getMissionMeta(missionId);
-    if (meta) {
-      await this.ddb.send(
-        new DeleteCommand({
-          TableName: this.tableName,
-          Key: {
-            PK: `O#${ownerSub}`,
-            SK: `MISSION#${String(meta.createdAt).padStart(12, '0')}#${missionId}`
-          }
-        })
-      );
+    if (!meta || meta.generation !== generation) {
+      return { deletedCount: 0, remaining: false };
     }
+    if (meta.state === 'ACTIVE' && meta.expiresAt > now) {
+      return { deletedCount: 0, remaining: false };
+    }
+    await this.ddb.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: {
+          PK: `O#${ownerSub}`,
+          SK: `MISSION#${String(meta.createdAt).padStart(12, '0')}#${missionId}`
+        }
+      })
+    );
 
     const res = await this.ddb.send(
       new QueryCommand({
@@ -686,13 +775,14 @@ export class DynamoDbMissionRepository implements MissionRepository {
             Update: {
               TableName: this.tableName,
               Key: { PK: `CLEANUP#${missionId}`, SK: 'JOB' },
-              UpdateExpression: 'SET #st = :comp, completedAt = :now REMOVE GSI1PK, GSI1SK',
+              UpdateExpression: 'SET #st = :comp, completedAt = :now, ttl = :ttl REMOVE GSI1PK, GSI1SK',
               ConditionExpression: '#st = :pending AND generation = :gen',
               ExpressionAttributeNames: { '#st': 'status' },
               ExpressionAttributeValues: {
                 ':comp': 'COMPLETED',
                 ':pending': 'PENDING',
                 ':now': now,
+                ':ttl': now + LIMITS.timingSeconds.cloudDeletionTombstoneDays * 86400,
                 ':gen': generation
               }
             }

@@ -19,5 +19,8 @@ function getService(): LastPulseService {
 export async function handler(): Promise<{ processed: number; completed: number; failed: number }> {
   const result = await getService().runCleanupTick(10);
   console.log(JSON.stringify({ event: 'cleanup_tick', ...result }));
+  if (result.failed > 0) {
+    throw new Error(`Cleanup tick had ${result.failed} failed job(s)`);
+  }
   return result;
 }
