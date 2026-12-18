@@ -176,9 +176,9 @@ describe('API Gateway Handler Contract (P0 routes)', () => {
     expect(((await handler(makeEvent('GET', `/v1/missions/${missionId}/recovery`, undefined, owner))) as APIGatewayProxyStructuredResultV2).statusCode).toBe(200);
     expect(((await handler(makeEvent('GET', `/v1/missions/${missionId}/events`, undefined, owner))) as APIGatewayProxyStructuredResultV2).statusCode).toBe(200);
 
-    // Stale/malformed snapshot cursor rejected with 409
+    // Stale/malformed snapshot cursor rejected with 400 (matches frozen OpenAPI)
     const staleCursor = Buffer.from(JSON.stringify({ s: owner.sub, m: missionId, g: 1, h: '0'.repeat(64), c: 1, seq: 1 })).toString('base64url');
-    expect(((await handler(makeEvent('GET', `/v1/missions/${missionId}/events`, undefined, owner, { cursor: staleCursor }))) as APIGatewayProxyStructuredResultV2).statusCode).toBe(409);
+    expect(((await handler(makeEvent('GET', `/v1/missions/${missionId}/events`, undefined, owner, { cursor: staleCursor }))) as APIGatewayProxyStructuredResultV2).statusCode).toBe(400);
 
     // Erasure request + get
     const erRes = (await handler(

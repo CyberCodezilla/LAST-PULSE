@@ -78,7 +78,7 @@ class FakeDynamoClient {
         err.name = 'ConditionalCheckFailedException';
         throw err;
       }
-      if (expr.includes('consumed = :f') && (!item || item.consumed !== vals[':f'])) {
+      if (expr.includes('#consumed = :f') && (!item || item.consumed !== vals[':f'])) {
         const err = new Error('ConditionalCheckFailed');
         err.name = 'ConditionalCheckFailedException';
         throw err;
@@ -88,7 +88,7 @@ class FakeDynamoClient {
         err.name = 'ConditionalCheckFailedException';
         throw err;
       }
-      if (item && String(input.UpdateExpression ?? '').includes('consumed = :t')) {
+      if (item && String(input.UpdateExpression ?? '').includes('#consumed = :t')) {
         item.consumed = true;
       }
       if (item && String(input.UpdateExpression ?? '').includes('leaseUntil = :lease')) {
@@ -160,7 +160,7 @@ class FakeDynamoClient {
           const upd = String(t.Update.UpdateExpression ?? '');
 
           let ok = !!item;
-          if (ok && cond.includes('consumed = :f')) ok = item!.consumed === vals[':f'];
+          if (ok && cond.includes('#consumed = :f')) ok = item!.consumed === vals[':f'];
           if (ok && cond.includes('expiresAt > :now')) ok = (item!.expiresAt as number) > (vals[':now'] as number);
           if (ok && cond.includes('ownerSub = :sub')) ok = item!.ownerSub === vals[':sub'];
           if (ok && cond.includes('#st = :active')) ok = item!.state === vals[':active'];
@@ -180,7 +180,7 @@ class FakeDynamoClient {
             reasons.push({ Code: 'None' });
             ops.push(() => {
               const cur = this.items.get(k)!;
-              if (upd.includes('consumed = :t')) cur.consumed = true;
+              if (upd.includes('#consumed = :t')) cur.consumed = true;
               if (upd.includes('headHash = :newHead')) {
                 cur.headHash = vals[':newHead'];
                 cur.eventCount = (cur.eventCount as number) + (vals[':one'] as number);
@@ -425,6 +425,23 @@ describe.each(['inMemory', 'dynamo'] as const)('Repository parity (%s)', (kind) 
     ddb!.failNextCommand = { name: 'TransactWriteCommand', err: txConflict };
 
     const e1 = makeEvent(missionId, 1, '66666666-6666-4666-8666-666666666699', null, keyId, now + 86400, now);
+    await expect(
+      repo.commitEventAtomic({
+        missionId,
+        ownerSub,
+        expectedGeneration: 1,
+        expectedHeadHash: null,
+        expectedEventCount: 0,
+        expectedBytesTotal: 0,
+        now,
+        event: e1
+      })
+    ).rejects.toMatchObject({ statusCode: 503, retryable: true });
+
+    // Ambiguous cancellation with no CancellationReasons MUST be treated as transient/retryable
+    const ambiguous = new Error('Transaction canceled');
+    ambiguous.name = 'TransactionCanceledException';
+    ddb!.failNextCommand = { name: 'TransactWriteCommand', err: ambiguous };
     await expect(
       repo.commitEventAtomic({
         missionId,

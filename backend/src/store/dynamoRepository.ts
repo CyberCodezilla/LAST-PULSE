@@ -46,7 +46,7 @@ function classifyTxCanceled(err: unknown): 'CONDITIONAL' | 'THROTTLED' | 'TRANSI
   if (codes.length > 0 && codes.every((c) => c === 'ConditionalCheckFailed')) {
     return 'CONDITIONAL';
   }
-  return codes.length === 0 ? 'CONDITIONAL' : 'TRANSIENT';
+  return codes.length === 0 ? 'TRANSIENT' : 'TRANSIENT';
 }
 
 function isConditionalOrTxCanceled(err: unknown): boolean {
@@ -125,8 +125,9 @@ export class DynamoDbMissionRepository implements MissionRepository {
         new UpdateCommand({
           TableName: this.tableName,
           Key: { PK: `C#${challengeId}`, SK: 'META' },
-          UpdateExpression: 'SET consumed = :t',
-          ConditionExpression: 'attribute_exists(PK) AND consumed = :f AND expiresAt > :now',
+          UpdateExpression: 'SET #consumed = :t',
+          ConditionExpression: 'attribute_exists(PK) AND #consumed = :f AND expiresAt > :now',
+          ExpressionAttributeNames: { '#consumed': 'consumed' },
           ExpressionAttributeValues: { ':t': true, ':f': false, ':now': now }
         })
       );
@@ -162,8 +163,9 @@ export class DynamoDbMissionRepository implements MissionRepository {
               Update: {
                 TableName: this.tableName,
                 Key: { PK: `C#${params.challengeId}`, SK: 'META' },
-                UpdateExpression: 'SET consumed = :t',
-                ConditionExpression: 'attribute_exists(PK) AND consumed = :f AND expiresAt > :now',
+                UpdateExpression: 'SET #consumed = :t',
+                ConditionExpression: 'attribute_exists(PK) AND #consumed = :f AND expiresAt > :now',
+                ExpressionAttributeNames: { '#consumed': 'consumed' },
                 ExpressionAttributeValues: { ':t': true, ':f': false, ':now': params.now }
               }
             },
@@ -517,8 +519,9 @@ export class DynamoDbMissionRepository implements MissionRepository {
               Update: {
                 TableName: this.tableName,
                 Key: { PK: `C#${params.challengeId}`, SK: 'META' },
-                UpdateExpression: 'SET consumed = :t',
-                ConditionExpression: 'attribute_exists(PK) AND consumed = :f AND expiresAt > :now',
+                UpdateExpression: 'SET #consumed = :t',
+                ConditionExpression: 'attribute_exists(PK) AND #consumed = :f AND expiresAt > :now',
+                ExpressionAttributeNames: { '#consumed': 'consumed' },
                 ExpressionAttributeValues: { ':t': true, ':f': false, ':now': params.now }
               }
             },
@@ -775,9 +778,9 @@ export class DynamoDbMissionRepository implements MissionRepository {
             Update: {
               TableName: this.tableName,
               Key: { PK: `CLEANUP#${missionId}`, SK: 'JOB' },
-              UpdateExpression: 'SET #st = :comp, completedAt = :now, ttl = :ttl REMOVE GSI1PK, GSI1SK',
+              UpdateExpression: 'SET #st = :comp, completedAt = :now, #ttl = :ttl REMOVE GSI1PK, GSI1SK',
               ConditionExpression: '#st = :pending AND generation = :gen',
-              ExpressionAttributeNames: { '#st': 'status' },
+              ExpressionAttributeNames: { '#st': 'status', '#ttl': 'ttl' },
               ExpressionAttributeValues: {
                 ':comp': 'COMPLETED',
                 ':pending': 'PENDING',
@@ -791,9 +794,9 @@ export class DynamoDbMissionRepository implements MissionRepository {
             Update: {
               TableName: this.tableName,
               Key: { PK: `M#${missionId}`, SK: 'META' },
-              UpdateExpression: 'SET #st = :del, recoveryBlob = :empty, deletionCompletedAt = :now, ttl = :ttl',
+              UpdateExpression: 'SET #st = :del, recoveryBlob = :empty, deletionCompletedAt = :now, #ttl = :ttl',
               ConditionExpression: 'generation = :gen',
-              ExpressionAttributeNames: { '#st': 'state' },
+              ExpressionAttributeNames: { '#st': 'state', '#ttl': 'ttl' },
               ExpressionAttributeValues: {
                 ':del': 'DELETED',
                 ':empty': '',

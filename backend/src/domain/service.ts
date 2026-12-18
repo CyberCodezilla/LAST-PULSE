@@ -561,7 +561,7 @@ export class LastPulseService {
         }
         afterSeq = decoded.seq;
       } catch {
-        throw new AppError(409, 'CONFLICT', true, 'Invalid or stale snapshot cursor');
+        throw new AppError(400, 'BAD_REQUEST', false, 'Invalid or stale cursor');
       }
     }
 
@@ -579,7 +579,7 @@ export class LastPulseService {
       metaAfter.headHash !== meta.headHash ||
       metaAfter.eventCount !== meta.eventCount
     ) {
-      throw new AppError(409, 'CONFLICT', true, 'Mission snapshot changed during pagination');
+      throw new AppError(400, 'BAD_REQUEST', false, 'Mission snapshot changed during pagination; restart from page 1');
     }
 
     const lastItem = page.items[page.items.length - 1];
