@@ -124,14 +124,23 @@ class CognitoPkceAuthProvider(
     }
 
     override suspend fun handleAuthRedirect(uri: Uri): Result<CloudAuthSession> = withContext(Dispatchers.IO) {
+        val expectedUri = Uri.parse(redirectUri)
+        val verifier = pendingCodeVerifier
+        val expectedState = pendingState
+        pendingCodeVerifier = null
+        pendingState = null
+
         runCatching {
             require(isConfigured) { "Cognito not configured" }
+            require(
+                uri.scheme == expectedUri.scheme &&
+                    uri.host == expectedUri.host &&
+                    uri.path == expectedUri.path
+            ) { "OAuth redirect URI mismatch" }
             val state = uri.getQueryParameter("state")
-            require(state != null && state == pendingState) { "OAuth state mismatch" }
+            require(state != null && expectedState != null && state == expectedState) { "OAuth state mismatch" }
             val code = uri.getQueryParameter("code") ?: error("Missing authorization code")
-            val verifier = pendingCodeVerifier ?: error("Missing PKCE verifier")
-            pendingCodeVerifier = null
-            pendingState = null
+            requireNotNull(verifier) { "Missing PKCE verifier" }
 
             val tokenUrl = "https://${cognitoDomain.removePrefix("https://")}/oauth2/token"
             val body = FormBody.Builder()
@@ -149,7 +158,8 @@ class CognitoPkceAuthProvider(
                 val access = obj["access_token"]?.jsonPrimitive?.content ?: error("Missing access_token")
                 val refresh = obj["refresh_token"]?.jsonPrimitive?.content
                 val expiresIn = obj["expires_in"]?.jsonPrimitive?.content?.toLongOrNull() ?: 3600L
-                val sub = extractJwtSubject(access) ?: "unknown-sub"
+                val sub = extractJwtSubject(access)?.takeIf { it.isNotBlank() }
+                    ?: error("Missing subject claim in access token")
                 val sess = CloudAuthSession(
                     subjectId = sub,
                     accessToken = access,
@@ -179,6 +189,9 @@ class CognitoPkceAuthProvider(
                 if (!resp.isSuccessful) return@use false
                 val obj = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject
                 val access = obj["access_token"]?.jsonPrimitive?.content ?: return@use false
+                val refreshedSub = extractJwtSubject(access)
+                if (refreshedSub != current.subjectId) return@use false
+                if (_session.value?.subjectId != current.subjectId) return@use false
                 val expiresIn = obj["expires_in"]?.jsonPrimitive?.content?.toLongOrNull() ?: 3600L
                 _session.value = current.copy(
                     accessToken = access,

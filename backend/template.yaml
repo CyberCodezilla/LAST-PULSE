@@ -1,0 +1,335 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: LASTPULSE v1.2 P0 Cloud Backup & Recovery Backend (ap-south-1)
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+  CognitoDomainPrefix:
+    Type: String
+    Default: lastpulse-dev-auth
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - x86_64
+    MemorySize: 256
+    Timeout: 15
+    Environment:
+      Variables:
+        NODE_OPTIONS: --enable-source-maps
+
+Resources:
+  LastPulseTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: LASTPULSE
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  LastPulseUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub lastpulse-${EnvironmentName}-users
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  LastPulseResourceServer:
+    Type: AWS::Cognito::UserPoolResourceServer
+    Properties:
+      UserPoolId: !Ref LastPulseUserPool
+      Identifier: lp
+      Name: LASTPULSE API
+      Scopes:
+        - ScopeName: read
+          ScopeDescription: Read owned mission metadata, recovery blob, encrypted events, and deletion status
+        - ScopeName: write
+          ScopeDescription: Request upload challenges and upload encrypted BackupEnvelopeV1 batches
+        - ScopeName: admin
+          ScopeDescription: Register/delete missions and submit erasure review requests
+
+  LastPulseUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref CognitoDomainPrefix
+      UserPoolId: !Ref LastPulseUserPool
+
+  LastPulsePublicClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: LastPulseResourceServer
+    Properties:
+      ClientName: !Sub lastpulse-${EnvironmentName}-android
+      UserPoolId: !Ref LastPulseUserPool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - openid
+        - lp/read
+        - lp/write
+        - lp/admin
+      CallbackURLs:
+        - lastpulse://auth/callback
+      SupportedIdentityProviders:
+        - COGNITO
+      PreventUserExistenceErrors: ENABLED
+
+  LastPulseHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 2
+      RouteSettings:
+        "POST /v1/missions/{id}/events:batch":
+          ThrottlingBurstLimit: 10
+          ThrottlingRateLimit: 5
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${LastPulseUserPool}
+              audience:
+                - !Ref LastPulsePublicClient
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/lastpulse-${EnvironmentName}-api
+      RetentionInDays: 7
+
+  CleanupLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/lastpulse-${EnvironmentName}-cleanup
+      RetentionInDays: 7
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub lastpulse-${EnvironmentName}-api
+      CodeUri: dist/api/
+      Handler: index.handler
+      LoggingConfig:
+        LogGroup: !Ref ApiLogGroup
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref LastPulseTable
+          ALLOWED_CLIENT_ID: !Ref LastPulsePublicClient
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LastPulseTable
+      Events:
+        GetHealth:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/health
+            Method: GET
+            Auth:
+              Authorizer: NONE
+        CreateChallenge:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/challenges
+            Method: POST
+            Auth:
+              AuthorizationScopes:
+                - lp/write
+                - lp/admin
+        RegisterMission:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions
+            Method: POST
+            Auth:
+              AuthorizationScopes:
+                - lp/admin
+        ListMissions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions
+            Method: GET
+            Auth:
+              AuthorizationScopes:
+                - lp/read
+        GetMissionStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}/status
+            Method: GET
+            Auth:
+              AuthorizationScopes:
+                - lp/read
+        GetMissionRecovery:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}/recovery
+            Method: GET
+            Auth:
+              AuthorizationScopes:
+                - lp/read
+        UploadEventsBatch:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}/events:batch
+            Method: POST
+            Auth:
+              AuthorizationScopes:
+                - lp/write
+        ListMissionEvents:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}/events
+            Method: GET
+            Auth:
+              AuthorizationScopes:
+                - lp/read
+        DeleteMission:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}
+            Method: DELETE
+            Auth:
+              AuthorizationScopes:
+                - lp/admin
+        GetDeletionStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}/deletion
+            Method: GET
+            Auth:
+              AuthorizationScopes:
+                - lp/read
+        CreateErasureRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/missions/{id}/erasure-requests
+            Method: POST
+            Auth:
+              AuthorizationScopes:
+                - lp/admin
+        GetErasureRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LastPulseHttpApi
+            Path: /v1/erasure-requests/{caseId}
+            Method: GET
+            Auth:
+              AuthorizationScopes:
+                - lp/read
+
+  CleanupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub lastpulse-${EnvironmentName}-cleanup
+      CodeUri: dist/cleanup/
+      Handler: index.handler
+      Timeout: 30
+      LoggingConfig:
+        LogGroup: !Ref CleanupLogGroup
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref LastPulseTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LastPulseTable
+
+  SchedulerInvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeCleanupLambda
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt CleanupFunction.Arn
+
+  CleanupSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub lastpulse-${EnvironmentName}-cleanup-15m
+      ScheduleExpression: rate(15 minutes)
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn: !GetAtt CleanupFunction.Arn
+        RoleArn: !GetAtt SchedulerInvokeRole.Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+
+Outputs:
+  HttpApiBaseUrl:
+    Value: !Sub https://${LastPulseHttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  CognitoUserPoolDomain:
+    Value: !Sub ${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com
+  CognitoPublicClientId:
+    Value: !Ref LastPulsePublicClient
+  DynamoTableName:
+    Value: !Ref LastPulseTable
+  CleanupScheduleArn:
+    Value: !GetAtt CleanupSchedule.Arn
+  CloudWatchLogGroup:
+    Value: !Ref ApiLogGroup
