@@ -1,8 +1,8 @@
 # LASTPULSE Status (`docs/STATUS.md`)
 
-- **Role & Track**: Sahil · Mobile, offline continuity, frozen contract, and handoff (`S0–S6`)
-- **Active Branch**: `sahil/mobile-v12` (branched from `origin/main` at `5895295241bb9dfab361792e9508579a55f7f20d`)
-- **Last Verified Checkpoint**: `R01–R14` review remediations verified offline (`40` unit tests passing across `demoDebug` and `productionDebug`, APKs & R8 lint passing) on `2026-12-17 IST`; awaiting physical phones and Yash AWS deployment
+- **Role & Track**: Yash · AWS SAM Backend, Cognito PKCE, Production Integration & Release (`Y0–Y6`)
+- **Active Branch**: `yash/aws-v12` (branched from `main` with handoff `c95ef6424a67ec85c1595de1653c3d38c394a22c` as ancestor)
+- **Last Verified Checkpoint**: Phase Y0–Y3 complete & deployed (`lastpulse-dev` in `ap-south-1`, `GET /v1/health` 200, unauth `/v1/missions` 401, Android production APKs built & unit-tested, `gitleaks` 0 leaks); awaiting Cognito test users, release keystore signing, and two physical Android phones via `adb` for Phase Y5/Y6.
 - **Remaining Time**: ~79h 02m until official cutoff (`2026-12-21 00:00 IST`)
 
 ## Environment & Hardware Profile (Observed 2026-12-17)
@@ -25,4 +25,4 @@
 
 ## Next Command
 
-Connect two physical Android phones via USB (`adb devices -l`) to run S2/S5 physical tests (`connectedDemoDebugAndroidTest` and media capture), OR authorize push/PR of `sahil/mobile-v12` and hand off commit `H` to Yash for AWS SAM deployment (`CP3`).
+Create 2 synthetic Cognito test users, sign `app-production-release-unsigned.apk` with Yash's release keystore, and connect two physical Android 10+ phones via `adb devices -l` to execute Phase Y5/Y6 live AWS & two-phone regression tests.
