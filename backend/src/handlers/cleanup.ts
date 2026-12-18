@@ -16,7 +16,7 @@ function getService(): LastPulseService {
   return cachedService;
 }
 
-export async function handler(): Promise<{ processed: number; completed: number }> {
+export async function handler(): Promise<{ processed: number; completed: number; failed: number }> {
   const result = await getService().runCleanupTick(10);
   console.log(JSON.stringify({ event: 'cleanup_tick', ...result }));
   return result;

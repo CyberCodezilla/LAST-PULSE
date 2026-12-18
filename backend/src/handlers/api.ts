@@ -151,10 +151,10 @@ export function createApiHandler(service: LastPulseService) {
         const extraHeaders = err.retryAfterSeconds !== undefined
           ? { 'retry-after': String(err.retryAfterSeconds) }
           : undefined;
-        console.log(JSON.stringify({ requestId, method, path, statusCode: err.statusCode, errorCode: err.code }));
+        console.log(JSON.stringify({ requestId, route: event.routeKey ?? method, statusCode: err.statusCode, errorCode: err.code }));
         return jsonResponse(err.statusCode, formatErrorResponse(requestId, err), extraHeaders);
       }
-      console.error(JSON.stringify({ requestId, method, path, statusCode: 500, errorCode: 'INTERNAL_ERROR' }));
+      console.error(JSON.stringify({ requestId, route: event.routeKey ?? method, statusCode: 500, errorCode: 'INTERNAL_ERROR' }));
       return jsonResponse(500, formatErrorResponse(requestId, new AppError(500, 'INTERNAL_ERROR', true)));
     }
   };

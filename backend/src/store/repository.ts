@@ -17,14 +17,15 @@ export interface CommitEventResult {
 export interface MissionRepository {
   saveChallenge(challenge: ChallengeRecord): Promise<void>;
   getChallenge(challengeId: string): Promise<ChallengeRecord | null>;
-  consumeChallenge(challengeId: string): Promise<boolean>;
+  consumeChallenge(challengeId: string, now: number): Promise<boolean>;
 
   getMissionMeta(missionId: string): Promise<MissionMetaRecord | null>;
   registerMissionAtomic(params: {
     meta: MissionMetaRecord;
     challengeId: string;
+    now: number;
     cleanupJob: CleanupJobRecord;
-  }): Promise<'CREATED' | 'IDEMPOTENT' | 'CONFLICT'>;
+  }): Promise<{ outcome: 'CREATED' | 'IDEMPOTENT' | 'CONFLICT'; registeredAt: number }>;
 
   listOwnerMissions(ownerSub: string, limit: number, cursor?: string): Promise<{
     items: MissionMetaRecord[];
@@ -37,6 +38,7 @@ export interface MissionRepository {
     expectedGeneration: number;
     expectedHeadHash: string | null;
     expectedEventCount: number;
+    expectedBytesTotal: number;
     now: number;
     event: StoredEventRecord;
   }): Promise<CommitEventResult>;
@@ -72,7 +74,8 @@ export interface MissionRepository {
   getErasureCase(caseId: string): Promise<ErasureCaseRecord | null>;
 
   listDueCleanupJobs(now: number, limit: number): Promise<CleanupJobRecord[]>;
-  purgeMissionChunk(missionId: string, generation: number, now: number): Promise<{
+  claimCleanupJob(missionId: string, generation: number, now: number, leaseSeconds: number): Promise<boolean>;
+  purgeMissionChunk(missionId: string, ownerSub: string, generation: number, now: number): Promise<{
     deletedCount: number;
     remaining: boolean;
   }>;

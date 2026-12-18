@@ -86,8 +86,11 @@ class CognitoPkceAuthProvider(
     private val _session = MutableStateFlow<CloudAuthSession?>(null)
     override val session: StateFlow<CloudAuthSession?> = _session.asStateFlow()
 
+    @Volatile
     private var pendingCodeVerifier: String? = null
+    @Volatile
     private var pendingState: String? = null
+    private val authLock = Any()
 
     override val isLocalTestOnly: Boolean = false
     override val isConfigured: Boolean
@@ -124,23 +127,27 @@ class CognitoPkceAuthProvider(
     }
 
     override suspend fun handleAuthRedirect(uri: Uri): Result<CloudAuthSession> = withContext(Dispatchers.IO) {
-        val expectedUri = Uri.parse(redirectUri)
-        val verifier = pendingCodeVerifier
-        val expectedState = pendingState
-        pendingCodeVerifier = null
-        pendingState = null
-
         runCatching {
             require(isConfigured) { "Cognito not configured" }
+            val expectedUri = Uri.parse(redirectUri)
             require(
                 uri.scheme == expectedUri.scheme &&
                     uri.host == expectedUri.host &&
+                    uri.port == expectedUri.port &&
                     uri.path == expectedUri.path
             ) { "OAuth redirect URI mismatch" }
-            val state = uri.getQueryParameter("state")
-            require(state != null && expectedState != null && state == expectedState) { "OAuth state mismatch" }
-            val code = uri.getQueryParameter("code") ?: error("Missing authorization code")
-            requireNotNull(verifier) { "Missing PKCE verifier" }
+            val states = uri.getQueryParameters("state")
+            val codes = uri.getQueryParameters("code")
+            require(states.size == 1 && codes.size == 1) { "Ambiguous OAuth callback parameters" }
+            val state = states.single()
+            val code = codes.single()
+            val verifier = synchronized(authLock) {
+                require(pendingState != null && state == pendingState) { "OAuth state mismatch" }
+                val v = pendingCodeVerifier ?: error("Missing PKCE verifier")
+                pendingCodeVerifier = null
+                pendingState = null
+                v
+            }
 
             val tokenUrl = "https://${cognitoDomain.removePrefix("https://")}/oauth2/token"
             val body = FormBody.Builder()
@@ -191,21 +198,26 @@ class CognitoPkceAuthProvider(
                 val access = obj["access_token"]?.jsonPrimitive?.content ?: return@use false
                 val refreshedSub = extractJwtSubject(access)
                 if (refreshedSub != current.subjectId) return@use false
-                if (_session.value?.subjectId != current.subjectId) return@use false
                 val expiresIn = obj["expires_in"]?.jsonPrimitive?.content?.toLongOrNull() ?: 3600L
-                _session.value = current.copy(
-                    accessToken = access,
-                    expiresAtEpochS = System.currentTimeMillis() / 1000L + expiresIn
-                )
+                synchronized(authLock) {
+                    val active = _session.value
+                    if (active == null || active.subjectId != current.subjectId) return@use false
+                    _session.value = active.copy(
+                        accessToken = access,
+                        expiresAtEpochS = System.currentTimeMillis() / 1000L + expiresIn
+                    )
+                }
                 true
             }
         }.getOrDefault(false)
     }
 
     override fun signOut() {
-        pendingCodeVerifier = null
-        pendingState = null
-        _session.value = null
+        synchronized(authLock) {
+            pendingCodeVerifier = null
+            pendingState = null
+            _session.value = null
+        }
     }
 
     private fun extractJwtSubject(jwt: String): String? {

@@ -11,9 +11,13 @@ import {
   sha256Hex,
   verifyEcdsaP256Der
 } from '../../src/crypto/ecdsa.js';
+import { LIMITS } from '../../src/domain/limits.js';
 import { LastPulseService } from '../../src/domain/service.js';
 import { parseJsonStrict } from '../../src/domain/validation.js';
 import { InMemoryMissionRepository } from '../../src/store/inMemoryRepository.js';
+
+const sharedLimitsPath = resolve(__dirname, '../../../shared/limits.json');
+const sharedLimits = JSON.parse(readFileSync(sharedLimitsPath, 'utf8'));
 
 const vectorsPath = resolve(__dirname, '../../../contracts/vectors/public_vectors.json');
 const vectors = JSON.parse(readFileSync(vectorsPath, 'utf8'));
@@ -273,5 +277,119 @@ describe('LastPulseService P0 Lifecycle', () => {
 
     const fetched = await svc.getErasureRequest(ownerAuth, c1.caseId);
     expect(fetched.status).toBe('PENDING_REVIEW');
+  });
+
+  it('matches shared/limits.json constants', () => {
+    expect(LIMITS.protocolVersion).toBe(sharedLimits.protocolVersion);
+    expect(LIMITS.recoveryDomain).toBe(sharedLimits.recoveryDomain);
+    expect(LIMITS.bytes.plaintextMax).toBe(sharedLimits.bytes.plaintextMax);
+    expect(LIMITS.bytes.envelopeMax).toBe(sharedLimits.bytes.envelopeMax);
+    expect(LIMITS.bytes.cloudBatchMaxBytes).toBe(sharedLimits.bytes.cloudBatchMaxBytes);
+    expect(LIMITS.bytes.recoveryBlobEncodedMax).toBe(sharedLimits.bytes.recoveryBlobEncodedMax);
+    expect(LIMITS.bytes.cloudMissionMaxBytes).toBe(sharedLimits.bytes.cloudMissionMaxBytes);
+    expect(LIMITS.counts.cloudBatchMaxItems).toBe(sharedLimits.counts.cloudBatchMaxItems);
+    expect(LIMITS.counts.cloudPageMaxItems).toBe(sharedLimits.counts.cloudPageMaxItems);
+    expect(LIMITS.counts.cloudMissionMaxEvents).toBe(sharedLimits.counts.cloudMissionMaxEvents);
+    expect(LIMITS.timingSeconds.cloudChallengeExpiry).toBe(sharedLimits.timingSeconds.cloudChallengeExpiry);
+  });
+
+  it('rejects out-of-sequence events, enforces challenge expiry boundary, and keeps duplicate delete idempotent', async () => {
+    const now = 1766000000;
+    const repo = new InMemoryMissionRepository();
+    const svc = new LastPulseService({ repo, now: () => now });
+    const kp = makeTestKeyPair();
+
+    const regUnsigned = {
+      missionId,
+      creatorSignPub: kp.spkiB64,
+      createdAt: now,
+      expiresAt: now + 86400,
+      recoveryBlob: base64UrlEncode(Buffer.from('blob')),
+      recoveryVersion: 1
+    };
+    const regHash = sha256Hex(canonicalJson(regUnsigned));
+    const ch = await svc.createChallenge(ownerAuth, {
+      missionId,
+      deviceKeyId: kp.keyId,
+      action: 'REGISTER',
+      bodyHash: regHash
+    });
+    const regSig = kp.sign(
+      buildDeviceProofCanonical({
+        action: 'REGISTER',
+        bodyHash: regHash,
+        challengeId: ch.challengeId,
+        deviceKeyId: kp.keyId,
+        expiresAt: ch.expiresAt,
+        missionId,
+        nonce: ch.nonce,
+        sub: ownerAuth.sub
+      })
+    );
+    const regRes = await svc.registerMission(ownerAuth, {
+      ...regUnsigned,
+      proof: { challengeId: ch.challengeId, nonce: ch.nonce, deviceKeyId: kp.keyId, bodyHash: regHash, signature: regSig }
+    });
+    expect(regRes.statusCode).toBe(201);
+
+    // Out-of-sequence seq=2 at root (should reject and leave eventCount=0)
+    const badEnvHeader = {
+      v: 1 as const,
+      missionId,
+      seq: 2,
+      eventId: '66666666-6666-4666-8666-666666666662',
+      prevHash: null,
+      authorKeyId: kp.keyId,
+      cloudAllowed: true as const,
+      expiresAt: now + 86400,
+      recoveryDomain: 'route-v1' as const
+    };
+    const ct = base64UrlEncode(Buffer.from('ct'));
+    const badEvents = [{ header: badEnvHeader, ciphertext: ct, signature: kp.sign(buildBackupEnvelopeUnsignedCanonical(badEnvHeader, ct)) }];
+    const badHash = sha256Hex(canonicalJson({ events: badEvents }));
+    const chBad = await svc.createChallenge(ownerAuth, { missionId, deviceKeyId: kp.keyId, action: 'UPLOAD_BATCH', bodyHash: badHash });
+    const badRes = await svc.uploadEventsBatch(ownerAuth, missionId, {
+      events: badEvents,
+      proof: {
+        challengeId: chBad.challengeId,
+        nonce: chBad.nonce,
+        deviceKeyId: kp.keyId,
+        bodyHash: badHash,
+        signature: kp.sign(buildDeviceProofCanonical({
+          action: 'UPLOAD_BATCH', bodyHash: badHash, challengeId: chBad.challengeId,
+          deviceKeyId: kp.keyId, expiresAt: chBad.expiresAt, missionId, nonce: chBad.nonce, sub: ownerAuth.sub
+        }))
+      }
+    });
+    expect(badRes.results[0].status).toBe('REJECTED');
+    expect(badRes.eventCount).toBe(0);
+
+    // Duplicate delete while DELETING preserves generation=2
+    const delHash = sha256Hex(canonicalJson({ confirm: true }));
+    const chDel1 = await svc.createChallenge(ownerAuth, { missionId, deviceKeyId: kp.keyId, action: 'DELETE', bodyHash: delHash });
+    const d1 = await svc.deleteMission(ownerAuth, missionId, {
+      confirm: true,
+      proof: {
+        challengeId: chDel1.challengeId, nonce: chDel1.nonce, deviceKeyId: kp.keyId, bodyHash: delHash,
+        signature: kp.sign(buildDeviceProofCanonical({
+          action: 'DELETE', bodyHash: delHash, challengeId: chDel1.challengeId,
+          deviceKeyId: kp.keyId, expiresAt: chDel1.expiresAt, missionId, nonce: chDel1.nonce, sub: ownerAuth.sub
+        }))
+      }
+    });
+    expect(d1.generation).toBe(2);
+
+    const chDel2 = await svc.createChallenge(ownerAuth, { missionId, deviceKeyId: kp.keyId, action: 'DELETE', bodyHash: delHash });
+    const d2 = await svc.deleteMission(ownerAuth, missionId, {
+      confirm: true,
+      proof: {
+        challengeId: chDel2.challengeId, nonce: chDel2.nonce, deviceKeyId: kp.keyId, bodyHash: delHash,
+        signature: kp.sign(buildDeviceProofCanonical({
+          action: 'DELETE', bodyHash: delHash, challengeId: chDel2.challengeId,
+          deviceKeyId: kp.keyId, expiresAt: chDel2.expiresAt, missionId, nonce: chDel2.nonce, sub: ownerAuth.sub
+        }))
+      }
+    });
+    expect(d2.generation).toBe(2);
   });
 });

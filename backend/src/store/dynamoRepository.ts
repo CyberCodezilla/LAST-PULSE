@@ -1,6 +1,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
   BatchWriteCommand,
+  DeleteCommand,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
@@ -19,6 +20,35 @@ import {
 } from '../domain/types.js';
 import { CommitEventResult, MissionRepository } from './repository.js';
 
+function getAwsErrorName(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'name' in err) {
+    return String((err as { name: unknown }).name);
+  }
+  return '';
+}
+
+function isConditionalOrTxCanceled(err: unknown): boolean {
+  const name = getAwsErrorName(err);
+  return name === 'TransactionCanceledException' || name === 'ConditionalCheckFailedException';
+}
+
+function isThrottlingError(err: unknown): boolean {
+  const name = getAwsErrorName(err);
+  return (
+    name === 'ProvisionedThroughputExceededException' ||
+    name === 'ThrottlingException' ||
+    name === 'RequestLimitExceeded'
+  );
+}
+
+function rethrowClassifiedAwsError(err: unknown): never {
+  if (err instanceof AppError) throw err;
+  if (isThrottlingError(err)) {
+    throw new AppError(429, 'RATE_LIMITED', true, 'DynamoDB throttled', 2);
+  }
+  throw new AppError(503, 'INTERNAL_ERROR', true, 'Transient database error');
+}
+
 export class DynamoDbMissionRepository implements MissionRepository {
   private readonly ddb: DynamoDBDocumentClient;
   private readonly tableName: string;
@@ -31,18 +61,25 @@ export class DynamoDbMissionRepository implements MissionRepository {
   }
 
   async saveChallenge(challenge: ChallengeRecord): Promise<void> {
-    await this.ddb.send(
-      new PutCommand({
-        TableName: this.tableName,
-        Item: {
-          PK: `C#${challenge.challengeId}`,
-          SK: 'META',
-          ...challenge,
-          ttl: challenge.expiresAt + 3600
-        },
-        ConditionExpression: 'attribute_not_exists(PK)'
-      })
-    );
+    try {
+      await this.ddb.send(
+        new PutCommand({
+          TableName: this.tableName,
+          Item: {
+            PK: `C#${challenge.challengeId}`,
+            SK: 'META',
+            ...challenge,
+            ttl: challenge.expiresAt + 3600
+          },
+          ConditionExpression: 'attribute_not_exists(PK)'
+        })
+      );
+    } catch (err) {
+      if (isConditionalOrTxCanceled(err)) {
+        throw new AppError(409, 'CONFLICT', false, 'Challenge ID collision');
+      }
+      rethrowClassifiedAwsError(err);
+    }
   }
 
   async getChallenge(challengeId: string): Promise<ChallengeRecord | null> {
@@ -56,20 +93,21 @@ export class DynamoDbMissionRepository implements MissionRepository {
     return (res.Item as ChallengeRecord | undefined) ?? null;
   }
 
-  async consumeChallenge(challengeId: string): Promise<boolean> {
+  async consumeChallenge(challengeId: string, now: number): Promise<boolean> {
     try {
       await this.ddb.send(
         new UpdateCommand({
           TableName: this.tableName,
           Key: { PK: `C#${challengeId}`, SK: 'META' },
           UpdateExpression: 'SET consumed = :t',
-          ConditionExpression: 'attribute_exists(PK) AND consumed = :f',
-          ExpressionAttributeValues: { ':t': true, ':f': false }
+          ConditionExpression: 'attribute_exists(PK) AND consumed = :f AND expiresAt > :now',
+          ExpressionAttributeValues: { ':t': true, ':f': false, ':now': now }
         })
       );
       return true;
-    } catch {
-      return false;
+    } catch (err) {
+      if (isConditionalOrTxCanceled(err)) return false;
+      rethrowClassifiedAwsError(err);
     }
   }
 
@@ -87,8 +125,9 @@ export class DynamoDbMissionRepository implements MissionRepository {
   async registerMissionAtomic(params: {
     meta: MissionMetaRecord;
     challengeId: string;
+    now: number;
     cleanupJob: CleanupJobRecord;
-  }): Promise<'CREATED' | 'IDEMPOTENT' | 'CONFLICT'> {
+  }): Promise<{ outcome: 'CREATED' | 'IDEMPOTENT' | 'CONFLICT'; registeredAt: number }> {
     try {
       await this.ddb.send(
         new TransactWriteCommand({
@@ -98,8 +137,8 @@ export class DynamoDbMissionRepository implements MissionRepository {
                 TableName: this.tableName,
                 Key: { PK: `C#${params.challengeId}`, SK: 'META' },
                 UpdateExpression: 'SET consumed = :t',
-                ConditionExpression: 'attribute_exists(PK) AND consumed = :f',
-                ExpressionAttributeValues: { ':t': true, ':f': false }
+                ConditionExpression: 'attribute_exists(PK) AND consumed = :f AND expiresAt > :now',
+                ExpressionAttributeValues: { ':t': true, ':f': false, ':now': params.now }
               }
             },
             {
@@ -139,26 +178,37 @@ export class DynamoDbMissionRepository implements MissionRepository {
           ]
         })
       );
-      return 'CREATED';
-    } catch {
-      await this.consumeChallenge(params.challengeId);
+      return { outcome: 'CREATED', registeredAt: params.meta.registeredAt };
+    } catch (err) {
+      if (!isConditionalOrTxCanceled(err)) {
+        rethrowClassifiedAwsError(err);
+      }
       const existing = await this.getMissionMeta(params.meta.missionId);
-      if (
-        existing &&
-        existing.ownerSub === params.meta.ownerSub &&
-        existing.creatorSignPub === params.meta.creatorSignPub &&
-        existing.createdAt === params.meta.createdAt &&
-        existing.expiresAt === params.meta.expiresAt &&
-        existing.recoveryBlob === params.meta.recoveryBlob &&
-        existing.recoveryVersion === params.meta.recoveryVersion &&
-        existing.state === 'ACTIVE'
-      ) {
-        return 'IDEMPOTENT';
+      if (existing) {
+        if (existing.ownerSub !== params.meta.ownerSub) {
+          throw new AppError(409, 'KEY_MISMATCH', false, 'Mission already registered');
+        }
+        if (
+          existing.creatorSignPub === params.meta.creatorSignPub &&
+          existing.createdAt === params.meta.createdAt &&
+          existing.expiresAt === params.meta.expiresAt &&
+          existing.recoveryBlob === params.meta.recoveryBlob &&
+          existing.recoveryVersion === params.meta.recoveryVersion &&
+          existing.state === 'ACTIVE'
+        ) {
+          await this.consumeChallenge(params.challengeId, params.now);
+          return { outcome: 'IDEMPOTENT', registeredAt: existing.registeredAt };
+        }
+        if (existing.creatorSignPub !== params.meta.creatorSignPub) {
+          throw new AppError(409, 'KEY_MISMATCH', false, 'Mission already registered with different key');
+        }
+        return { outcome: 'CONFLICT', registeredAt: existing.registeredAt };
       }
-      if (existing && existing.creatorSignPub !== params.meta.creatorSignPub) {
-        throw new AppError(409, 'KEY_MISMATCH', false, 'Mission already registered with different key');
+      const ch = await this.getChallenge(params.challengeId);
+      if (ch && ch.expiresAt <= params.now) {
+        throw new AppError(422, 'EXPIRED', false, 'Challenge expired');
       }
-      return 'CONFLICT';
+      return { outcome: 'CONFLICT', registeredAt: params.meta.registeredAt };
     }
   }
 
@@ -166,6 +216,22 @@ export class DynamoDbMissionRepository implements MissionRepository {
     items: MissionMetaRecord[];
     nextCursor: string | null;
   }> {
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+    if (cursor) {
+      try {
+        const parsed = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as {
+          PK?: string;
+          SK?: string;
+        };
+        if (parsed.PK !== `O#${ownerSub}` || typeof parsed.SK !== 'string' || !parsed.SK.startsWith('MISSION#')) {
+          throw new Error('Cursor subject mismatch');
+        }
+        exclusiveStartKey = { PK: parsed.PK, SK: parsed.SK };
+      } catch {
+        throw new AppError(400, 'BAD_REQUEST', false, 'Invalid or cross-context cursor');
+      }
+    }
+
     const res = await this.ddb.send(
       new QueryCommand({
         TableName: this.tableName,
@@ -173,7 +239,7 @@ export class DynamoDbMissionRepository implements MissionRepository {
         ExpressionAttributeValues: { ':pk': `O#${ownerSub}`, ':prefix': 'MISSION#' },
         ScanIndexForward: false,
         Limit: limit,
-        ExclusiveStartKey: cursor ? JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) : undefined
+        ExclusiveStartKey: exclusiveStartKey
       })
     );
 
@@ -197,6 +263,7 @@ export class DynamoDbMissionRepository implements MissionRepository {
     expectedGeneration: number;
     expectedHeadHash: string | null;
     expectedEventCount: number;
+    expectedBytesTotal: number;
     now: number;
     event: StoredEventRecord;
   }): Promise<CommitEventResult> {
@@ -237,7 +304,7 @@ export class DynamoDbMissionRepository implements MissionRepository {
                 Key: { PK: `M#${params.missionId}`, SK: 'META' },
                 UpdateExpression: 'SET headHash = :newHead, eventCount = eventCount + :one, bytesTotal = bytesTotal + :sz',
                 ConditionExpression:
-                  'ownerSub = :sub AND #st = :active AND generation = :gen AND expiresAt > :now AND eventCount = :cnt AND eventCount < :maxCnt AND bytesTotal <= :maxBytes AND headHash = :expHead',
+                  'ownerSub = :sub AND #st = :active AND generation = :gen AND expiresAt > :now AND eventCount = :cnt AND eventCount < :maxCnt AND bytesTotal = :expBytes AND bytesTotal <= :maxBytes AND headHash = :expHead',
                 ExpressionAttributeNames: { '#st': 'state' },
                 ExpressionAttributeValues: {
                   ':newHead': params.event.hash,
@@ -249,6 +316,7 @@ export class DynamoDbMissionRepository implements MissionRepository {
                   ':now': params.now,
                   ':cnt': params.expectedEventCount,
                   ':maxCnt': LIMITS.counts.cloudMissionMaxEvents,
+                  ':expBytes': params.expectedBytesTotal,
                   ':maxBytes': maxExistingBytes,
                   ':expHead': params.expectedHeadHash
                 }
@@ -263,9 +331,12 @@ export class DynamoDbMissionRepository implements MissionRepository {
         storedAt: params.event.storedAt,
         headHash: params.event.hash,
         eventCount: params.expectedEventCount + 1,
-        bytesTotal: 0
+        bytesTotal: params.expectedBytesTotal + params.event.byteSize
       };
-    } catch {
+    } catch (err) {
+      if (!isConditionalOrTxCanceled(err)) {
+        rethrowClassifiedAwsError(err);
+      }
       const existingId = await this.ddb.send(
         new GetCommand({
           TableName: this.tableName,
@@ -356,51 +427,70 @@ export class DynamoDbMissionRepository implements MissionRepository {
     cleanupJob: CleanupJobRecord;
   }): Promise<{ generation: number }> {
     const nextGen = params.expectedGeneration + 1;
-    await this.ddb.send(
-      new TransactWriteCommand({
-        TransactItems: [
-          {
-            Update: {
-              TableName: this.tableName,
-              Key: { PK: `C#${params.challengeId}`, SK: 'META' },
-              UpdateExpression: 'SET consumed = :t',
-              ConditionExpression: 'attribute_exists(PK) AND consumed = :f',
-              ExpressionAttributeValues: { ':t': true, ':f': false }
-            }
-          },
-          {
-            Update: {
-              TableName: this.tableName,
-              Key: { PK: `M#${params.missionId}`, SK: 'META' },
-              UpdateExpression: 'SET #st = :del, generation = :nextGen, deletedAt = :now',
-              ConditionExpression: 'ownerSub = :sub AND generation = :expGen',
-              ExpressionAttributeNames: { '#st': 'state' },
-              ExpressionAttributeValues: {
-                ':del': 'DELETING',
-                ':nextGen': nextGen,
-                ':now': params.now,
-                ':sub': params.ownerSub,
-                ':expGen': params.expectedGeneration
+    try {
+      await this.ddb.send(
+        new TransactWriteCommand({
+          TransactItems: [
+            {
+              Update: {
+                TableName: this.tableName,
+                Key: { PK: `C#${params.challengeId}`, SK: 'META' },
+                UpdateExpression: 'SET consumed = :t',
+                ConditionExpression: 'attribute_exists(PK) AND consumed = :f AND expiresAt > :now',
+                ExpressionAttributeValues: { ':t': true, ':f': false, ':now': params.now }
+              }
+            },
+            {
+              Update: {
+                TableName: this.tableName,
+                Key: { PK: `M#${params.missionId}`, SK: 'META' },
+                UpdateExpression: 'SET #st = :del, generation = :nextGen, deletedAt = :now',
+                ConditionExpression: 'ownerSub = :sub AND #st = :active AND generation = :expGen',
+                ExpressionAttributeNames: { '#st': 'state' },
+                ExpressionAttributeValues: {
+                  ':del': 'DELETING',
+                  ':active': 'ACTIVE',
+                  ':nextGen': nextGen,
+                  ':now': params.now,
+                  ':sub': params.ownerSub,
+                  ':expGen': params.expectedGeneration
+                }
+              }
+            },
+            {
+              Put: {
+                TableName: this.tableName,
+                Item: {
+                  PK: `CLEANUP#${params.missionId}`,
+                  SK: 'JOB',
+                  GSI1PK: 'DUE_CLEANUP',
+                  GSI1SK: `${String(params.cleanupJob.dueAt).padStart(12, '0')}#${params.missionId}`,
+                  ...params.cleanupJob,
+                  generation: nextGen
+                }
               }
             }
-          },
-          {
-            Put: {
-              TableName: this.tableName,
-              Item: {
-                PK: `CLEANUP#${params.missionId}`,
-                SK: 'JOB',
-                GSI1PK: 'DUE_CLEANUP',
-                GSI1SK: `${String(params.cleanupJob.dueAt).padStart(12, '0')}#${params.missionId}`,
-                ...params.cleanupJob,
-                generation: nextGen
-              }
-            }
-          }
-        ]
-      })
-    );
-    return { generation: nextGen };
+          ]
+        })
+      );
+      return { generation: nextGen };
+    } catch (err) {
+      if (!isConditionalOrTxCanceled(err)) {
+        rethrowClassifiedAwsError(err);
+      }
+      const meta = await this.getMissionMeta(params.missionId);
+      if (!meta || meta.ownerSub !== params.ownerSub) {
+        throw new AppError(403, 'FORBIDDEN', false, 'Forbidden');
+      }
+      if (meta.state === 'DELETED') {
+        throw new AppError(410, 'DELETED', false, 'Mission already deleted');
+      }
+      if (meta.state === 'DELETING') {
+        await this.consumeChallenge(params.challengeId, params.now);
+        return { generation: meta.generation };
+      }
+      throw new AppError(409, 'CONFLICT', false, 'Generation or challenge conflict');
+    }
   }
 
   async getDeletionStatus(missionId: string): Promise<CleanupJobRecord | null> {
@@ -450,7 +540,10 @@ export class DynamoDbMissionRepository implements MissionRepository {
         })
       );
       return params.newCase;
-    } catch {
+    } catch (err) {
+      if (!isConditionalOrTxCanceled(err)) {
+        rethrowClassifiedAwsError(err);
+      }
       const existingDedup = await this.ddb.send(
         new GetCommand({
           TableName: this.tableName,
@@ -490,66 +583,137 @@ export class DynamoDbMissionRepository implements MissionRepository {
         Limit: limit
       })
     );
-    return ((res.Items ?? []) as CleanupJobRecord[]).filter((j) => j.status === 'PENDING');
+    return ((res.Items ?? []) as CleanupJobRecord[]).filter(
+      (j) => j.status === 'PENDING' && j.leaseUntil <= now
+    );
   }
 
-  async purgeMissionChunk(missionId: string, _generation: number, _now: number): Promise<{
+  async claimCleanupJob(missionId: string, generation: number, now: number, leaseSeconds: number): Promise<boolean> {
+    try {
+      await this.ddb.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { PK: `CLEANUP#${missionId}`, SK: 'JOB' },
+          UpdateExpression: 'SET leaseUntil = :lease, attempts = attempts + :one',
+          ConditionExpression: '#st = :pending AND generation = :gen AND leaseUntil <= :now',
+          ExpressionAttributeNames: { '#st': 'status' },
+          ExpressionAttributeValues: {
+            ':lease': now + leaseSeconds,
+            ':one': 1,
+            ':pending': 'PENDING',
+            ':gen': generation,
+            ':now': now
+          }
+        })
+      );
+      return true;
+    } catch (err) {
+      if (isConditionalOrTxCanceled(err)) return false;
+      rethrowClassifiedAwsError(err);
+    }
+  }
+
+  async purgeMissionChunk(missionId: string, ownerSub: string, _generation: number, _now: number): Promise<{
     deletedCount: number;
     remaining: boolean;
   }> {
+    const meta = await this.getMissionMeta(missionId);
+    if (meta) {
+      await this.ddb.send(
+        new DeleteCommand({
+          TableName: this.tableName,
+          Key: {
+            PK: `O#${ownerSub}`,
+            SK: `MISSION#${String(meta.createdAt).padStart(12, '0')}#${missionId}`
+          }
+        })
+      );
+    }
+
     const res = await this.ddb.send(
       new QueryCommand({
         TableName: this.tableName,
         KeyConditionExpression: 'PK = :pk',
         ExpressionAttributeValues: { ':pk': `M#${missionId}` },
-        Limit: 25
+        ConsistentRead: true,
+        Limit: 26
       })
     );
-    const items = (res.Items ?? []).filter((i) => i.SK !== 'META');
-    if (items.length === 0) {
+    const nonMeta = (res.Items ?? []).filter((i) => i.SK !== 'META');
+    if (nonMeta.length === 0) {
       return { deletedCount: 0, remaining: false };
     }
-    await this.ddb.send(
-      new BatchWriteCommand({
-        RequestItems: {
-          [this.tableName]: items.map((i) => ({
-            DeleteRequest: { Key: { PK: i.PK, SK: i.SK } }
-          }))
-        }
+
+    const batch = nonMeta.slice(0, 25);
+    let requestItems = {
+      [this.tableName]: batch.map((i) => ({
+        DeleteRequest: { Key: { PK: i.PK, SK: i.SK } }
+      }))
+    };
+
+    let deletedCount = 0;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const out = await this.ddb.send(new BatchWriteCommand({ RequestItems: requestItems }));
+      const unprocessed = out.UnprocessedItems?.[this.tableName] ?? [];
+      deletedCount += requestItems[this.tableName].length - unprocessed.length;
+      if (unprocessed.length === 0) {
+        break;
+      }
+      requestItems = {
+        [this.tableName]: unprocessed as typeof requestItems[string]
+      };
+      await new Promise((r) => setTimeout(r, 50 * (attempt + 1) + Math.floor(Math.random() * 50)));
+    }
+
+    const verify = await this.ddb.send(
+      new QueryCommand({
+        TableName: this.tableName,
+        KeyConditionExpression: 'PK = :pk',
+        ExpressionAttributeValues: { ':pk': `M#${missionId}` },
+        ConsistentRead: true,
+        Limit: 2
       })
     );
-    return { deletedCount: items.length, remaining: true };
+    const stillHasContent = (verify.Items ?? []).some((i) => i.SK !== 'META');
+    return { deletedCount, remaining: stillHasContent };
   }
 
   async markCleanupCompleted(missionId: string, generation: number, now: number): Promise<void> {
     await this.ddb.send(
-      new UpdateCommand({
-        TableName: this.tableName,
-        Key: { PK: `CLEANUP#${missionId}`, SK: 'JOB' },
-        UpdateExpression: 'SET #st = :comp, completedAt = :now REMOVE GSI1PK, GSI1SK',
-        ConditionExpression: 'generation = :gen',
-        ExpressionAttributeNames: { '#st': 'state' },
-        ExpressionAttributeValues: {
-          ':comp': 'COMPLETED',
-          ':now': now,
-          ':gen': generation
-        }
-      })
-    );
-    await this.ddb.send(
-      new UpdateCommand({
-        TableName: this.tableName,
-        Key: { PK: `M#${missionId}`, SK: 'META' },
-        UpdateExpression: 'SET #st = :del, recoveryBlob = :empty, deletionCompletedAt = :now, ttl = :ttl',
-        ConditionExpression: 'generation = :gen',
-        ExpressionAttributeNames: { '#st': 'state' },
-        ExpressionAttributeValues: {
-          ':del': 'DELETED',
-          ':empty': '',
-          ':now': now,
-          ':ttl': now + LIMITS.timingSeconds.cloudDeletionTombstoneDays * 86400,
-          ':gen': generation
-        }
+      new TransactWriteCommand({
+        TransactItems: [
+          {
+            Update: {
+              TableName: this.tableName,
+              Key: { PK: `CLEANUP#${missionId}`, SK: 'JOB' },
+              UpdateExpression: 'SET #st = :comp, completedAt = :now REMOVE GSI1PK, GSI1SK',
+              ConditionExpression: '#st = :pending AND generation = :gen',
+              ExpressionAttributeNames: { '#st': 'status' },
+              ExpressionAttributeValues: {
+                ':comp': 'COMPLETED',
+                ':pending': 'PENDING',
+                ':now': now,
+                ':gen': generation
+              }
+            }
+          },
+          {
+            Update: {
+              TableName: this.tableName,
+              Key: { PK: `M#${missionId}`, SK: 'META' },
+              UpdateExpression: 'SET #st = :del, recoveryBlob = :empty, deletionCompletedAt = :now, ttl = :ttl',
+              ConditionExpression: 'generation = :gen',
+              ExpressionAttributeNames: { '#st': 'state' },
+              ExpressionAttributeValues: {
+                ':del': 'DELETED',
+                ':empty': '',
+                ':now': now,
+                ':ttl': now + LIMITS.timingSeconds.cloudDeletionTombstoneDays * 86400,
+                ':gen': generation
+              }
+            }
+          }
+        ]
       })
     );
   }

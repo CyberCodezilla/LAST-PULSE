@@ -129,7 +129,7 @@ export class LastPulseService {
     if (challenge.consumed) {
       throw new AppError(409, 'CONFLICT', false, 'Challenge already consumed');
     }
-    if (challenge.expiresAt < this.now()) {
+    if (challenge.expiresAt <= this.now()) {
       throw new AppError(422, 'EXPIRED', false, 'Challenge expired');
     }
     if (
@@ -258,21 +258,22 @@ export class LastPulseService {
     const outcome = await this.repo.registerMissionAtomic({
       meta,
       challengeId: proof.challengeId,
+      now,
       cleanupJob
     });
 
-    if (outcome === 'CONFLICT') {
+    if (outcome.outcome === 'CONFLICT') {
       throw new AppError(409, 'CONFLICT', false, 'Mission already exists');
     }
 
     return {
-      statusCode: outcome === 'CREATED' ? 201 : 200,
+      statusCode: outcome.outcome === 'CREATED' ? 201 : 200,
       body: {
         missionId,
         state: 'ACTIVE' as const,
         generation: 1,
         recoveryVersion: 1,
-        registeredAt: now
+        registeredAt: outcome.registeredAt
       }
     };
   }
@@ -382,12 +383,11 @@ export class LastPulseService {
       expectedCreatorKeyId: meta.creatorKeyId
     });
 
-    const consumed = await this.repo.consumeChallenge(proof.challengeId);
-    if (!consumed) {
-      throw new AppError(409, 'CONFLICT', false, 'Challenge already consumed');
-    }
-
     const now = this.now();
+    const consumed = await this.repo.consumeChallenge(proof.challengeId, now);
+    if (!consumed) {
+      throw new AppError(409, 'CONFLICT', false, 'Challenge already consumed or expired');
+    }
     const results: Array<{
       eventId: string;
       hash: string;
@@ -440,6 +440,18 @@ export class LastPulseService {
         continue;
       }
 
+      if (env.header.expiresAt !== meta.expiresAt || env.header.expiresAt <= now) {
+        results.push({
+          eventId: env.header.eventId,
+          hash,
+          status: 'REJECTED',
+          storedAt: null,
+          errorCode: 'VALIDATION_FAILED'
+        });
+        halted = true;
+        continue;
+      }
+
       const byteSize = Buffer.byteLength(canonicalJson(env), 'utf8');
       const commitRes = await this.repo.commitEventAtomic({
         missionId,
@@ -447,6 +459,7 @@ export class LastPulseService {
         expectedGeneration: meta.generation,
         expectedHeadHash: currentHead,
         expectedEventCount: currentCount,
+        expectedBytesTotal: currentBytes,
         now,
         event: {
           missionId,
@@ -480,7 +493,14 @@ export class LastPulseService {
           errorCode: null
         });
       } else {
-        throw new AppError(409, 'CONFLICT', false, 'Hash or head conflict during batch upload');
+        results.push({
+          eventId: env.header.eventId,
+          hash,
+          status: 'REJECTED',
+          storedAt: null,
+          errorCode: 'CONFLICT'
+        });
+        halted = true;
       }
     }
 
@@ -511,11 +531,27 @@ export class LastPulseService {
 
     let afterSeq: number | undefined;
     if (cursor !== undefined) {
-      const parsedCursor = Number(cursor);
-      if (!Number.isInteger(parsedCursor) || parsedCursor < 0) {
-        throw new AppError(400, 'BAD_REQUEST', false, 'Invalid cursor');
+      try {
+        const decoded = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as {
+          s?: string;
+          m?: string;
+          g?: number;
+          seq?: number;
+        };
+        if (
+          decoded.s !== auth.sub ||
+          decoded.m !== missionId ||
+          decoded.g !== meta.generation ||
+          typeof decoded.seq !== 'number' ||
+          !Number.isInteger(decoded.seq) ||
+          decoded.seq < 0
+        ) {
+          throw new Error('Cursor context mismatch');
+        }
+        afterSeq = decoded.seq;
+      } catch {
+        throw new AppError(400, 'BAD_REQUEST', false, 'Invalid or stale cursor');
       }
-      afterSeq = parsedCursor;
     }
 
     const page = await this.repo.listMissionEvents({
@@ -526,6 +562,13 @@ export class LastPulseService {
     });
 
     const lastItem = page.items[page.items.length - 1];
+    const nextCursor =
+      page.hasMore && lastItem
+        ? Buffer.from(
+            JSON.stringify({ s: auth.sub, m: missionId, g: meta.generation, seq: lastItem.seq }),
+            'utf8'
+          ).toString('base64url')
+        : null;
     return {
       items: page.items.map((e) => ({
         seq: e.seq,
@@ -534,7 +577,7 @@ export class LastPulseService {
         storedAt: e.storedAt,
         envelope: e.envelope
       })),
-      nextCursor: page.hasMore && lastItem ? String(lastItem.seq) : null,
+      nextCursor,
       headHash: meta.headHash,
       generation: meta.generation
     };
@@ -665,21 +708,33 @@ export class LastPulseService {
     };
   }
 
-  async runCleanupTick(maxJobs = 10): Promise<{ processed: number; completed: number }> {
+  async runCleanupTick(maxJobs = 10, maxChunksPerJob = 25): Promise<{ processed: number; completed: number; failed: number }> {
     const now = this.now();
     const jobs = await this.repo.listDueCleanupJobs(now, maxJobs);
     let processed = 0;
     let completed = 0;
+    let failed = 0;
 
     for (const job of jobs) {
-      processed++;
-      const res = await this.repo.purgeMissionChunk(job.missionId, job.generation, now);
-      if (!res.remaining) {
-        await this.repo.markCleanupCompleted(job.missionId, job.generation, now);
-        completed++;
+      try {
+        const claimed = await this.repo.claimCleanupJob(job.missionId, job.generation, now, 60);
+        if (!claimed) continue;
+        processed++;
+
+        let remaining = true;
+        for (let chunk = 0; chunk < maxChunksPerJob && remaining; chunk++) {
+          const res = await this.repo.purgeMissionChunk(job.missionId, job.ownerSub, job.generation, now);
+          remaining = res.remaining;
+        }
+        if (!remaining) {
+          await this.repo.markCleanupCompleted(job.missionId, job.generation, now);
+          completed++;
+        }
+      } catch {
+        failed++;
       }
     }
 
-    return { processed, completed };
+    return { processed, completed, failed };
   }
 }
