@@ -39,7 +39,7 @@ Earlier, A changed the meeting point from Pine Fork to North Gate. B saved the e
 
 ## Which phone should stay active?
 
-<img src="docs/media/winter-route-cover.webp" width="560" alt="Two hikers check a phone at a fork in a snowy mountain trail.">
+<img src="docs/media/winter-route-cover.webp" width="800" alt="Two hikers check a phone at a fork in a snowy mountain trail.">
 
 *Winter scenario · generated illustration*
 
@@ -47,11 +47,45 @@ A warm phone inside a jacket and a cold one clipped to a pack can report very di
 
 In the [synthetic replay](android/app/src/demo/kotlin/com/cybercodezilla/lastpulse/di/FlavorEnvironmentProvider.kt), B holds steady at **48% charge** and **18 °C battery temperature**. Its advisory score is **0 out of 100**. The replay recommends B over a third phone with 82% charge and a cooler battery at 8 °C.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/cold-phones-still.webp">
+  <img src="docs/media/cold-phones.gif" width="800" alt="Synthetic replay comparing two battery readings and the advisory coordinator choice.">
+</picture>
+
+*Synthetic replay · battery temperature, charge and advisory score* · [Still image](docs/media/cold-phones-still.webp)
+
+<details>
+<summary>Inspect the synthetic timing plot</summary>
+
 ![Duration of five synthetic trials in milliseconds. The four cold-stress cases took 2, 2, 2 and 1 ms. Role selection took 3 ms.](docs/media/synthetic-replay-plot.svg)
 
 The bars show [synthetic trial durations](docs/evidence/experiments.csv). Phone-to-phone transfer time and battery life in the cold remain unmeasured.
 
+</details>
+
 ## Optional recovery
+
+### What leaves the creator’s phone?
+
+Cloud backup is off until the creator signs in, verifies a recovery code and approves uploading eligible route revisions. Only the public route fields in [`CloudRouteV1`](contracts/schemas/cloud-route-v1.schema.json) — alias, meeting point, return time, timezone and checkpoints — leave the phone as client-encrypted ciphertext, while private contacts, notes and manual coordinates stay strictly on the original device.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/backup-scope-still.webp">
+  <img src="docs/media/backup-scope.gif" width="800" alt="The creator approves eligible route fields for an encrypted backup. Private notes remain on the creator’s phone.">
+</picture>
+
+*Illustrated protocol · cloud backup is optional* · [Still image](docs/media/backup-scope-still.webp)
+
+### What can a clean installation recover?
+
+A replacement phone can sign into the creator account, download eligible unexpired snapshots and unlock them locally with the user-held recovery code. The restored mission opens in a separate read-only store — it cannot edit the route, replicate to peers or impersonate the original device’s signing key.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/read-only-restore-still.webp">
+  <img src="docs/media/read-only-restore.gif" width="800" alt="The creator signs in, unlocks a previously uploaded snapshot locally and opens North Gate read-only.">
+</picture>
+
+*Illustrated protocol · requires an eligible, unexpired uploaded snapshot* · [Still image](docs/media/read-only-restore-still.webp)
 
 If A shuts down before its first successful upload, **there is no cloud snapshot to restore**. B can still use the revision it saved over Nearby.
 
