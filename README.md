@@ -43,61 +43,65 @@ Earlier, A changed the meeting point from Pine Fork to North Gate. B saved the e
 
 *Winter scenario · generated illustration*
 
-A warm phone inside a jacket and a cold one clipped to a pack can report very different battery conditions. LASTPULSE uses charge, battery temperature and recent changes in temperature and voltage to calculate a **Cold-Stress Index** from 0 to 100. The group can use that score and link quality to choose a coordinator.
-
-In the [synthetic replay](android/app/src/demo/kotlin/com/cybercodezilla/lastpulse/di/FlavorEnvironmentProvider.kt), B holds steady at **48% charge** and **18 °C battery temperature**. Its advisory score is **0 out of 100**. The replay recommends B over a third phone with 82% charge and a cooler battery at 8 °C.
+A warm phone inside a jacket and a cold one clipped to a pack can report very different battery conditions. LASTPULSE uses charge, battery temperature and recent voltage/temperature drift to calculate a **Cold-Stress Index** from 0 to 100 and suggest a coordinator.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/cold-phones-still.webp">
-  <img src="docs/media/cold-phones.gif" width="800" alt="Synthetic replay comparing two battery readings and the advisory coordinator choice.">
+  <img src="docs/media/cold-phones.gif" width="800" alt="Weather-instrument console comparing synthetic battery temperatures on one calibrated scale from -5 to +25 °C: A at 3.0 °C and 34% charge (60/100 elevated), C as a third candidate at 8.0 °C and 82% charge with limited sampling (15/100), and B at 18.0 °C and 48% charge (0/100 normal). D (74%, missing temperature) is excluded. The annunciator suggests Phone B as coordinator, advisory only; the group decides.">
 </picture>
 
-*Synthetic replay · battery temperature, charge and advisory score* · [Still image](docs/media/cold-phones-still.webp)
+The two phones report different battery conditions on the same walk, and the [synthetic replay](android/app/src/demo/kotlin/com/cybercodezilla/lastpulse/di/FlavorEnvironmentProvider.kt) recommends **B** (`U = 0.793`) over **A** (cooling, `60/100`) and a third candidate **C** (`82%` charge, `8.0 °C`, 1 sample, `U = 0.685`), while **D** (`74%`, missing temperature) is excluded from scoring.
+
+*Synthetic replay · battery temperature, charge and advisory score* · [Still image](docs/media/cold-phones-still.webp) · [Animation source](scripts/render_chapter_redesign.py)
 
 <details>
 <summary>Inspect the synthetic timing plot</summary>
 
 ![Duration of five synthetic trials in milliseconds. The four cold-stress cases took 2, 2, 2 and 1 ms. Role selection took 3 ms.](docs/media/synthetic-replay-plot.svg)
 
-The bars show [synthetic trial durations](docs/evidence/experiments.csv). Phone-to-phone transfer time and battery life in the cold remain unmeasured.
+The bars show [synthetic trial durations](docs/evidence/experiments.csv). They measure neither temperature history nor phone-to-phone transfer latency, which remain unmeasured in the cold.
 
 </details>
 
-## Optional recovery
+## Inside an encrypted backup
 
-### What leaves the creator’s phone?
-
-Cloud backup is off until the creator signs in, verifies a recovery code and approves uploading eligible route revisions. Only the public route fields in [`CloudRouteV1`](contracts/schemas/cloud-route-v1.schema.json) — alias, meeting point, return time, timezone and checkpoints — leave the phone as client-encrypted ciphertext, while private contacts, notes and manual coordinates stay strictly on the original device.
+Cloud backup is off until the creator signs in, verifies a recovery code and approves uploading eligible route revisions. Only the public route fields in [`CloudRouteV1`](contracts/schemas/cloud-route-v1.schema.json) leave the phone as client-encrypted ciphertext; private contacts, notes and manual coordinates stay strictly on the original device.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/backup-scope-still.webp">
-  <img src="docs/media/backup-scope.gif" width="800" alt="The creator approves eligible route fields for an encrypted backup. Private notes remain on the creator’s phone.">
+  <img src="docs/media/backup-scope.gif" width="800" alt="Engineering cutaway showing an illustrative AWS encrypted backup sequence. Creator opt-in enables HTTPS upload after consent. Amazon Cognito sits in a separate auth plane and issues a JWT token only, with no path to storage. API Gateway accepts the JWT, API Lambda checks owner, ECDSA device proof and previous revision, and DynamoDB commits an opaque ciphertext envelope row alongside head and count atomically. A separate bottom time-cut section later shows EventBridge Scheduler triggering Cleanup Lambda to clear encrypted rows after a signed deletion request.">
 </picture>
 
-*Illustrated protocol · cloud backup is optional* · [Still image](docs/media/backup-scope-still.webp)
+*Architecture walkthrough · illustrative sequence · cleanup is a separate later operation* · [Still image](docs/media/backup-scope-still.webp)
 
-### What can a clean installation recover?
-
-A replacement phone can sign into the creator account, download eligible unexpired snapshots and unlock them locally with the user-held recovery code. The restored mission opens in a separate read-only store — it cannot edit the route, replicate to peers or impersonate the original device’s signing key.
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/read-only-restore-still.webp">
-  <img src="docs/media/read-only-restore.gif" width="800" alt="The creator signs in, unlocks a previously uploaded snapshot locally and opens North Gate read-only.">
-</picture>
-
-*Illustrated protocol · requires an eligible, unexpired uploaded snapshot* · [Still image](docs/media/read-only-restore-still.webp)
-
-If A shuts down before its first successful upload, **there is no cloud snapshot to restore**. B can still use the revision it saved over Nearby.
+<details>
+<summary>View the static architecture diagram</summary>
 
 ```mermaid
 flowchart TD
     A["A · Creator"] <-->|Route and receipt| B["B · Companion"]
-    A -.->|Optional backup| C["Cognito sign-in"]
-    C -->|Authenticated request| G["API Gateway"]
-    G --> L["Lambda"] --> D[("DynamoDB")]
+    A -.->|Optional opt-in backup| G["API Gateway"]
+    C["Amazon Cognito (auth plane only)"] -->|JWT access token| G
+    G --> L["API Lambda (owner, proof, prev revision)"] --> D[("DynamoDB (ciphertext + head/count)")]
+    S["EventBridge Scheduler (later time cut)"] --> CL["Cleanup Lambda"] --> D
 ```
 
-With internet access, the creator can opt in to encrypted backup. The recovery flow requires an unexpired upload, the creator’s account and the recovery code. It opens a read-only copy on a clean installation. The [backup format](contracts/schemas/cloud-route-v1.schema.json) excludes private contact fields, notes and manual coordinates.
+The [backup format](contracts/schemas/cloud-route-v1.schema.json) excludes private contact fields, notes and manual coordinates. Cognito issues access tokens only and does not store route data.
+
+</details>
+
+## What comes back after a phone is lost?
+
+A replacement phone can sign into the creator account, fetch eligible unexpired snapshots and unlock them locally with the user-held recovery code. The restored mission opens in a separate read-only store without editable controls, peer-only history, contacts or manual coordinates.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/read-only-restore-still.webp">
+  <img src="docs/media/read-only-restore.gif" width="800" alt="Overhead view of a folded cream route sheet with a clipped requirements slip listing Creator signed in and Recovery code entered locally, with no recovery code shown. After local verification completes, the sheet unfolds, a pencil traces the saved trail to North Gate Rev 2, and a teal READ ONLY ink stamp lands with no edit or signing rights.">
+</picture>
+
+*Illustrated protocol · requires an eligible, unexpired uploaded snapshot · signed-in Android restore remains unverified* · [Still image](docs/media/read-only-restore-still.webp)
+
+If the creator never uploaded a snapshot, a new installation has nothing to restore. A companion can still open the revision it previously saved offline.
 
 ## Try LASTPULSE
 
@@ -136,6 +140,6 @@ On 18 December 2026, [mobile and contract checks](https://github.com/CyberCodezi
 
 Share routes only with people you trust. Missions last one to seven days. Deleting a route on your phone leaves copies already stored by companions on their devices. Carry independent navigation and emergency equipment. LASTPULSE cannot dispatch help or predict when a battery will fail.
 
-**Sahil** built the Android client, offline replication, cryptography, cold-stress scoring and shared contracts. **Yash** built and deployed the AWS backend and integrated production sign-in. The team used Antigravity for coding assistance and Nano Banana for the winter illustration. Codex helped write the README and render the original protocol animation locally with Pillow.
+**Sahil** built the Android client, offline replication, cryptography, cold-stress scoring and shared contracts. **Yash** built and deployed the AWS backend and integrated production sign-in. The team used Antigravity for coding assistance and the chapter animations, and Nano Banana for the winter illustration. Codex helped write the README and render the original protocol animation locally with Pillow.
 
 Report security issues privately to **CyberCodezilla** using the [security policy](SECURITY.md). See the [privacy notice](PRIVACY.md), [third-party notices](THIRD_PARTY_NOTICES.md), [MIT license](LICENSE) and [full architecture](docs/architecture.md).
