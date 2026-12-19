@@ -1,117 +1,107 @@
-![Two hikers consult a glowing phone on a snowy ridgeline.](docs/media/winter-route-cover.webp)
-
 # LASTPULSE
 
-**A winter route can outlast the phone that created it.**
+**If one phone dies on the trail, who still has the latest meeting point?**
 
-Sahil and Yash are walking back to the trailhead. Sahil changes their meeting point while both phones are offline. LASTPULSE lets Yash keep the update and gives Sahil a signed receipt once Yash’s phone has stored that revision.
+LASTPULSE lets two nearby Android phones share a winter route offline and confirm which revision reached the other phone.
 
-> **Status at merged `main` (`f672ecd` / handoff `c95ef64`):** **Illustrated scenario** — offline Android client, Room storage, cryptography, unit suites (`26/26` demo, `14/14` production), and CI checks pass; two-phone hardware captures (`0` phones attached) and live AWS deployment remain pending.
+[Watch](docs/media/north-gate.gif) · [Try](#try-lastpulse) · [Evidence](#evidence)
 
-[**Try it**](#try-lastpulse) · [**How a receipt works**](#what-a-receipt-proves) · [**Evidence**](#evidence)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/north-gate-still.webp">
+  <img src="docs/media/north-gate.gif" width="800" alt="Illustrated handoff. A powers off. B still has North Gate in revision 2. A rewind shows B saving the route and sending a signed receipt before A adds a checkpoint.">
+</picture>
 
----
+*Illustrated protocol with fictional route data.*<br>
+[Still image](docs/media/north-gate-still.webp) · [Transcript](#what-the-receipt-proves) · [Two-phone guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md)
 
-## When the first phone switches off
+## What the receipt proves
 
-Two companions carry Android phones configured for peer-to-peer continuity without cell service or internet. When the creator updates the route card offline, the companion phone commits the encrypted update locally and returns a cryptographic signature covering that exact revision hash. Only after verifying that signature does the creator's screen treat the copy as confirmed—so the route stays readable on the surviving phone even if the creator's battery dies or the device powers off.
+Sahil’s phone **A** goes dark. Yash opens the saved route offline on phone **B**. The meeting point is still **North Gate**. Did the extra checkpoint make it across, too?
 
-Because approved physical device recordings are still awaiting two-phone execution, the sequence below shows an **illustrated protocol** using fictional route data (`"Meeting point · North Gate"`).
+Earlier, A changed the meeting point from Pine Fork to North Gate. B saved the encrypted route in its local database, then signed a receipt for the exact revision hash. A checked the signature and displayed `1 verified peer copy (rev 2)`.
 
-![Illustrated protocol animation showing Revision 2 saved on Phone A, stored in encrypted Room storage on Phone B, acknowledged by signed receipt on Phone A, and a subsequent edit updating only Phone A's badge](docs/media/receipt-explainer.gif)
-
-**Illustrated protocol.** Motion paused? [View the static diagram](docs/media/route-receipt.svg) · [Read the physical two-phone test procedure](docs/testing/PHYSICAL_TWO_PHONE_TEST.md)
-
----
-
-## What a receipt proves
-
-![Three illustrated steps showing revision 2 saved on A, stored on B and acknowledged on A](docs/media/route-receipt.svg)
-
-*Protocol illustration with fictional route data.*
-
-1. **Saved on A**: Creator Phone A writes encrypted **Revision 2** (`"Meeting point · North Gate"`) into local storage and marks it *Pending peer verification*.
-2. **Stored on B**: Offline Nearby Connections transfers the revision to Companion Phone B, which decrypts via Tink AEAD and commits **Revision 2** to its Room database before signing a durable receipt binding that exact SHA-256 envelope hash.
-3. **Receipt verified on A**: Phone A verifies Phone B's ECDSA P-256 receipt signature and displays `1 verified peer copy (rev 2)`.
-4. **Later edit on A**: If Phone A subsequently saves **Revision 3**, only Phone A's status clears to pending verification; Phone B continues holding verified **Revision 2** safely until a new receipt returns.
-
-| What happened | What a reader can conclude |
-|---|---|
-| Saved on A | Phone A holds this route revision locally; no peer durability is implied yet. |
-| A verified B’s receipt for revision 2 | Phone B durably stored Revision 2 when it signed that exact revision hash. |
-| A saved revision 3 | Revision 2 remains the last confirmed copy on Phone B until a new receipt arrives. |
-| A fresh install restored a cloud snapshot | It holds a **read-only** verified copy of public route revisions eligible for cloud backup. |
-
----
-
-## What the cold changes
-
-Winter conditions affect battery behavior unevenly across devices. LASTPULSE samples local `BatteryManager` telemetry using rule-based Cold-Stress Index scoring (`csi-v1`, `0–100`) combined with peer link probes under `RANK_POLICY_2` to advise which companion phone is better suited to remain active coordinator—separating sample collection freshness from broadcast staleness (`T47`). Missing temperature readings degrade quality to `UNKNOWN` and disable automatic role recommendations cleanly.
-
-![Synthetic Cold-Stress and Rank-Policy-2 Replay Latency](docs/media/synthetic-replay-plot.svg)
-
-*Synthetic replay (`n = 5`, deterministic CSV fixture in [`docs/evidence/experiments.csv`](docs/evidence/experiments.csv), not physical hardware cooling). In simulated case `SYN-CSI-01`, Phone A reaches an `ELEVATED` advisory score (`CSI 60`) at 34% charge and 3.0 °C **battery temperature** (cooling), recommending Phone B (`SYN-CSI-02`, 48% charge, 18.0 °C battery temperature, `CSI 0`).*
-
----
-
-## On the trail and back online
-
-```mermaid
-flowchart TD
-    A["Creator phone"] <-->|"Nearby transfer and signed receipt"| B["Companion phone"]
-    A <-->|"Optional sign-in"| C["Cognito"]
-    A -->|"Approved encrypted snapshots"| G["HTTP API with JWT authorizer"]
-    R["Clean Android installation"] -->|"Owner recovery after sign-in"| G
-    G --> L["API Lambda"]
-    L <--> D[("DynamoDB")]
-    S["EventBridge Scheduler"] --> P["Cleanup Lambda"]
-    P --> D
-```
-
-**Text alternative.** The companion phone can open its saved route completely offline. Separately and optionally, the creator can enable encrypted cloud backup containing public route fields only ([`CloudRouteV1`](contracts/schemas/cloud-route-v1.schema.json) excludes private contacts, notes, and manual coordinates) encrypted under a 256-bit backup key wrapped with a user-held Crockford Base32 recovery code. An authorized clean installation can sign in and retrieve eligible snapshots read-only. Cloud sync plays no part in nearby peer receipts. Live AWS backend deployment (`backend/`) and live cloud verification are **Awaiting live AWS test** (exercised offline against `InMemoryMockCloudAdapter` in `demo` builds; `production` keeps cloud sync disabled until Yash injects AWS endpoints).
-
----
-
-## Evidence
-
-| Verification Scope | Outcome | Details & Primary Sources |
-|---|---|---|
-| **Local Android & CI Automation** | **PASS** (offline) | `26/26` `demoDebug` unit tests (incl. `11/11` `RegressionSuiteTest`), `14/14` `productionDebug` unit tests (`ProductionFlavorSafetyTest`), Demo Lint, unsigned `productionRelease` R8 (`3.99 MB`), and dual GitHub Actions runs on `c95ef64` ([PR #1 CI](https://github.com/CyberCodezilla/LAST-PULSE/actions/runs/50152964977), [Push CI](https://github.com/CyberCodezilla/LAST-PULSE/actions/runs/50152954543)) at merged `main` (`f672ecd`). |
-| **Synthetic Cold & Role Replay** | **Synthetic (`n = 5`)** | [`experiments.csv`](docs/evidence/experiments.csv), [`synthetic-replay-plot.svg`](docs/media/synthetic-replay-plot.svg), and `DemoFlavorIsolationAndMockTest` (isolated from `production`). |
-| **Two-Phone Physical Hardware** | **Awaiting two-phone run** | `0` physical phones connected during laptop verification. Procedure documented in [`PHYSICAL_TWO_PHONE_TEST.md`](docs/testing/PHYSICAL_TWO_PHONE_TEST.md); measured hardware chart (`docs/media/measured-latency.svg`) omitted until real observations exist. |
-| **Live AWS Stack & Recovery** | **Awaiting live AWS test** | Contracts and schemas frozen in [`openapi.yaml`](contracts/openapi.yaml), [`cloud-route-v1.schema.json`](contracts/schemas/cloud-route-v1.schema.json), and [`public_vectors.json`](contracts/vectors/public_vectors.json); backend implementation owned by Yash (`₹0` out-of-pocket target, subject to AWS account coverage). |
+**When A edits revision 3, revision 2 is still the last copy B has confirmed.** The meeting point stays the same. The extra checkpoint needs a new receipt.
 
 <details>
-<summary>Contracts, handoff index, schemas, and project documentation</summary>
+<summary>Read the copy states and inspect the protocol</summary>
 
-- **Architecture & Threat Model**: [Architecture](docs/architecture.md) · [Threat Model](docs/threat-model.md) · [Shared Limits](shared/limits.json) · [Supported Devices](docs/supported-devices.md)
-- **User & Operations Docs**: [User Guide](docs/user-guide.md) · [Physical Two-Phone Test Guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md) · [Incident Runbook](docs/incident-runbook.md)
-- **Sahil → Yash Handoff**: [SAHIL_TO_YASH.md](docs/handoff/SAHIL_TO_YASH.md) · [AWS_INPUTS.md](docs/handoff/AWS_INPUTS.md) · [CLIENT_MAP.md](docs/handoff/CLIENT_MAP.md) · [TRACE.csv](docs/handoff/TRACE.csv) · [manifest.json](docs/handoff/manifest.json) · [manual-tests.json](docs/evidence/manual-tests.json)
-- **Verification Reports**: [Test Report](docs/test-report.md) · [Status](docs/STATUS.md) · [Decisions](docs/DECISIONS.md) · [Clean Handoff Verifier](scripts/verify_handoff.py)
+| What you see | What you know |
+| --- | --- |
+| Local only | A saved the route. A has no verified receipt from a peer. |
+| 1 verified peer copy (rev 2) | B committed revision 2 before signing. |
+| Peer unreachable | The receipt still records the earlier save. B’s current availability is unknown. |
+| Latest revision awaiting peer backup | A needs a receipt matching the new revision. |
+| Read-only restored backup | The installation can display eligible snapshots. It cannot edit, sign or replicate them. |
+
+[Static receipt diagram](docs/media/route-receipt.svg) · [Peer transfer](android/app/src/main/kotlin/com/cybercodezilla/lastpulse/transport/ReplicationCoordinator.kt) · [Copy status logic](android/app/src/main/kotlin/com/cybercodezilla/lastpulse/domain/EventReducer.kt) · [Animation source](scripts/render_handoff.py)
 
 </details>
 
----
+## Which phone should stay active?
+
+<img src="docs/media/winter-route-cover.webp" width="560" alt="Two hikers check a phone at a fork in a snowy mountain trail.">
+
+*Winter scenario · generated illustration*
+
+A warm phone inside a jacket and a cold one clipped to a pack can report very different battery conditions. LASTPULSE uses charge, battery temperature and recent changes in temperature and voltage to calculate a **Cold-Stress Index** from 0 to 100. The group can use that score and link quality to choose a coordinator.
+
+In the [synthetic replay](android/app/src/demo/kotlin/com/cybercodezilla/lastpulse/di/FlavorEnvironmentProvider.kt), B holds steady at **48% charge** and **18 °C battery temperature**. Its advisory score is **0 out of 100**. The replay recommends B over a third phone with 82% charge and a cooler battery at 8 °C.
+
+![Duration of five synthetic trials in milliseconds. The four cold-stress cases took 2, 2, 2 and 1 ms. Role selection took 3 ms.](docs/media/synthetic-replay-plot.svg)
+
+The bars show [synthetic trial durations](docs/evidence/experiments.csv). Phone-to-phone transfer time and battery life in the cold remain unmeasured.
+
+## Optional recovery
+
+If A shuts down before its first successful upload, **there is no cloud snapshot to restore**. B can still use the revision it saved over Nearby.
+
+```mermaid
+flowchart TD
+    A["A · Creator"] <-->|Route and receipt| B["B · Companion"]
+    A -.->|Optional backup| C["Cognito sign-in"]
+    C -->|Authenticated request| G["API Gateway"]
+    G --> L["Lambda"] --> D[("DynamoDB")]
+```
+
+With internet access, the creator can opt in to encrypted backup. The recovery flow requires an unexpired upload, the creator’s account and the recovery code. It opens a read-only copy on a clean installation. The [backup format](contracts/schemas/cloud-route-v1.schema.json) excludes private contact fields, notes and manual coordinates.
 
 ## Try LASTPULSE
 
-Requires Java 21 LTS (`JAVA_HOME`), Android SDK (`platform-tools`, API `35`/`36`), and Python 3.13+ (`gradle.properties` is tuned for 8 GB RAM laptops). Unsigned release builds verify R8 shrinking only; no signed public APK release has been published yet. From the repository root on Windows PowerShell:
+Use Java 21, Android SDK Platform 36 and platform-tools. To try Nearby, use two [Android 10 or newer phones](docs/supported-devices.md) with Google Play services, Wi-Fi and Bluetooth. Run this from the repository root in PowerShell.
 
 ```powershell
 Push-Location android
-.\gradlew.bat :app:assembleDemoDebug --max-workers=2 --no-daemon
+.\gradlew.bat assembleDemoDebug
 Pop-Location
 ```
 
-Then install `android/app/build/outputs/apk/demo/debug/app-demo-debug.apk` (`com.cybercodezilla.lastpulse.demo`) onto two Android 10+ devices with Google Play services by following the [Physical Two-Phone Test Guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md).
+Follow the [two-phone guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md) to install the demo APK on both phones. Disconnect internet access, keep both radios on and compare the pairing codes in person. Change a fictional meeting point on A. Check the revision number on A’s receipt against the copy on B. The demo uses a local cloud simulator.
 
----
+## Evidence
+
+On 18 December 2026, [mobile and contract checks](https://github.com/CyberCodezilla/LAST-PULSE/actions/runs/50350872128) and [backend CI](https://github.com/CyberCodezilla/LAST-PULSE/actions/runs/50350872057) passed on [merged commit `c61d04c`](https://github.com/CyberCodezilla/LAST-PULSE/commit/c61d04c6a48a089df41d16f8f9e6f091bac8ad9b).
+
+| Check | Recorded outcome |
+| --- | --- |
+| Synthetic replay | 17 Dec 2026 · [Five cases passed](docs/evidence/experiments.csv). |
+| Physical phones | 19 Dec 2026 · Pairing and shutdown [await a two-phone test](docs/evidence/manual-tests.json). |
+| Database integration | 18 Dec 2026 · [PR #2](https://github.com/CyberCodezilla/LAST-PULSE/pull/2) reports one [live DynamoDB test](backend/test/live/dynamodb_live.test.ts) passed, including duplicate handling and cleanup. |
+| Authenticated recovery | 19 Dec 2026 · The [AWS deployment report](docs/STATUS.md) records a health check (200) and a request without sign-in (401). [Signed-in Android restore](https://github.com/CyberCodezilla/LAST-PULSE/pull/2) remains unverified. |
+
+<details>
+<summary>Engineering references and test records</summary>
+
+- [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Decisions](docs/DECISIONS.md) · [Shared limits](shared/limits.json)
+- [User guide](docs/user-guide.md) · [Incident runbook](docs/incident-runbook.md) · [OpenAPI](contracts/openapi.yaml) · [Test vectors](contracts/vectors/public_vectors.json)
+- [Android test report](docs/test-report.md) · [Handoff](docs/handoff/SAHIL_TO_YASH.md) · [AWS inputs](docs/handoff/AWS_INPUTS.md) · [Client map](docs/handoff/CLIENT_MAP.md)
+- [Traceability](docs/handoff/TRACE.csv) · [Manifest](docs/handoff/manifest.json) · [Handoff verifier](scripts/verify_handoff.py)
+
+</details>
 
 ## Privacy, limits and credits
 
-- **Radios, Permissions & Local Fallback**: Nearby transfer requires Bluetooth and Wi-Fi radios plus runtime Nearby permissions (`P2P_POINT_TO_POINT`). Denying Nearby permissions or missing Google Play services falls back cleanly to local-only route cards.
-- **Data Boundaries**: No contact-book scraping, background location tracking, or gallery access. Missions expire in 1–7 days and cannot extend indefinitely. Deleting locally removes local wrapped keys and Room records, but cannot remotely erase approved copies already stored on trusted peers. Cloud backup requires opt-in consent and strips private contacts, notes, and coordinates.
-- **Advisory Boundaries**: Cold-stress scores and role scheduling are engineering heuristics only—never rescue equipment, emergency SOS dispatch, or battery-shutdown time predictions.
-- **Documents & Policies**: [Privacy Notice](PRIVACY.md) · [Security Policy](SECURITY.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md) · [MIT License](LICENSE)
+Share routes only with people you trust. Missions last one to seven days. Deleting a route on your phone leaves copies already stored by companions on their devices. Carry independent navigation and emergency equipment. LASTPULSE cannot dispatch help or predict when a battery will fail.
 
-**Team & AI Attribution:** Built for Winter Hacks (Dec 2026) by **Sahil (`CyberCodezilla`)** (Android client, offline cryptography, Room persistence, Nearby replication, cold-stress/role engines, frozen contracts, and README/illustrations) and **Yash** (AWS SAM stack, Cognito/API endpoints, keystore release signing, hardware capture, and live cloud verification). Code was written with Antigravity AI assistance; cryptography relies on Android Keystore, Google Tink, and JCA/HKDF-SHA256; the cover artwork (`docs/media/winter-route-cover.webp`) is AI-generated concept art created with Antigravity (`Nano Banana`).
+**Sahil** built the Android client, offline replication, cryptography, cold-stress scoring and shared contracts. **Yash** built and deployed the AWS backend and integrated production sign-in. The team used Antigravity for coding assistance and Nano Banana for the winter illustration. Codex helped write the README and render the original protocol animation locally with Pillow.
+
+Report security issues privately to **CyberCodezilla** using the [security policy](SECURITY.md). See the [privacy notice](PRIVACY.md), [third-party notices](THIRD_PARTY_NOTICES.md), [MIT license](LICENSE) and [full architecture](docs/architecture.md).
