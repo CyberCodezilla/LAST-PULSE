@@ -1,63 +1,224 @@
 ---
 ---
 <section id="how-it-works" class="section-snow handoff-sec" aria-labelledby="handoff-title">
-  <div class="container">
+  <!-- Subtle alpine contour sheet spanning the entire open snowfield -->
+  <svg class="topo-bg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#b9cce0" stroke-width="1.2">
+      <path d="M-80 180 C180 120 340 240 620 170 C900 100 1120 220 1520 150" opacity="0.55" />
+      <path d="M-80 230 C200 170 360 285 650 218 C940 150 1140 265 1520 205" opacity="0.45" />
+      <path d="M-80 290 C220 235 420 330 700 268 C980 205 1170 315 1520 265" opacity="0.35" />
+      <path d="M-80 510 C200 440 430 560 720 480 C1010 400 1210 530 1520 465" opacity="0.42" />
+      <path d="M-80 565 C220 500 460 615 745 535 C1030 455 1230 580 1520 520" opacity="0.32" />
+      <path d="M-80 625 C240 560 490 665 775 595 C1060 525 1255 635 1520 580" opacity="0.22" />
+    </g>
+    <g fill="none" stroke="#8aa8c7" stroke-width="1" opacity="0.28">
+      <ellipse cx="1220" cy="145" rx="180" ry="72" />
+      <ellipse cx="1220" cy="145" rx="126" ry="48" />
+      <ellipse cx="1220" cy="145" rx="70" ry="26" />
+      <ellipse cx="170" cy="540" rx="200" ry="86" />
+      <ellipse cx="170" cy="540" rx="135" ry="56" />
+      <ellipse cx="170" cy="540" rx="72" ry="30" />
+    </g>
+  </svg>
+
+  <div class="container handoff-inner">
     <div class="sec-head">
       <div class="kicker" style="color: #0f4c81;">
         <span class="kicker-dot" aria-hidden="true"></span>
-        <span>Interactive simulation · fictional data</span>
+        <span>Interactive simulation · fictional route</span>
       </div>
       <h2 id="handoff-title" class="display-h2">Switch off the lead phone yourself.</h2>
       <p class="sec-sub">
-        Follow one orange route line from Phone A to Phone B. Try saving, editing, and turning Phone A off — this runs locally in your browser and never touches Bluetooth, battery sensors, or AWS.
+        Trace one route revision from Phone A to Phone B over local radios. Try saving, editing a new checkpoint, and powering Phone A down — runs locally in your browser with no Bluetooth, sensors, or AWS calls.
       </p>
     </div>
 
-    <div class="demo-board" id="receipt-demo" data-state="start">
-      <div class="phones-row">
-        <!-- Phone A (Creator) -->
-        <article class="sim-phone" id="sim-a" aria-label="Phone A creator state">
-          <header class="sim-top">
-            <span class="sim-role">Phone A · Creator</span>
-            <span class="sim-rev tabular" id="sim-a-rev">rev 2</span>
-          </header>
-          <div class="sim-screen">
-            <div class="sim-point" id="sim-a-point">North Gate</div>
-            <div class="sim-extra" id="sim-a-extra">Base checkpoints only</div>
-            <div class="sim-status badge-pending" id="sim-a-status">Local edit only — awaiting receipt</div>
-            <div class="sim-dark-veil" id="sim-a-veil" aria-hidden="true">
-              <span>Phone A powered off</span>
+    <div class="field-mat" id="receipt-demo" data-state="start">
+      <div class="phones-stage">
+        <!-- PHONE A: Realistic machined aluminum frame -->
+        <article class="hw-phone" id="sim-a" aria-label="Phone A creator state">
+          <div class="hw-btn hw-pwr" aria-hidden="true"></div>
+          <div class="hw-btn hw-vol" aria-hidden="true"></div>
+          <div class="hw-glass">
+            <div class="hw-notch" aria-hidden="true"></div>
+            <div class="hw-statusbar" aria-hidden="true">
+              <span class="tabular">02:43</span>
+              <span class="hw-icons">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>
+                <span class="bat-pill bat-low"><span></span></span>
+                <span class="tabular">24%</span>
+              </span>
+            </div>
+
+            <div class="hw-app-bar">
+              <span class="hw-role-dot dot-orange" aria-hidden="true"></span>
+              <span class="hw-role-label">Phone A · Creator</span>
+              <span class="hw-rev-chip tabular" id="sim-a-rev">rev 2</span>
+            </div>
+
+            <!-- Live mini topographic route map inside OLED screen -->
+            <div class="oled-map">
+              <svg viewBox="0 0 260 112" class="map-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ridgeGlowA" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#ff762e" stop-opacity="0.35" />
+                  </linearGradient>
+                </defs>
+                <!-- Subtle elevation contour lines -->
+                <path d="M-8 90 Q60 66 130 78 T268 48" fill="none" stroke="#1e3a57" stroke-width="1" />
+                <path d="M-8 66 Q72 42 136 56 T268 24" fill="none" stroke="#1e3a57" stroke-width="1" />
+                <path d="M-8 104 Q80 86 140 94 T268 72" fill="none" stroke="#162d45" stroke-width="1" />
+                <!-- Active route path -->
+                <path d="M26 84 C68 74 92 48 134 52 C156 54 166 40 182 36" fill="none" stroke="#ff762e" stroke-width="3" stroke-linecap="round" />
+                <!-- Optional rev 3 branch (Stone Bridge) -->
+                <g class="stone-branch" id="sim-a-branch">
+                  <path d="M182 36 Q208 26 232 30" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round" />
+                  <circle cx="232" cy="30" r="5" fill="#08121e" stroke="#fbbf24" stroke-width="2.2" />
+                  <text x="200" y="19" fill="#fde68a" font-size="9.5" font-weight="700" font-family="system-ui, sans-serif">Stone Br.</text>
+                </g>
+                <!-- Waypoint markers -->
+                <circle cx="26" cy="84" r="4.5" fill="#7dd3fc" />
+                <text x="16" y="102" fill="#9cb4c9" font-size="9.5" font-family="system-ui, sans-serif">Pine Fork</text>
+                <circle cx="134" cy="52" r="3.5" fill="#e0f2fe" />
+                <circle cx="182" cy="36" r="6" fill="#ff762e" stroke="#fff7ed" stroke-width="2" />
+                <text x="136" y="28" fill="#e0f2fe" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">North Gate</text>
+              </svg>
+            </div>
+
+            <div class="hw-card-body">
+              <div class="hw-point" id="sim-a-point">North Gate</div>
+              <div class="hw-extra" id="sim-a-extra">Base checkpoints · local save</div>
+              <div class="hw-status-row">
+                <span class="badge-pending" id="sim-a-status">Awaiting peer receipt</span>
+              </div>
+              <div class="hw-hash-line mono tabular" id="sim-a-hash">hash · rev2:9a3f…d41b</div>
+            </div>
+
+            <div class="hw-nav-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+
+            <!-- Realistic OLED shutdown veil -->
+            <div class="oled-off" id="sim-a-veil" aria-hidden="true">
+              <div class="off-line"></div>
+              <div class="off-label">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                <span>Battery depleted · Phone A dark</span>
+              </div>
             </div>
           </div>
         </article>
 
-        <!-- Route & receipt connector -->
-        <div class="sim-bridge" aria-hidden="true">
-          <svg viewBox="0 0 220 72" width="220" height="72" class="bridge-svg">
-            <path class="rail-fwd" d="M 8 24 Q 110 2 212 24" />
-            <path class="rail-ret" d="M 212 48 Q 110 70 8 48" />
-            <path class="pulse-fwd" id="path-fwd" d="M 8 24 Q 110 2 212 24" />
-            <path class="pulse-ret" id="path-ret" d="M 212 48 Q 110 70 8 48" />
+        <!-- CENTER RADIO & ENCRYPTED PACKET BRIDGE -->
+        <div class="radio-bridge" aria-hidden="true">
+          <svg viewBox="0 0 240 160" class="bridge-svg">
+            <defs>
+              <linearGradient id="fwdGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ff762e" />
+                <stop offset="100%" stop-color="#ffb07d" />
+              </linearGradient>
+              <linearGradient id="retGrad" x1="1" y1="0" x2="0" y2="0">
+                <stop offset="0%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#86efac" />
+              </linearGradient>
+            </defs>
+
+            <!-- Concentric faint Nearby radio field arcs -->
+            <g class="radio-waves" fill="none" stroke="#94a3b8" stroke-width="1">
+              <circle cx="120" cy="80" r="34" opacity="0.28" stroke-dasharray="3 4" />
+              <circle cx="120" cy="80" r="56" opacity="0.18" />
+              <circle cx="120" cy="80" r="76" opacity="0.10" />
+            </g>
+
+            <!-- Outbound route guide rail & animated trace -->
+            <path class="rail-line" d="M 8 56 C 68 18 172 18 232 56" />
+            <path class="trace-line trace-fwd" id="path-fwd" d="M 8 56 C 68 18 172 18 232 56" stroke="url(#fwdGrad)" />
+
+            <!-- Return signed receipt guide rail & animated trace -->
+            <path class="rail-line" d="M 232 104 C 172 142 68 142 8 104" />
+            <path class="trace-line trace-ret" id="path-ret" d="M 232 104 C 172 142 68 142 8 104" stroke="url(#retGrad)" />
+
+            <!-- Moving encrypted envelope chip (visible during transit) -->
+            <g class="pkt-chip pkt-fwd" id="pkt-fwd">
+              <rect x="-18" y="-12" width="36" height="24" rx="6" fill="#0d1c2e" stroke="#ff762e" stroke-width="2" />
+              <path d="M-9 -2 V-6 a4 4 0 0 1 8 0 V-2" transform="translate(5,0)" fill="none" stroke="#ffb07d" stroke-width="1.8" />
+              <rect x="-7" y="-1" width="14" height="9" rx="2" fill="#ff762e" />
+            </g>
+
+            <!-- Moving signed receipt slip (visible during return) -->
+            <g class="pkt-chip pkt-ret" id="pkt-ret">
+              <rect x="-18" y="-12" width="36" height="24" rx="6" fill="#052e16" stroke="#22c55e" stroke-width="2" />
+              <path d="M-7 0 L-2 5 L8 -5" fill="none" stroke="#86efac" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- Center link badge -->
+            <g transform="translate(120,80)">
+              <rect x="-56" y="-15" width="112" height="30" rx="15" fill="#ffffff" stroke="#c7d7e6" stroke-width="1.2" />
+              <text text-anchor="middle" y="4" fill="#334e68" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif" id="bridge-svg-label">Nearby · offline</text>
+            </g>
           </svg>
           <div class="bridge-cap" id="bridge-cap">Not yet shared</div>
         </div>
 
-        <!-- Phone B (Companion) -->
-        <article class="sim-phone sim-phone-b" id="sim-b" aria-label="Phone B companion state">
-          <header class="sim-top">
-            <span class="sim-role">Phone B · Companion</span>
-            <span class="sim-rev tabular" id="sim-b-rev">rev 1</span>
-          </header>
-          <div class="sim-screen">
-            <div class="sim-point" id="sim-b-point">Pine Fork</div>
-            <div class="sim-extra" id="sim-b-extra">Earlier confirmed meeting point</div>
-            <div class="sim-status badge-pending" id="sim-b-status">Outdated copy (rev 1)</div>
+        <!-- PHONE B: Realistic machined aluminum frame -->
+        <article class="hw-phone hw-phone-b" id="sim-b" aria-label="Phone B companion state">
+          <div class="hw-btn hw-pwr" aria-hidden="true"></div>
+          <div class="hw-btn hw-vol" aria-hidden="true"></div>
+          <div class="hw-glass">
+            <div class="hw-notch" aria-hidden="true"></div>
+            <div class="hw-statusbar" aria-hidden="true">
+              <span class="tabular">02:43</span>
+              <span class="hw-icons">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>
+                <span class="bat-pill bat-ok"><span></span></span>
+                <span class="tabular">86%</span>
+              </span>
+            </div>
+
+            <div class="hw-app-bar">
+              <span class="hw-role-dot dot-ice" aria-hidden="true"></span>
+              <span class="hw-role-label">Phone B · Companion</span>
+              <span class="hw-rev-chip tabular" id="sim-b-rev">rev 1</span>
+            </div>
+
+            <div class="oled-map">
+              <svg viewBox="0 0 260 112" class="map-svg" aria-hidden="true">
+                <path d="M-8 90 Q60 66 130 78 T268 48" fill="none" stroke="#1e3a57" stroke-width="1" />
+                <path d="M-8 66 Q72 42 136 56 T268 24" fill="none" stroke="#1e3a57" stroke-width="1" />
+                <path d="M-8 104 Q80 86 140 94 T268 72" fill="none" stroke="#162d45" stroke-width="1" />
+                <!-- Old rev 1 pin (Pine Fork) -->
+                <g id="sim-b-old-pin">
+                  <circle cx="48" cy="78" r="6" fill="#fbbf24" stroke="#08121e" stroke-width="2" />
+                  <text x="16" y="64" fill="#fde68a" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">Pine Fork</text>
+                </g>
+                <!-- Confirmed rev 2 route revealed after commit -->
+                <g id="sim-b-new-route" class="new-route-hidden">
+                  <path d="M26 84 C68 74 92 48 134 52 C156 54 166 40 182 36" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="26" cy="84" r="4" fill="#7dd3fc" />
+                  <circle cx="134" cy="52" r="3.5" fill="#e0f2fe" />
+                  <circle cx="182" cy="36" r="6" fill="#22c55e" stroke="#ecfdf5" stroke-width="2" />
+                  <text x="136" y="28" fill="#86efac" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">North Gate</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="hw-card-body">
+              <div class="hw-point" id="sim-b-point">Pine Fork</div>
+              <div class="hw-extra" id="sim-b-extra">Earlier confirmed meeting point</div>
+              <div class="hw-status-row">
+                <span class="badge-pending" id="sim-b-status">Outdated copy (rev 1)</span>
+              </div>
+              <div class="hw-hash-line mono tabular" id="sim-b-hash">SQLite · rev1:4c18…07aa</div>
+            </div>
+
+            <div class="hw-nav-bar" aria-hidden="true"><span></span><span></span><span></span></div>
           </div>
         </article>
       </div>
 
       <div class="demo-outcome" id="demo-outcome" role="status" aria-live="polite">
-        A local edit changes only Phone A’s copy. Share revision 2 to see when the receipt proves Phone B saved it.
+        A local edit changes only Phone A’s copy. Share revision 2 to watch the encrypted payload commit to SQLite and return a signed receipt.
       </div>
 
       <div class="demo-controls">
@@ -85,24 +246,77 @@
       </noscript>
     </div>
 
+    <!-- Physical Artifact Comparison: Bluetooth "Sent" vs LASTPULSE Cardstock Receipt Slip -->
     <div class="receipt-strip">
       <div class="receipt-art">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="/motion/receipt-still.webp" />
-          <img
-            data-motion-webp="/motion/receipt.webp"
-            data-motion-still="/motion/receipt-still.webp"
-            src="/motion/receipt-still.webp"
-            width="640"
-            height="260"
-            alt="Animated receipt diagram showing Phone A sending North Gate rev 2 and Phone B returning a green signed ECDSA receipt."
-            loading="lazy"
-          />
-        </picture>
+        <svg viewBox="0 0 600 264" class="artifact-svg" role="img" aria-label="Comparison between an unconfirmed plain Bluetooth Sent bubble and a perforated LASTPULSE signed ECDSA receipt slip.">
+          <defs>
+            <filter id="slipShadow" x="-12%" y="-12%" width="124%" height="132%">
+              <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0d1b2a" flood-opacity="0.16" />
+            </filter>
+          </defs>
+
+          <!-- Left: ephemeral Bluetooth "Sent" ghost card -->
+          <g transform="translate(18,46)">
+            <rect width="218" height="162" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 5" />
+            <circle cx="38" cy="40" r="16" fill="#e2e8f0" />
+            <path d="M33 34 l10 10 l-5 5 v-18 l5 5 l-10 10" fill="none" stroke="#64748b" stroke-width="2" stroke-linejoin="round" />
+            <text x="64" y="38" fill="#475569" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Plain Bluetooth</text>
+            <text x="64" y="54" fill="#94a3b8" font-size="11" font-family="system-ui, sans-serif">Quick Share · AirDrop-style</text>
+            <rect x="22" y="76" width="174" height="36" rx="18" fill="#e2e8f0" />
+            <text x="109" y="99" text-anchor="middle" fill="#475569" font-size="14" font-weight="700" font-family="system-ui, sans-serif">“File sent”  ?</text>
+            <text x="22" y="138" fill="#64748b" font-size="11.5" font-family="system-ui, sans-serif">No save proof · no revision hash</text>
+          </g>
+
+          <!-- Subtle VS divider -->
+          <g transform="translate(260,127)">
+            <circle r="16" fill="#0d1b2a" />
+            <text text-anchor="middle" y="4" fill="#7dd3fc" font-size="10.5" font-weight="800" font-family="system-ui, sans-serif">VS</text>
+          </g>
+
+          <!-- Right: tactile perforated thermal/cardstock ECDSA receipt slip -->
+          <g transform="translate(298,18)" filter="url(#slipShadow)">
+            <!-- Serrated top & bottom receipt silhouette -->
+            <path d="M0 10 L10 0 L20 10 L30 0 L40 10 L50 0 L60 10 L70 0 L80 10 L90 0 L100 10 L110 0 L120 10 L130 0 L140 10 L150 0 L160 10 L170 0 L180 10 L190 0 L200 10 L210 0 L220 10 L230 0 L240 10 L250 0 L260 10 L270 0 L280 10 L280 218 L270 228 L260 218 L250 228 L240 218 L230 228 L220 218 L210 228 L200 218 L190 228 L180 218 L170 228 L160 218 L150 228 L140 218 L130 228 L120 218 L110 228 L100 218 L90 228 L80 218 L70 228 L60 218 L50 228 L40 218 L30 228 L20 218 L10 228 L0 218 Z" fill="#fffdf8" stroke="#d6cfc2" stroke-width="1" />
+            <!-- Header bar -->
+            <rect x="20" y="26" width="240" height="2" fill="#0d1b2a" />
+            <text x="20" y="47" fill="#0d1b2a" font-size="12" font-weight="800" letter-spacing="1.4" font-family="ui-monospace, Consolas, monospace">LASTPULSE · RECEIPT</text>
+            <text x="260" y="47" text-anchor="end" fill="#64748b" font-size="10.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">REV #02</text>
+            <line x1="20" y1="58" x2="260" y2="58" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+
+            <!-- Monospace receipt ledger -->
+            <text x="20" y="80" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">MEETING</text>
+            <text x="260" y="80" text-anchor="end" fill="#0d1b2a" font-size="11.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">North Gate</text>
+            <text x="20" y="100" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">STORAGE</text>
+            <text x="260" y="100" text-anchor="end" fill="#0d1b2a" font-size="11" font-weight="700" font-family="ui-monospace, Consolas, monospace">SQLite COMMIT OK</text>
+            <text x="20" y="120" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">HASH</text>
+            <text x="260" y="120" text-anchor="end" fill="#0f4c81" font-size="11" font-weight="700" font-family="ui-monospace, Consolas, monospace">9a3f8c…d41b</text>
+            <text x="20" y="140" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">SIGNER</text>
+            <text x="260" y="140" text-anchor="end" fill="#0d1b2a" font-size="11" font-weight="700" font-family="ui-monospace, Consolas, monospace">ECDSA P-256</text>
+
+            <line x1="20" y1="154" x2="260" y2="154" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+
+            <!-- Barcode visual strip -->
+            <g fill="#1e293b" opacity="0.82" transform="translate(20,166)">
+              <rect x="0" width="3" height="22" /><rect x="6" width="1.5" height="22" /><rect x="11" width="4" height="22" />
+              <rect x="18" width="2" height="22" /><rect x="24" width="1.5" height="22" /><rect x="29" width="5" height="22" />
+              <rect x="38" width="2" height="22" /><rect x="44" width="3" height="22" /><rect x="50" width="1.5" height="22" />
+              <rect x="55" width="4" height="22" /><rect x="62" width="2" height="22" /><rect x="68" width="3" height="22" />
+              <rect x="74" width="1.5" height="22" /><rect x="80" width="4" height="22" /><rect x="88" width="2" height="22" />
+            </g>
+
+            <!-- Embossed tilted green VERIFIED stamp -->
+            <g transform="translate(194,180) rotate(-9)">
+              <rect x="-56" y="-17" width="112" height="34" rx="6" fill="rgba(34,197,94,0.12)" stroke="#15803d" stroke-width="2.4" />
+              <path d="M-40 0 l5 5 l10 -10" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="10" y="5" text-anchor="middle" fill="#15803d" font-size="13" font-weight="900" letter-spacing="1.2" font-family="system-ui, sans-serif">VERIFIED</text>
+            </g>
+          </g>
+        </svg>
       </div>
       <div class="receipt-copy">
         <h3>Why a receipt matters</h3>
-        <p>Plain Bluetooth only says “Sent”. LASTPULSE writes to SQLite on Phone B <strong>first</strong>, then signs a receipt tied to the exact revision hash — so Phone A never displays green until the save is durable.</p>
+        <p>Plain Bluetooth only says “Sent”. LASTPULSE writes the encrypted route to SQLite on Phone B <strong>first</strong>, then signs a cryptographic receipt tied to the exact revision hash — so Phone A never displays green until the save is durable.</p>
       </div>
     </div>
   </div>
@@ -114,12 +328,18 @@
   const aPoint = document.getElementById('sim-a-point');
   const aExtra = document.getElementById('sim-a-extra');
   const aStatus = document.getElementById('sim-a-status');
+  const aHash = document.getElementById('sim-a-hash');
+  const aBranch = document.getElementById('sim-a-branch');
   const aVeil = document.getElementById('sim-a-veil');
   const bRev = document.getElementById('sim-b-rev');
   const bPoint = document.getElementById('sim-b-point');
   const bExtra = document.getElementById('sim-b-extra');
   const bStatus = document.getElementById('sim-b-status');
+  const bHash = document.getElementById('sim-b-hash');
+  const bOldPin = document.getElementById('sim-b-old-pin');
+  const bNewRoute = document.getElementById('sim-b-new-route');
   const bridgeCap = document.getElementById('bridge-cap');
+  const bridgeSvgLabel = document.getElementById('bridge-svg-label');
   const outcome = document.getElementById('demo-outcome');
   const btnShare = document.getElementById('btn-share') as HTMLButtonElement | null;
   const btnEdit = document.getElementById('btn-edit') as HTMLButtonElement | null;
@@ -130,6 +350,8 @@
   const drwMiss = document.getElementById('drw-miss');
   const pathFwd = document.getElementById('path-fwd');
   const pathRet = document.getElementById('path-ret');
+  const pktFwd = document.getElementById('pkt-fwd');
+  const pktRet = document.getElementById('pkt-ret');
 
   let timers: number[] = [];
   let state = 'start'; // start | saved | edited | off | inspected
@@ -142,7 +364,7 @@
   }
 
   function render() {
-    if (!board || !aRev || !aPoint || !aExtra || !aStatus || !aVeil || !bRev || !bPoint || !bExtra || !bStatus || !bridgeCap || !outcome || !btnShare || !btnEdit || !btnOff || !btnInspect || !drawer || !drwMiss || !pathFwd || !pathRet) return;
+    if (!board || !aRev || !aPoint || !aExtra || !aStatus || !aHash || !aBranch || !aVeil || !bRev || !bPoint || !bExtra || !bStatus || !bHash || !bOldPin || !bNewRoute || !bridgeCap || !bridgeSvgLabel || !outcome || !btnShare || !btnEdit || !btnOff || !btnInspect || !drawer || !drwMiss || !pathFwd || !pathRet || !pktFwd || !pktRet) return;
     board.dataset.state = state;
     btnShare.hidden = state !== 'start';
     btnEdit.hidden = state !== 'saved';
@@ -150,34 +372,47 @@
     btnInspect.hidden = state !== 'off';
     drawer.hidden = state !== 'inspected';
     aVeil.classList.toggle('is-dark', state === 'off' || state === 'inspected');
+    aBranch.classList.toggle('show-branch', state === 'edited' || (hadEditBeforeOff && (state === 'off' || state === 'inspected')));
+    pktFwd.classList.remove('in-flight');
+    pktRet.classList.remove('in-flight');
 
     if (state === 'start') {
       aRev.textContent = 'rev 2';
       aPoint.textContent = 'North Gate';
-      aExtra.textContent = 'Base checkpoints only';
-      aStatus.textContent = 'Local edit only — awaiting receipt';
-      aStatus.className = 'sim-status badge-pending';
+      aExtra.textContent = 'Base checkpoints · local save';
+      aStatus.textContent = 'Awaiting peer receipt';
+      aStatus.className = 'badge-pending';
+      aHash.textContent = 'hash · rev2:9a3f…d41b';
       bRev.textContent = 'rev 1';
       bPoint.textContent = 'Pine Fork';
       bExtra.textContent = 'Earlier confirmed meeting point';
       bStatus.textContent = 'Outdated copy (rev 1)';
-      bStatus.className = 'sim-status badge-pending';
+      bStatus.className = 'badge-pending';
+      bHash.textContent = 'SQLite · rev1:4c18…07aa';
+      bOldPin.style.opacity = '1';
+      bNewRoute.classList.remove('is-shown');
+      bridgeSvgLabel.textContent = 'Nearby · offline';
       bridgeCap.textContent = 'Not yet shared';
-      outcome.textContent = 'A local edit changes only Phone A’s copy. Share revision 2 to see when the receipt proves Phone B saved it.';
+      outcome.textContent = 'A local edit changes only Phone A’s copy. Share revision 2 to watch the encrypted payload commit to SQLite and return a signed receipt.';
       pathFwd.classList.remove('active');
       pathRet.classList.remove('active');
     } else if (state === 'saved') {
       aRev.textContent = 'rev 2';
       aPoint.textContent = 'North Gate';
-      aExtra.textContent = 'Base checkpoints only';
+      aExtra.textContent = 'Base checkpoints · confirmed';
       aStatus.textContent = '1 verified peer copy (rev 2)';
-      aStatus.className = 'sim-status badge-verified';
+      aStatus.className = 'badge-verified';
+      aHash.textContent = 'receipt · ECDSA P-256 OK';
       bRev.textContent = 'rev 2';
       bPoint.textContent = 'North Gate';
-      bExtra.textContent = 'Saved offline in SQLite';
-      bStatus.textContent = 'Signed receipt returned (rev 2)';
-      bStatus.className = 'sim-status badge-verified';
-      bridgeCap.textContent = 'Receipt confirmed · rev 2';
+      bExtra.textContent = 'Committed offline to SQLite';
+      bStatus.textContent = 'Signed receipt returned';
+      bStatus.className = 'badge-verified';
+      bHash.textContent = 'SQLite · rev2:9a3f…d41b';
+      bOldPin.style.opacity = '0';
+      bNewRoute.classList.add('is-shown');
+      bridgeSvgLabel.textContent = 'Receipt OK · r2';
+      bridgeCap.textContent = 'ECDSA receipt verified on A';
       outcome.textContent = 'Only after Phone B committed revision 2 and signed a receipt did Phone A turn green. Add a checkpoint or switch Phone A off.';
       pathFwd.classList.add('active');
       pathRet.classList.add('active');
@@ -185,23 +420,31 @@
       aRev.textContent = 'rev 3';
       aPoint.textContent = 'North Gate';
       aExtra.textContent = '+ Stone Bridge (unsynced)';
-      aStatus.textContent = 'rev 3 awaiting receipt · rev 2 confirmed';
-      aStatus.className = 'sim-status badge-pending';
+      aStatus.textContent = 'rev 3 pending · rev 2 confirmed';
+      aStatus.className = 'badge-pending';
+      aHash.textContent = 'hash · rev3:f812…c092';
       bRev.textContent = 'rev 2';
       bPoint.textContent = 'North Gate';
-      bExtra.textContent = 'Saved offline in SQLite';
+      bExtra.textContent = 'Committed offline to SQLite';
       bStatus.textContent = 'Still holds confirmed rev 2';
-      bStatus.className = 'sim-status badge-verified';
-      bridgeCap.textContent = 'rev 3 not yet confirmed';
-      outcome.textContent = 'Stone Bridge exists only on Phone A (rev 3). Phone A keeps the earlier rev 2 receipt until a new rev 3 receipt arrives.';
+      bStatus.className = 'badge-verified';
+      bHash.textContent = 'SQLite · rev2:9a3f…d41b';
+      bOldPin.style.opacity = '0';
+      bNewRoute.classList.add('is-shown');
+      bridgeSvgLabel.textContent = 'r3 unsent';
+      bridgeCap.textContent = 'Stone Bridge not yet confirmed';
+      outcome.textContent = 'Stone Bridge exists only on Phone A (rev 3). Phone A preserves the earlier rev 2 receipt until a new rev 3 receipt arrives.';
       pathFwd.classList.add('active');
       pathRet.classList.remove('active');
     } else if (state === 'off' || state === 'inspected') {
       bRev.textContent = 'rev 2';
       bPoint.textContent = 'North Gate';
       bStatus.textContent = 'Readable offline (rev 2)';
-      bStatus.className = 'sim-status badge-verified';
-      bridgeCap.textContent = 'Phone A offline';
+      bStatus.className = 'badge-verified';
+      bOldPin.style.opacity = '0';
+      bNewRoute.classList.add('is-shown');
+      bridgeSvgLabel.textContent = 'Peer A dark';
+      bridgeCap.textContent = 'Phone B serves local SQLite';
       outcome.textContent = hadEditBeforeOff
         ? 'B still has North Gate, revision 2. Stone Bridge was added later on rev 3 without a receipt.'
         : 'B still has North Gate, revision 2 saved offline even after Phone A shut down.';
@@ -219,19 +462,27 @@
     }
     btnShare.disabled = true;
     pathFwd?.classList.add('active');
-    if (bridgeCap) bridgeCap.textContent = 'Saving to SQLite on B...';
-    if (outcome) outcome.textContent = 'Sending encrypted revision 2 to Phone B...';
+    pktFwd?.classList.add('in-flight');
+    if (bridgeSvgLabel) bridgeSvgLabel.textContent = 'Encrypting…';
+    if (bridgeCap) bridgeCap.textContent = 'Sending rev 2 over P2P link…';
+    if (outcome) outcome.textContent = 'Sending Tink AEAD encrypted revision 2 to Phone B…';
     timers.push(window.setTimeout(() => {
-      pathRet?.classList.add('active');
-      if (bridgeCap) bridgeCap.textContent = 'Returning signed receipt...';
+      pktFwd?.classList.remove('in-flight');
       if (bRev) bRev.textContent = 'rev 2';
       if (bPoint) bPoint.textContent = 'North Gate';
+      if (bHash) bHash.textContent = 'SQLite · rev2:9a3f…d41b';
+      if (bOldPin) bOldPin.style.opacity = '0.2';
+      bNewRoute?.classList.add('is-shown');
+      pathRet?.classList.add('active');
+      pktRet?.classList.add('in-flight');
+      if (bridgeSvgLabel) bridgeSvgLabel.textContent = 'Signing r2…';
+      if (bridgeCap) bridgeCap.textContent = 'SQLite commit OK → returning receipt…';
       timers.push(window.setTimeout(() => {
         btnShare.disabled = false;
         state = 'saved';
         render();
-      }, 420));
-    }, 450));
+      }, 620));
+    }, 640));
   });
 
   btnEdit?.addEventListener('click', () => {
@@ -265,133 +516,269 @@
 
 <style>
   .handoff-sec {
-    padding: 72px 0;
+    position: relative;
+    overflow: hidden;
+    padding: 76px 0;
+  }
+  .topo-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .handoff-inner {
+    position: relative;
+    z-index: 1;
   }
   .sec-head {
     max-width: 720px;
-    margin-bottom: 34px;
+    margin-bottom: 32px;
   }
   .sec-sub {
-    margin: 14px 0 0;
+    margin: 12px 0 0;
     color: var(--muted-light);
-    font-size: 1.08rem;
+    font-size: 1.06rem;
   }
-  .demo-board {
-    background: var(--snow-surface);
-    border: 1px solid var(--snow-line);
-    border-radius: 22px;
+  .field-mat {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid #c5d6e6;
+    border-radius: 26px;
     padding: 28px;
-    box-shadow: 0 18px 40px rgba(13, 27, 42, 0.08);
+    box-shadow: 0 24px 52px rgba(13, 27, 42, 0.1);
   }
-  .phones-row {
+  .phones-stage {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 20px;
     align-items: center;
   }
-  .sim-phone {
-    border-radius: 18px;
-    background: var(--navy);
-    color: var(--paper);
-    border: 2px solid #243b55;
-    overflow: hidden;
+
+  /* Machined anodized aluminum expedition phone */
+  .hw-phone {
+    position: relative;
+    max-width: 340px;
+    width: 100%;
+    margin-inline: auto;
+    padding: 8px;
+    border-radius: 32px;
+    background: linear-gradient(145deg, #435c77 0%, #1c2f45 38%, #0b1623 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(224, 242, 254, 0.45),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.65),
+      0 20px 38px rgba(8, 18, 30, 0.28);
   }
-  .sim-top {
+  .hw-btn {
+    position: absolute;
+    right: -3px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #5a7896, #1b2c40);
+  }
+  .hw-pwr { top: 82px; height: 34px; }
+  .hw-vol { top: 128px; height: 52px; }
+  .hw-glass {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(circle at 20% 0%, #132840 0%, #08121e 68%);
+    color: var(--paper);
+    border: 1.5px solid #040912;
+  }
+  .hw-notch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #02050a;
+    border: 1px solid rgba(125, 211, 252, 0.22);
+    margin: 8px auto 0;
+  }
+  .hw-statusbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px;
-    background: #0d1c2e;
-    border-bottom: 1px solid rgba(125, 211, 252, 0.14);
-    font-size: 0.88rem;
+    padding: 2px 14px 8px;
+    font-size: 0.72rem;
     font-weight: 700;
+    color: #b7cde0;
   }
-  .sim-rev {
-    color: var(--ice);
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: rgba(125, 211, 252, 0.14);
+  .hw-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
-  .sim-screen {
-    position: relative;
-    padding: 22px 18px 20px;
-    min-height: 152px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    justify-content: center;
+  .bat-pill {
+    width: 18px;
+    height: 9px;
+    border-radius: 2.5px;
+    border: 1px solid #9cb4c9;
+    padding: 1px;
+    display: inline-flex;
   }
-  .sim-point {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 2rem;
-    line-height: 1;
-  }
-  .sim-extra {
-    font-size: 0.94rem;
-    color: var(--muted-dark);
-  }
-  .sim-status {
-    align-self: flex-start;
-    margin-top: 6px;
-  }
-  .sim-dark-veil {
-    position: absolute;
-    inset: 0;
-    background: rgba(4, 9, 16, 0.92);
-    color: #94a3b8;
+  .bat-low span { width: 26%; height: 100%; background: #ff762e; border-radius: 1px; }
+  .bat-ok span { width: 86%; height: 100%; background: #22c55e; border-radius: 1px; }
+
+  .hw-app-bar {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 7px;
+    padding: 8px 14px;
+    background: rgba(16, 32, 51, 0.85);
+    border-top: 1px solid rgba(125, 211, 252, 0.12);
+    border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+    font-size: 0.82rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+  }
+  .hw-role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-orange { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+  .dot-ice { background: var(--ice); box-shadow: 0 0 8px var(--ice); }
+  .hw-role-label { flex: 1; }
+  .hw-rev-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    color: var(--ice);
+    background: rgba(125, 211, 252, 0.14);
+  }
+  .oled-map {
+    background: #071321;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.1);
+  }
+  .map-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .stone-branch {
+    opacity: 0;
+    transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .stone-branch.show-branch { opacity: 1; }
+  .new-route-hidden {
+    opacity: 0;
+    transition: opacity 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .new-route-hidden.is-shown { opacity: 1; }
+
+  .hw-card-body {
+    padding: 14px 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hw-point {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.95rem;
+    line-height: 1;
+  }
+  .hw-extra {
+    font-size: 0.88rem;
+    color: var(--muted-dark);
+  }
+  .hw-status-row { margin-top: 4px; }
+  .hw-hash-line {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: #7dd3fc;
+    opacity: 0.82;
+  }
+  .hw-nav-bar {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    padding: 10px 0 12px;
+    opacity: 0.45;
+  }
+  .hw-nav-bar span {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.5px solid #9cb4c9;
+  }
+  .hw-nav-bar span:nth-child(2) { border-radius: 50%; }
+
+  /* Realistic OLED power-off collapse */
+  .oled-off {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #060b12 0%, #02050a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 300ms ease-out;
+    transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .sim-dark-veil.is-dark {
-    opacity: 1;
+  .oled-off.is-dark { opacity: 0.96; }
+  .off-line {
+    width: 68%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #7dd3fc, transparent);
+    opacity: 0.45;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .sim-dark-veil {
-      transition: none;
-    }
+  .off-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 0.86rem;
+    font-weight: 700;
   }
-  .sim-bridge {
+
+  /* Bridge */
+  .radio-bridge {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
   }
   .bridge-svg {
-    max-width: 100%;
+    width: 100%;
+    max-width: 260px;
     height: auto;
   }
-  .rail-fwd,
-  .rail-ret {
+  .rail-line {
     fill: none;
-    stroke: #cbd5e1;
-    stroke-width: 2.5;
-    stroke-dasharray: 5 5;
+    stroke: #c5d6e6;
+    stroke-width: 2;
+    stroke-dasharray: 4 5;
   }
-  .pulse-fwd,
-  .pulse-ret {
+  .trace-line {
     fill: none;
-    stroke-width: 4;
+    stroke-width: 3.4;
     stroke-linecap: round;
-    stroke-dasharray: 240;
-    stroke-dashoffset: 240;
-    transition: stroke-dashoffset 450ms ease-out;
+    stroke-dasharray: 290;
+    stroke-dashoffset: 290;
+    transition: stroke-dashoffset 580ms cubic-bezier(0.77, 0, 0.175, 1);
   }
-  .pulse-fwd {
-    stroke: var(--orange);
+  .trace-line.active { stroke-dashoffset: 0; }
+  .pkt-chip { opacity: 0; transition: opacity 180ms ease; }
+  .pkt-fwd.in-flight {
+    opacity: 1;
+    animation: flyFwd 620ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
   }
-  .pulse-ret {
-    stroke: var(--verified);
+  .pkt-ret.in-flight {
+    opacity: 1;
+    animation: flyRet 600ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
   }
-  .pulse-fwd.active,
-  .pulse-ret.active {
-    stroke-dashoffset: 0;
+  @keyframes flyFwd {
+    0% { transform: translate(16px, 52px) scale(0.92); }
+    50% { transform: translate(120px, 24px) scale(1.04); }
+    100% { transform: translate(224px, 52px) scale(0.96); }
+  }
+  @keyframes flyRet {
+    0% { transform: translate(224px, 108px) scale(0.92); }
+    50% { transform: translate(120px, 136px) scale(1.04); }
+    100% { transform: translate(16px, 108px) scale(0.96); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .oled-off, .trace-line, .stone-branch, .new-route-hidden { transition: none; }
+    .pkt-fwd.in-flight, .pkt-ret.in-flight { animation: none; }
   }
   .bridge-cap {
     font-size: 0.85rem;
@@ -399,9 +786,10 @@
     color: var(--muted-light);
     text-align: center;
   }
+
   .demo-outcome {
-    margin-top: 20px;
-    padding: 14px 16px;
+    margin-top: 22px;
+    padding: 14px 18px;
     border-radius: 12px;
     background: #f0f6fc;
     border-left: 4px solid var(--orange);
@@ -421,11 +809,7 @@
     border: 1.5px solid var(--verified-dark);
     background: #f0fdf4;
   }
-  .drawer-title {
-    margin: 0 0 12px;
-    font-size: 1.05rem;
-    color: #052e16;
-  }
+  .drawer-title { margin: 0 0 12px; font-size: 1.05rem; color: #052e16; }
   .drawer-grid {
     margin: 0;
     display: grid;
@@ -433,50 +817,47 @@
     gap: 12px;
   }
   .drawer-grid dt {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #166534;
   }
-  .drawer-grid dd {
-    margin: 2px 0 0;
-    font-weight: 700;
-    color: #052e16;
-  }
-  .noscript-note {
-    margin-top: 14px;
-    font-size: 0.94rem;
-    color: var(--muted-light);
-  }
+  .drawer-grid dd { margin: 2px 0 0; font-weight: 700; color: #052e16; }
+  .noscript-note { margin-top: 14px; font-size: 0.94rem; color: var(--muted-light); }
+
+  /* Physical artifact receipt strip */
   .receipt-strip {
-    margin-top: 40px;
+    margin-top: 46px;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 28px;
     align-items: center;
   }
-  .receipt-art img {
+  .artifact-svg {
     width: 100%;
-    max-width: 560px;
+    max-width: 600px;
+    height: auto;
     margin-inline: auto;
+    display: block;
   }
   .receipt-copy h3 {
     font-family: var(--font-display);
-    font-size: 2rem;
-    margin: 0 0 8px;
+    font-size: 2.2rem;
+    margin: 0 0 10px;
     color: var(--ink-light);
   }
   .receipt-copy p {
     margin: 0;
     color: var(--muted-light);
+    font-size: 1.04rem;
   }
-  @media (min-width: 860px) {
-    .phones-row {
-      grid-template-columns: 1fr 220px 1fr;
+  @media (min-width: 900px) {
+    .phones-stage {
+      grid-template-columns: 1fr 240px 1fr;
     }
     .receipt-strip {
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.2fr 0.8fr;
     }
   }
 </style>
