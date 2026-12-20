@@ -130,7 +130,7 @@ def main():
               if (!f) return { ok: false, reason: 'no iframe' };
               const fr = f.getBoundingClientRect();
               return {
-                ok: f.src.includes('ZcpOQkgkR0E') && Math.abs(fr.y - box.y) < 3 && Math.abs(fr.width - box.width) < 3 && Math.abs(fr.height - box.height) < 3,
+                ok: f.src.includes('OK9AzPCjnZY') && Math.abs(fr.y - box.y) < 3 && Math.abs(fr.width - box.width) < 3 && Math.abs(fr.height - box.height) < 3,
                 src: f.src, topDelta: fr.y - box.y, dw: fr.width - box.width, dh: fr.height - box.height
               };
             }""")

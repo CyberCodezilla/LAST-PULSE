@@ -4,7 +4,7 @@
 
 LASTPULSE lets two nearby Android phones share a winter route offline and confirm which revision reached the other phone.
 
-[Watch demo (3:06)](https://youtu.be/ZcpOQkgkR0E) · [Download APK](https://lastpulse-frostrelay.vercel.app) · [Release v1.2.0](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Evidence](#evidence)
+[Watch demo (2:57)](https://youtu.be/OK9AzPCjnZY) · [Download APK](https://lastpulse-frostrelay.vercel.app) · [Release v1.2.0](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Evidence](#evidence)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/north-gate-still.webp">
@@ -105,7 +105,7 @@ If the creator never uploaded a snapshot, a new installation has nothing to rest
 
 ## Download and install
 
-**[Open the LASTPULSE launch page](https://lastpulse-frostrelay.vercel.app)** · [Direct APK (`v1.2.0`, 4.3 MB)](https://github.com/CyberCodezilla/LAST-PULSE/releases/download/v1.2.0/LASTPULSE-v1.2.0-release.apk) · [Release notes & SHA-256](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Demo video (3:06)](https://youtu.be/ZcpOQkgkR0E)
+**[Open the LASTPULSE launch page](https://lastpulse-frostrelay.vercel.app)** · [Direct APK (`v1.2.0`, 4.3 MB)](https://github.com/CyberCodezilla/LAST-PULSE/releases/download/v1.2.0/LASTPULSE-v1.2.0-release.apk) · [Release notes & SHA-256](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Demo video (2:57)](https://youtu.be/OK9AzPCjnZY)
 
 <a href="https://lastpulse-frostrelay.vercel.app">
   <img src="docs/media/site/landing-desktop.webp" width="800" alt="LASTPULSE by FrostRelay landing page with live Download APK action and real Android Route Card capture inside a dimensional phone frame.">
@@ -144,7 +144,7 @@ On 18 December 2026, [mobile and contract checks](https://github.com/CyberCodezi
 | Check | Recorded outcome |
 | --- | --- |
 | Synthetic replay | 17 Dec 2026 · [Five cases passed](docs/evidence/experiments.csv). |
-| Demo video & physical run | 20 Dec 2026 · Recorded on two Android 12 phones (offline Airplane Mode transfer, Phone A shutdown survival, live AWS `ap-south-1` upload, read-only restore, and signed deletion): [Watch on YouTube (3:06)](https://youtu.be/ZcpOQkgkR0E). |
+| Demo video & physical run | 20 Dec 2026 · Recorded on two Android 12 phones (offline Airplane Mode transfer, Phone A shutdown survival, live AWS `ap-south-1` upload, read-only restore, and signed deletion): [Watch on YouTube (2:57)](https://youtu.be/OK9AzPCjnZY). |
 | Physical test ledger | [`docs/evidence/manual-tests.json`](docs/evidence/manual-tests.json) retains its pre-release checklist until the full formal matrix is updated per device. |
 | Release binary | 20 Dec 2026 · [`v1.2.0`](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) signed with FrostRelay RSA-4096 release key (v3 verified, anonymous download SHA-256 matched). |
 | Database integration | 18 Dec 2026 · [PR #2](https://github.com/CyberCodezilla/LAST-PULSE/pull/2) reports one [live DynamoDB test](backend/test/live/dynamodb_live.test.ts) passed, including duplicate handling and cleanup. |

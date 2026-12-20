@@ -11,13 +11,13 @@ export const SITE = {
   licenseUrl: 'https://github.com/CyberCodezilla/LAST-PULSE/blob/main/LICENSE',
   // Set once Sahil shares the uploaded YouTube video URL (never guess or fabricate a video ID!)
   film: {
-    durationLabel: '3:06',
+    durationLabel: '2:57',
     title: 'LASTPULSE v1.2 — Offline Two-Phone Transfer & Live AWS Recovery',
-    youtubeId: 'ZcpOQkgkR0E' as string,
-    watchUrl: 'https://youtu.be/ZcpOQkgkR0E' as string,
+    youtubeId: 'OK9AzPCjnZY' as string,
+    watchUrl: 'https://youtu.be/OK9AzPCjnZY' as string,
     posterSrc: '/product/video-poster.webp',
     transcriptSummary:
-      '0:00 Cold-trail problem · 0:14 Plain Bluetooth vs LASTPULSE · 0:34 Airplane Mode air-gapped setup · 0:57 Nearby pairing & 4-digit SAS · 1:11 SQLite commit + signed ECDSA receipt · 1:25 Live Cold-Stress Index · 1:37 Phone A shutdown survival · 1:51 Zero-knowledge AWS architecture · 2:10 Live upload (ap-south-1) · 2:25 Clean-device READ ONLY restore · 2:40 Signed deletion (DELETING · Gen 2).',
+      '0:00 Cold-trail problem · 0:13 Plain Bluetooth vs LASTPULSE · 0:32 Airplane Mode air-gapped setup · 0:54 Nearby pairing & 4-digit SAS · 1:07 SQLite commit + signed ECDSA receipt · 1:21 Live Cold-Stress Index · 1:32 Phone A shutdown survival · 1:46 Zero-knowledge AWS architecture · 2:04 Live upload (ap-south-1) · 2:18 Clean-device READ ONLY restore · 2:32 Signed deletion (DELETING · Gen 2).',
   },
 } as const;
 
