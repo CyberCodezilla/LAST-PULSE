@@ -1,0 +1,211 @@
+---
+---
+<section id="technology" class="section-dark tech-sec" aria-labelledby="tech-title">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" style="color: #7dd3fc;">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>Winter logic &amp; optional cloud recovery</span>
+      </div>
+      <h2 id="tech-title" class="display-h2">Three distinct mechanisms, zero plaintext on AWS.</h2>
+      <p class="sec-sub">
+        Every animation loads only when scrolled into view and can be paused or replaced with a still frame.
+      </p>
+    </div>
+
+    <div class="tech-list">
+      <!-- 1. Mechanical Cold-Stress Dial -->
+      <article class="tech-row">
+        <div class="tech-art">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="/motion/cold-dial-still.webp" />
+            <img
+              class="motion-img"
+              data-motion-webp="/motion/cold-dial.webp"
+              data-motion-still="/motion/cold-dial-still.webp"
+              src="/motion/cold-dial-still.webp"
+              width="560"
+              height="360"
+              alt="Synthetic mechanical dual-needle dial comparing Phone A at 3 degrees Celsius (34 percent, score 60) with Phone B at 18 degrees Celsius (48 percent, score 0)."
+              loading="lazy"
+            />
+          </picture>
+          <button type="button" class="motion-toggle" data-toggle-motion aria-pressed="true">Pause motion</button>
+        </div>
+        <div class="tech-copy">
+          <h3>Cold-Stress Index (synthetic replay)</h3>
+          <p>
+            Scores charge, battery temperature, and voltage/thermal drift from 0 to 100. In the synthetic replay, <strong>B</strong> (48%, 18 °C, score 0/100) is suggested over <strong>A</strong> (34%, 3 °C, score 60/100) and a cooler higher-charge third phone. The index is an engineering advisory — the group decides.
+          </p>
+        </div>
+      </article>
+
+      <!-- 2. Isometric AWS Cutaway -->
+      <article class="tech-row tech-row-rev">
+        <div class="tech-art">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="/motion/cloud-cutaway-still.webp" />
+            <img
+              class="motion-img"
+              data-motion-webp="/motion/cloud-cutaway.webp"
+              data-motion-still="/motion/cloud-cutaway-still.webp"
+              src="/motion/cloud-cutaway-still.webp"
+              width="560"
+              height="360"
+              alt="Cutaway layers showing Cognito issuing an identity token, API Gateway checking access, Lambda validating proofs, and DynamoDB storing encrypted ciphertext only."
+              loading="lazy"
+            />
+          </picture>
+          <button type="button" class="motion-toggle" data-toggle-motion aria-pressed="true">Pause motion</button>
+        </div>
+        <div class="tech-copy">
+          <h3>Zero-knowledge optional AWS path</h3>
+          <p>
+            Cloud backup stays off until the creator enables it, verifies a recovery code, and signs in with Cognito PKCE. AWS <span class="mono">ap-south-1</span> validates requests through API Gateway and Lambda and stores opaque AES-256-GCM ciphertext in DynamoDB. Private contacts, notes, and manual check-ins stay local only; deletion is a separate signed request cleaned up later by EventBridge Scheduler.
+          </p>
+        </div>
+      </article>
+
+      <!-- 3. Cream Field Sheet Read-Only Restore -->
+      <article class="tech-row">
+        <div class="tech-art">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="/motion/route-fold-still.webp" />
+            <img
+              class="motion-img"
+              data-motion-webp="/motion/route-fold.webp"
+              data-motion-still="/motion/route-fold-still.webp"
+              src="/motion/route-fold-still.webp"
+              width="560"
+              height="360"
+              alt="Unfolding cream field route sheet tracing an orange line to North Gate stamped READ-ONLY."
+              loading="lazy"
+            />
+          </picture>
+          <button type="button" class="motion-toggle" data-toggle-motion aria-pressed="true">Pause motion</button>
+        </div>
+        <div class="tech-copy">
+          <h3>Read-only clean-device restore</h3>
+          <p>
+            If a previously uploaded, unexpired snapshot exists, a replacement phone can sign into the creator account and unwrap it locally with the user-held recovery code. Restored routes open inside an isolated read-only store — they cannot edit revisions, sign receipts, or replicate to peers.
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  const imgs = document.querySelectorAll<HTMLImageElement>('img[data-motion-webp]');
+
+  function setPlaying(img: HTMLImageElement, play: boolean) {
+    const target = play ? img.dataset.motionWebp : img.dataset.motionStill;
+    if (target && img.getAttribute('src') !== target) {
+      img.setAttribute('src', target);
+    }
+    const btn = img.closest('.tech-art')?.querySelector<HTMLButtonElement>('[data-toggle-motion]');
+    if (btn) {
+      btn.setAttribute('aria-pressed', play ? 'true' : 'false');
+      btn.textContent = play ? 'Pause motion' : 'Play motion';
+    }
+  }
+
+  if (reduced || saveData) {
+    imgs.forEach((img) => setPlaying(img, false));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const ent of entries) {
+          if (ent.isIntersecting) {
+            const img = ent.target as HTMLImageElement;
+            if (img.dataset.userPaused !== '1') setPlaying(img, true);
+            io.unobserve(img);
+          }
+        }
+      },
+      { rootMargin: '120px 0px' }
+    );
+    imgs.forEach((img) => io.observe(img));
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle-motion]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const img = btn.closest('.tech-art')?.querySelector<HTMLImageElement>('img[data-motion-webp]');
+      if (!img) return;
+      const nowPlaying = btn.getAttribute('aria-pressed') !== 'true';
+      img.dataset.userPaused = nowPlaying ? '0' : '1';
+      setPlaying(img, nowPlaying);
+    });
+  });
+</script>
+
+<style>
+  .tech-sec {
+    padding: 76px 0;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .sec-head {
+    max-width: 720px;
+    margin-bottom: 44px;
+  }
+  .sec-sub {
+    margin: 12px 0 0;
+    color: var(--muted-dark);
+  }
+  .tech-list {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+  .tech-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .tech-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .tech-art img {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+  }
+  .motion-toggle {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line-dark);
+    background: var(--surface);
+    color: var(--ice);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .tech-copy h3 {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    margin: 0 0 10px;
+    color: var(--paper);
+  }
+  .tech-copy p {
+    margin: 0;
+    color: #c6d9ea;
+    max-width: 560px;
+  }
+  @media (min-width: 880px) {
+    .tech-row {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+    }
+    .tech-row-rev .tech-art {
+      order: 2;
+    }
+  }
+</style>

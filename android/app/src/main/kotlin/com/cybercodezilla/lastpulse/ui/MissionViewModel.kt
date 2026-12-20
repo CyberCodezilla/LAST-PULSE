@@ -152,6 +152,9 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     val connectedEndpoints: StateFlow<Set<String>> = coordinator.transport.connectedEndpoints
     val pendingVerifications: StateFlow<List<PendingPeerVerification>> = coordinator.pendingVerifications
     val pendingHostApprovals: StateFlow<List<PendingHostApproval>> = coordinator.pendingHostApprovals
+    val lastTransportError: StateFlow<String?> = coordinator.lastTransportError
+    private val _pairActivityMode = MutableStateFlow("IDLE")
+    val pairActivityMode: StateFlow<String> = _pairActivityMode.asStateFlow()
     val peerLinkProbes: StateFlow<Map<String, List<LinkProbeSample>>> = coordinator.peerLinkProbes
     val authSession: StateFlow<CloudAuthSession?> = flavorEnv.authProvider.session
 
@@ -309,6 +312,7 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
         val missionId = _selectedMissionId.value ?: return
         coordinator.transport.refreshAvailability()
         MissionForegroundService.start(getApplication())
+        _pairActivityMode.value = "HOSTING"
         coordinator.startHostingMission(missionId, shareHistory)
         _statusBanner.value = "Hosting nearby verification — compare digits in person"
     }
@@ -316,6 +320,7 @@ class MissionViewModel(app: Application) : AndroidViewModel(app) {
     fun startJoiningNearby() {
         coordinator.transport.refreshAvailability()
         MissionForegroundService.start(getApplication())
+        _pairActivityMode.value = "SEARCHING"
         coordinator.startJoiningMission(settings.value.localAlias, _selectedMissionId.value)
         _statusBanner.value = "Searching for nearby host..."
     }

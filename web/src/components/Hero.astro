@@ -1,0 +1,323 @@
+---
+import release from '../data/release.json';
+
+const isPublished = release.status === 'published' && Boolean(release.assetUrl);
+const metaLine = `${release.minAndroid} · v${release.versionName} (${release.sizeLabel}) · ${
+  release.edition === 'demo' ? 'Demo build' : 'Production APK'
+}`;
+---
+<section id="download" class="hero section-dark" aria-labelledby="hero-title">
+  <picture class="hero-bg" aria-hidden="true">
+    <source media="(max-width: 767px)" srcset="/product/hero-ridge-mobile.webp" />
+    <img src="/product/hero-ridge.webp" width="1600" height="640" alt="" fetchpriority="high" decoding="async" />
+  </picture>
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="kicker" style="color: #7dd3fc;">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>Offline-first Android route continuity</span>
+      </div>
+      <h1 id="hero-title" class="display-h1">
+        Keep the meeting point<br />
+        <span class="accent">when a phone goes dark.</span>
+      </h1>
+      <p class="hero-lead">
+        Share a winter route between two nearby Android phones. Before you set off, check which version your companion has saved offline.
+      </p>
+
+      <div class="hero-actions">
+        {isPublished ? (
+          <a
+            id="primary-download"
+            data-primary-download="true"
+            class="btn btn-primary"
+            href={release.assetUrl}
+            rel="noopener noreferrer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+            </svg>
+            <span>{release.buttonLabel}</span>
+          </a>
+        ) : (
+          <a
+            id="primary-download"
+            data-primary-download="true"
+            class="btn btn-pending"
+            href="#install"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+            </svg>
+            <span>{release.pendingLabel}</span>
+          </a>
+        )}
+        <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+      </div>
+
+      <p id="download-hint" class="download-hint" role="status" aria-live="polite" hidden>
+        Open Downloads, then tap the APK to install.
+      </p>
+
+      <p class="hero-meta tabular">{metaLine}</p>
+      <p class="hero-submeta">
+        {isPublished ? (
+          <>Android asks you to confirm installation. <a href="#install">Installation guide</a></>
+        ) : (
+          <>Local APK inspected (v3 signed, non-debuggable); awaiting final release publication. <a href="#install">Installation guide</a></>
+        )}
+      </p>
+    </div>
+
+    <div class="hero-device-wrap">
+      <!-- Layered realistic aluminum CSS 3D chassis (cleanly declared fallback for Blender) -->
+      <div class="phone-stage" id="hero-phone" aria-label="Real LASTPULSE Android Route Card screenshot inside a protective phone frame">
+        <div class="phone-shadow" aria-hidden="true"></div>
+        <div class="phone-body">
+          <div class="phone-side-btn btn-pwr" aria-hidden="true"></div>
+          <div class="phone-side-btn btn-vol" aria-hidden="true"></div>
+          <div class="phone-bezel">
+            <div class="phone-camera" aria-hidden="true"></div>
+            <img
+              class="phone-screen"
+              src="/product/hero-route.webp"
+              width="720"
+              height="1600"
+              alt="Actual LASTPULSE Route Card screen on Android showing Kufri Ridge Day Loop, meeting point Forest Gate Trailhead Shelter, and three checkpoints."
+              fetchpriority="high"
+            />
+            <div class="phone-glare" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Show post-tap guidance without claiming install completion
+  const dl = document.getElementById('primary-download');
+  const hint = document.getElementById('download-hint');
+  if (dl && hint && dl.getAttribute('href')?.startsWith('https://')) {
+    dl.addEventListener('click', () => {
+      hint.hidden = false;
+    });
+  }
+
+  // Subtle ±3° desktop fine-pointer tilt only (disabled on touch, reduced motion, narrow viewports)
+  const stage = document.getElementById('hero-phone');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine) and (min-width: 960px)').matches;
+  if (stage && !prefersReduced && finePointer) {
+    stage.addEventListener('pointermove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      stage.style.setProperty('--tilt-y', `${(-3 + x * 6).toFixed(2)}deg`);
+      stage.style.setProperty('--tilt-x', `${(y * -4).toFixed(2)}deg`);
+    });
+    stage.addEventListener('pointerleave', () => {
+      stage.style.setProperty('--tilt-y', '-3deg');
+      stage.style.setProperty('--tilt-x', '0deg');
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 44px 0 60px;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  .hero-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 35%;
+    filter: brightness(0.46) saturate(1.06);
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(100deg, rgba(8, 18, 30, 0.96) 0%, rgba(8, 18, 30, 0.84) 48%, rgba(8, 18, 30, 0.52) 100%),
+      linear-gradient(180deg, rgba(8, 18, 30, 0.45) 0%, transparent 25%, rgba(8, 18, 30, 0.94) 98%);
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .hero-copy {
+    max-width: 680px;
+  }
+  .accent {
+    color: var(--orange);
+  }
+  .hero-lead {
+    margin: 20px 0 28px;
+    font-size: clamp(1.1rem, 1.8vw, 1.28rem);
+    line-height: 1.5;
+    color: #d6e7f7;
+    max-width: 540px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .download-hint {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #bbf7d0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .hero-meta {
+    margin: 18px 0 6px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--paper);
+  }
+  .hero-submeta {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted-dark);
+  }
+  .hero-submeta a {
+    color: var(--ice);
+    font-weight: 600;
+  }
+
+  /* Dimensional aluminum phone chassis */
+  .hero-device-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .phone-stage {
+    --tilt-y: -3deg;
+    --tilt-x: 0deg;
+    position: relative;
+    width: min(296px, 78vw);
+    perspective: 1200px;
+    padding-bottom: 18px;
+  }
+  .phone-shadow {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 2px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65), transparent 72%);
+    filter: blur(4px);
+  }
+  .phone-body {
+    position: relative;
+    padding: 9px;
+    border-radius: 38px;
+    background: linear-gradient(135deg, #3c536d 0%, #17273a 42%, #0c1724 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(224, 242, 254, 0.45),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+      10px 24px 52px rgba(0, 0, 0, 0.62),
+      0 0 0 1px rgba(125, 211, 252, 0.25);
+    transform: rotateY(var(--tilt-y)) rotateX(var(--tilt-x));
+    transition: transform 220ms ease-out;
+    animation: phone-settle 700ms ease-out both;
+  }
+  @keyframes phone-settle {
+    from {
+      opacity: 0.72;
+      transform: rotateY(-8deg) rotateX(1deg) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: rotateY(var(--tilt-y)) rotateX(var(--tilt-x)) translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phone-body {
+      animation: none;
+      transform: none;
+      transition: none;
+    }
+  }
+  .phone-side-btn {
+    position: absolute;
+    right: -3px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #526e8c, #1b2c40);
+  }
+  .btn-pwr {
+    top: 120px;
+    height: 46px;
+  }
+  .btn-vol {
+    top: 184px;
+    height: 74px;
+  }
+  .phone-bezel {
+    position: relative;
+    border-radius: 30px;
+    overflow: hidden;
+    background: #040912;
+    border: 2px solid #040912;
+  }
+  .phone-camera {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #0b1320;
+    border: 1px solid rgba(125, 211, 252, 0.25);
+    z-index: 3;
+  }
+  .phone-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 720 / 1600;
+    object-fit: cover;
+  }
+  .phone-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(125deg, rgba(224, 242, 254, 0.12) 0%, transparent 34%, transparent 100%);
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      padding: 64px 0 72px;
+    }
+    .hero-grid {
+      grid-template-columns: 1.38fr 0.62fr;
+      gap: 44px;
+    }
+    .phone-stage {
+      width: 308px;
+    }
+  }
+</style>

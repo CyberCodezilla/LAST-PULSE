@@ -1,0 +1,10 @@
+node_modules
+.astro
+.vercel
+.env
+.env.*
+tests
+playwright-report
+test-results
+*.log
+*.md
