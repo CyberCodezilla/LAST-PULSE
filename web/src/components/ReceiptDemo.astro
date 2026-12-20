@@ -4,14 +4,14 @@
   <!-- Subtle alpine contour sheet spanning the entire open snowfield -->
   <svg class="topo-bg" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <g fill="none" stroke="#b9cce0" stroke-width="1.2">
-      <path d="M-80 180 C180 120 340 240 620 170 C900 100 1120 220 1520 150" opacity="0.55" />
-      <path d="M-80 230 C200 170 360 285 650 218 C940 150 1140 265 1520 205" opacity="0.45" />
-      <path d="M-80 290 C220 235 420 330 700 268 C980 205 1170 315 1520 265" opacity="0.35" />
-      <path d="M-80 510 C200 440 430 560 720 480 C1010 400 1210 530 1520 465" opacity="0.42" />
-      <path d="M-80 565 C220 500 460 615 745 535 C1030 455 1230 580 1520 520" opacity="0.32" />
-      <path d="M-80 625 C240 560 490 665 775 595 C1060 525 1255 635 1520 580" opacity="0.22" />
+      <path d="M-80 180 C180 120 340 240 620 170 C900 100 1120 220 1520 150" opacity="0.52" />
+      <path d="M-80 230 C200 170 360 285 650 218 C940 150 1140 265 1520 205" opacity="0.42" />
+      <path d="M-80 290 C220 235 420 330 700 268 C980 205 1170 315 1520 265" opacity="0.32" />
+      <path d="M-80 510 C200 440 430 560 720 480 C1010 400 1210 530 1520 465" opacity="0.38" />
+      <path d="M-80 565 C220 500 460 615 745 535 C1030 455 1230 580 1520 520" opacity="0.28" />
+      <path d="M-80 625 C240 560 490 665 775 595 C1060 525 1255 635 1520 580" opacity="0.18" />
     </g>
-    <g fill="none" stroke="#8aa8c7" stroke-width="1" opacity="0.28">
+    <g fill="none" stroke="#8aa8c7" stroke-width="1" opacity="0.24">
       <ellipse cx="1220" cy="145" rx="180" ry="72" />
       <ellipse cx="1220" cy="145" rx="126" ry="48" />
       <ellipse cx="1220" cy="145" rx="70" ry="26" />
@@ -34,84 +34,136 @@
     </div>
 
     <div class="field-mat" id="receipt-demo" data-state="start">
+      <!-- Slim top workbench strip + 4-step scenario progress rail -->
+      <div class="bench-bar">
+        <div class="bench-meta">
+          <span class="bench-led" id="bench-led" aria-hidden="true"></span>
+          <span class="mono bench-tag">OFFLINE P2P SIM</span>
+          <span class="bench-sep" aria-hidden="true">·</span>
+          <span class="bench-route">Winter Ridge (Synthetic)</span>
+        </div>
+        <ol class="step-rail" aria-label="Simulation progress">
+          <li class="step-chip" data-step="1"><span class="step-num">1</span><span class="step-txt">Share rev 2</span></li>
+          <li class="step-chip" data-step="2"><span class="step-num">2</span><span class="step-txt">Edit rev 3</span></li>
+          <li class="step-chip" data-step="3"><span class="step-num">3</span><span class="step-txt">Power off A</span></li>
+          <li class="step-chip" data-step="4"><span class="step-num">4</span><span class="step-txt">Open B</span></li>
+        </ol>
+      </div>
+
+      <!-- Main two-phone stage -->
       <div class="phones-stage">
-        <!-- PHONE A: Realistic machined aluminum frame -->
-        <article class="hw-phone" id="sim-a" aria-label="Phone A creator state">
+        <!-- PHONE A: Tall realistic titanium expedition phone -->
+        <article class="hw-phone hw-phone-a" id="sim-a" aria-label="Phone A creator state">
+          <div class="hw-sim-slot" aria-hidden="true"></div>
           <div class="hw-btn hw-pwr" aria-hidden="true"></div>
           <div class="hw-btn hw-vol" aria-hidden="true"></div>
           <div class="hw-glass">
+            <div class="glass-sheen" aria-hidden="true"></div>
+            <div class="hw-speaker" aria-hidden="true"></div>
             <div class="hw-notch" aria-hidden="true"></div>
+
             <div class="hw-statusbar" aria-hidden="true">
               <span class="tabular">02:43</span>
               <span class="hw-icons">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>
                 <span class="bat-pill bat-low"><span></span></span>
-                <span class="tabular">24%</span>
+                <span class="tabular bat-num-low">24%</span>
               </span>
             </div>
 
             <div class="hw-app-bar">
-              <span class="hw-role-dot dot-orange" aria-hidden="true"></span>
-              <span class="hw-role-label">Phone A · Creator</span>
-              <span class="hw-rev-chip tabular" id="sim-a-rev">rev 2</span>
+              <span class="hw-role-pill pill-creator">
+                <span class="hw-role-dot dot-orange" aria-hidden="true"></span>
+                <span>Phone A · Creator</span>
+              </span>
+              <span class="hw-rev-chip mono tabular" id="sim-a-rev">rev 2</span>
             </div>
 
-            <!-- Live mini topographic route map inside OLED screen -->
+            <!-- Deep alpine OLED topographic route preview -->
             <div class="oled-map">
-              <svg viewBox="0 0 260 112" class="map-svg" aria-hidden="true">
+              <svg viewBox="0 0 260 116" class="map-svg" aria-hidden="true">
                 <defs>
-                  <linearGradient id="ridgeGlowA" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="#ff762e" stop-opacity="0.35" />
+                  <linearGradient id="ridgeShadeA" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff762e" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#071321" stop-opacity="0" />
                   </linearGradient>
+                  <radialGradient id="pinGlowA" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ff762e" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#ff762e" stop-opacity="0" />
+                  </radialGradient>
                 </defs>
-                <!-- Subtle elevation contour lines -->
-                <path d="M-8 90 Q60 66 130 78 T268 48" fill="none" stroke="#1e3a57" stroke-width="1" />
-                <path d="M-8 66 Q72 42 136 56 T268 24" fill="none" stroke="#1e3a57" stroke-width="1" />
-                <path d="M-8 104 Q80 86 140 94 T268 72" fill="none" stroke="#162d45" stroke-width="1" />
+                <!-- Subtle elevation band + contour lines -->
+                <path d="M24 88 C68 74 96 48 134 52 C156 54 166 40 182 36 L182 116 L24 116 Z" fill="url(#ridgeShadeA)" />
+                <path d="M-8 92 Q60 66 130 78 T268 48" fill="none" stroke="#1b3550" stroke-width="1" />
+                <path d="M-8 68 Q72 42 136 56 T268 24" fill="none" stroke="#1b3550" stroke-width="1" />
+                <path d="M-8 106 Q80 86 140 94 T268 72" fill="none" stroke="#14293f" stroke-width="1" />
+                <path d="M-8 40 Q88 18 160 30 T268 8" fill="none" stroke="#132539" stroke-width="0.9" />
                 <!-- Active route path -->
-                <path d="M26 84 C68 74 92 48 134 52 C156 54 166 40 182 36" fill="none" stroke="#ff762e" stroke-width="3" stroke-linecap="round" />
+                <path d="M28 84 C68 74 94 49 134 52 C156 54 166 40 182 36" fill="none" stroke="#ff762e" stroke-width="2.8" stroke-linecap="round" />
                 <!-- Optional rev 3 branch (Stone Bridge) -->
                 <g class="stone-branch" id="sim-a-branch">
-                  <path d="M182 36 Q208 26 232 30" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-dasharray="4 4" stroke-linecap="round" />
-                  <circle cx="232" cy="30" r="5" fill="#08121e" stroke="#fbbf24" stroke-width="2.2" />
-                  <text x="200" y="19" fill="#fde68a" font-size="9.5" font-weight="700" font-family="system-ui, sans-serif">Stone Br.</text>
+                  <path d="M182 36 Q208 26 232 32" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="4 3.5" stroke-linecap="round" />
+                  <circle cx="232" cy="32" r="5" fill="#08121e" stroke="#fbbf24" stroke-width="2.2" />
+                  <rect x="190" y="7" width="60" height="17" rx="5" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.45)" stroke-width="0.9" />
+                  <text x="220" y="19" text-anchor="middle" fill="#fde68a" font-size="8.8" font-weight="700" font-family="system-ui, sans-serif">+ Stone Br.</text>
                 </g>
-                <!-- Waypoint markers -->
-                <circle cx="26" cy="84" r="4.5" fill="#7dd3fc" />
-                <text x="16" y="102" fill="#9cb4c9" font-size="9.5" font-family="system-ui, sans-serif">Pine Fork</text>
-                <circle cx="134" cy="52" r="3.5" fill="#e0f2fe" />
-                <circle cx="182" cy="36" r="6" fill="#ff762e" stroke="#fff7ed" stroke-width="2" />
-                <text x="136" y="28" fill="#e0f2fe" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">North Gate</text>
+                <!-- Ambient glow + waypoint markers -->
+                <circle cx="182" cy="36" r="16" fill="url(#pinGlowA)" />
+                <circle cx="28" cy="84" r="4" fill="#7dd3fc" stroke="#071321" stroke-width="1.5" />
+                <text x="16" y="102" fill="#9cb4c9" font-size="9.2" font-weight="600" font-family="system-ui, sans-serif">Pine Fork</text>
+                <circle cx="134" cy="52" r="3" fill="#e0f2fe" />
+                <circle cx="182" cy="36" r="5.5" fill="#ff762e" stroke="#fff7ed" stroke-width="2" />
+                <text x="150" y="25" text-anchor="middle" fill="#f0f9ff" font-size="10.2" font-weight="700" font-family="system-ui, sans-serif">North Gate</text>
               </svg>
             </div>
 
+            <!-- Structured LASTPULSE route card mirroring the real Android UI -->
             <div class="hw-card-body">
-              <div class="hw-point" id="sim-a-point">North Gate</div>
-              <div class="hw-extra" id="sim-a-extra">Base checkpoints · local save</div>
-              <div class="hw-status-row">
-                <span class="badge-pending" id="sim-a-status">Awaiting peer receipt</span>
+              <div class="card-section">
+                <div class="card-micro">MEETING / RETURN POINT</div>
+                <div class="hw-point" id="sim-a-point">North Gate</div>
+                <div class="hw-extra" id="sim-a-extra">Base checkpoints · local save</div>
               </div>
-              <div class="hw-hash-line mono tabular" id="sim-a-hash">hash · rev2:9a3f…d41b</div>
+
+              <div class="checkpoint-chips" id="sim-a-chips" aria-hidden="true">
+                <span class="cp-chip">1. Pine Fork</span>
+                <span class="cp-chip cp-active">2. North Gate</span>
+                <span class="cp-chip cp-added" id="sim-a-cp3">3. Stone Br.</span>
+              </div>
+
+              <div class="status-tray">
+                <div class="hw-status-row">
+                  <span class="badge-pending" id="sim-a-status">Awaiting peer receipt</span>
+                </div>
+                <div class="hw-hash-line mono tabular" id="sim-a-hash">hash · rev2:9a3f…d41b</div>
+              </div>
             </div>
 
-            <div class="hw-nav-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="hw-gesture-wrap" aria-hidden="true"><span class="hw-gesture-pill"></span></div>
 
-            <!-- Realistic OLED shutdown veil -->
+            <!-- Realistic cold-battery OLED shutdown veil -->
             <div class="oled-off" id="sim-a-veil" aria-hidden="true">
-              <div class="off-line"></div>
-              <div class="off-label">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-                <span>Battery depleted · Phone A dark</span>
+              <div class="off-scan"></div>
+              <div class="off-badge">
+                <span class="off-ring">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                </span>
+                <span class="off-title">Phone A powered off</span>
+                <span class="off-sub mono">0% · Cold battery cutoff</span>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- CENTER RADIO & ENCRYPTED PACKET BRIDGE -->
-        <div class="radio-bridge" aria-hidden="true">
-          <svg viewBox="0 0 240 160" class="bridge-svg">
+        <!-- CENTER PRECISION RF TELEMETRY BRIDGE -->
+        <div class="radio-bridge" id="radio-bridge" aria-hidden="true">
+          <div class="bridge-track-label label-fwd mono">
+            <span class="dir-dot dot-fwd"></span>
+            <span>Tink AEAD payload</span>
+          </div>
+
+          <svg viewBox="0 0 240 168" class="bridge-svg">
             <defs>
               <linearGradient id="fwdGrad" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stop-color="#ff762e" />
@@ -121,112 +173,173 @@
                 <stop offset="0%" stop-color="#22c55e" />
                 <stop offset="100%" stop-color="#86efac" />
               </linearGradient>
+              <filter id="capsuleGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#08121e" flood-opacity="0.28" />
+              </filter>
             </defs>
 
-            <!-- Concentric faint Nearby radio field arcs -->
+            <!-- Subtle calibrated RF range ticks -->
             <g class="radio-waves" fill="none" stroke="#94a3b8" stroke-width="1">
-              <circle cx="120" cy="80" r="34" opacity="0.28" stroke-dasharray="3 4" />
-              <circle cx="120" cy="80" r="56" opacity="0.18" />
-              <circle cx="120" cy="80" r="76" opacity="0.10" />
+              <circle cx="120" cy="84" r="42" opacity="0.22" stroke-dasharray="2 5" />
+              <circle cx="120" cy="84" r="68" opacity="0.14" />
             </g>
 
+            <!-- Outbound anchor sockets -->
+            <circle cx="6" cy="48" r="3.5" fill="#fff" stroke="#ff762e" stroke-width="2" />
+            <circle cx="234" cy="48" r="3.5" fill="#fff" stroke="#94a3b8" stroke-width="1.8" />
+            <!-- Return anchor sockets -->
+            <circle cx="234" cy="120" r="3.5" fill="#fff" stroke="#22c55e" stroke-width="2" />
+            <circle cx="6" cy="120" r="3.5" fill="#fff" stroke="#94a3b8" stroke-width="1.8" />
+
             <!-- Outbound route guide rail & animated trace -->
-            <path class="rail-line" d="M 8 56 C 68 18 172 18 232 56" />
-            <path class="trace-line trace-fwd" id="path-fwd" d="M 8 56 C 68 18 172 18 232 56" stroke="url(#fwdGrad)" />
+            <path class="rail-line rail-fwd" d="M 6 48 C 68 10 172 10 234 48" />
+            <path class="trace-line trace-fwd" id="path-fwd" d="M 6 48 C 68 10 172 10 234 48" stroke="url(#fwdGrad)" />
 
             <!-- Return signed receipt guide rail & animated trace -->
-            <path class="rail-line" d="M 232 104 C 172 142 68 142 8 104" />
-            <path class="trace-line trace-ret" id="path-ret" d="M 232 104 C 172 142 68 142 8 104" stroke="url(#retGrad)" />
+            <path class="rail-line rail-ret" d="M 234 120 C 172 158 68 158 6 120" />
+            <path class="trace-line trace-ret" id="path-ret" d="M 234 120 C 172 158 68 158 6 120" stroke="url(#retGrad)" />
+
+            <!-- Subtle directional chevron hints on rails -->
+            <path d="M117 16 l6 4 l-6 4" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
+            <path d="M123 144 l-6 4 l6 4" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
 
             <!-- Moving encrypted envelope chip (visible during transit) -->
-            <g class="pkt-chip pkt-fwd" id="pkt-fwd">
-              <rect x="-18" y="-12" width="36" height="24" rx="6" fill="#0d1c2e" stroke="#ff762e" stroke-width="2" />
+            <g class="pkt-chip pkt-fwd" id="pkt-fwd" filter="url(#capsuleGlow)">
+              <rect x="-19" y="-12" width="38" height="24" rx="7" fill="#0d1c2e" stroke="#ff762e" stroke-width="2" />
               <path d="M-9 -2 V-6 a4 4 0 0 1 8 0 V-2" transform="translate(5,0)" fill="none" stroke="#ffb07d" stroke-width="1.8" />
               <rect x="-7" y="-1" width="14" height="9" rx="2" fill="#ff762e" />
             </g>
 
             <!-- Moving signed receipt slip (visible during return) -->
-            <g class="pkt-chip pkt-ret" id="pkt-ret">
-              <rect x="-18" y="-12" width="36" height="24" rx="6" fill="#052e16" stroke="#22c55e" stroke-width="2" />
+            <g class="pkt-chip pkt-ret" id="pkt-ret" filter="url(#capsuleGlow)">
+              <rect x="-19" y="-12" width="38" height="24" rx="7" fill="#052e16" stroke="#22c55e" stroke-width="2" />
               <path d="M-7 0 L-2 5 L8 -5" fill="none" stroke="#86efac" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
             </g>
 
-            <!-- Center link badge -->
-            <g transform="translate(120,80)">
-              <rect x="-56" y="-15" width="112" height="30" rx="15" fill="#ffffff" stroke="#c7d7e6" stroke-width="1.2" />
-              <text text-anchor="middle" y="4" fill="#334e68" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif" id="bridge-svg-label">Nearby · offline</text>
+            <!-- Crisp anodized center telemetry badge -->
+            <g transform="translate(120,84)">
+              <rect x="-66" y="-17" width="132" height="34" rx="17" fill="#0b1a2b" stroke="#2c4a68" stroke-width="1.4" />
+              <circle cx="-48" cy="0" r="3.8" fill="#7dd3fc" id="bridge-led" />
+              <text text-anchor="middle" x="6" y="4" fill="#e0f2fe" font-size="10.2" font-weight="700" letter-spacing="0.2" font-family="ui-monospace, Consolas, monospace" id="bridge-svg-label">Nearby · offline</text>
             </g>
           </svg>
+
+          <div class="bridge-track-label label-ret mono">
+            <span class="dir-dot dot-ret"></span>
+            <span>ECDSA P-256 receipt</span>
+          </div>
           <div class="bridge-cap" id="bridge-cap">Not yet shared</div>
         </div>
 
-        <!-- PHONE B: Realistic machined aluminum frame -->
+        <!-- PHONE B: Tall realistic titanium expedition phone -->
         <article class="hw-phone hw-phone-b" id="sim-b" aria-label="Phone B companion state">
+          <div class="hw-sim-slot" aria-hidden="true"></div>
           <div class="hw-btn hw-pwr" aria-hidden="true"></div>
           <div class="hw-btn hw-vol" aria-hidden="true"></div>
           <div class="hw-glass">
+            <div class="glass-sheen" aria-hidden="true"></div>
+            <div class="hw-speaker" aria-hidden="true"></div>
             <div class="hw-notch" aria-hidden="true"></div>
+
             <div class="hw-statusbar" aria-hidden="true">
               <span class="tabular">02:43</span>
               <span class="hw-icons">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg>
                 <span class="bat-pill bat-ok"><span></span></span>
-                <span class="tabular">86%</span>
+                <span class="tabular bat-num-ok">86%</span>
               </span>
             </div>
 
             <div class="hw-app-bar">
-              <span class="hw-role-dot dot-ice" aria-hidden="true"></span>
-              <span class="hw-role-label">Phone B · Companion</span>
-              <span class="hw-rev-chip tabular" id="sim-b-rev">rev 1</span>
+              <span class="hw-role-pill pill-companion">
+                <span class="hw-role-dot dot-ice" aria-hidden="true"></span>
+                <span>Phone B · Companion</span>
+              </span>
+              <span class="hw-rev-chip mono tabular" id="sim-b-rev">rev 1</span>
             </div>
 
             <div class="oled-map">
-              <svg viewBox="0 0 260 112" class="map-svg" aria-hidden="true">
-                <path d="M-8 90 Q60 66 130 78 T268 48" fill="none" stroke="#1e3a57" stroke-width="1" />
-                <path d="M-8 66 Q72 42 136 56 T268 24" fill="none" stroke="#1e3a57" stroke-width="1" />
-                <path d="M-8 104 Q80 86 140 94 T268 72" fill="none" stroke="#162d45" stroke-width="1" />
+              <svg viewBox="0 0 260 116" class="map-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ridgeShadeB" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#22c55e" stop-opacity="0.18" />
+                    <stop offset="100%" stop-color="#071321" stop-opacity="0" />
+                  </linearGradient>
+                  <radialGradient id="pinGlowB" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#22c55e" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <path d="M-8 92 Q60 66 130 78 T268 48" fill="none" stroke="#1b3550" stroke-width="1" />
+                <path d="M-8 68 Q72 42 136 56 T268 24" fill="none" stroke="#1b3550" stroke-width="1" />
+                <path d="M-8 106 Q80 86 140 94 T268 72" fill="none" stroke="#14293f" stroke-width="1" />
+                <path d="M-8 40 Q88 18 160 30 T268 8" fill="none" stroke="#132539" stroke-width="0.9" />
                 <!-- Old rev 1 pin (Pine Fork) -->
                 <g id="sim-b-old-pin">
-                  <circle cx="48" cy="78" r="6" fill="#fbbf24" stroke="#08121e" stroke-width="2" />
-                  <text x="16" y="64" fill="#fde68a" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">Pine Fork</text>
+                  <circle cx="52" cy="78" r="14" fill="rgba(251,191,36,0.16)" />
+                  <circle cx="52" cy="78" r="6" fill="#fbbf24" stroke="#08121e" stroke-width="2" />
+                  <text x="52" y="62" text-anchor="middle" fill="#fde68a" font-size="10.2" font-weight="700" font-family="system-ui, sans-serif">Pine Fork</text>
+                  <text x="52" y="99" text-anchor="middle" fill="#6f879e" font-size="8.6" font-family="ui-monospace, Consolas, monospace">last saved · rev 1</text>
                 </g>
                 <!-- Confirmed rev 2 route revealed after commit -->
                 <g id="sim-b-new-route" class="new-route-hidden">
-                  <path d="M26 84 C68 74 92 48 134 52 C156 54 166 40 182 36" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" />
-                  <circle cx="26" cy="84" r="4" fill="#7dd3fc" />
-                  <circle cx="134" cy="52" r="3.5" fill="#e0f2fe" />
-                  <circle cx="182" cy="36" r="6" fill="#22c55e" stroke="#ecfdf5" stroke-width="2" />
-                  <text x="136" y="28" fill="#86efac" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">North Gate</text>
+                  <path d="M28 84 C68 74 94 49 134 52 C156 54 166 40 182 36 L182 116 L28 116 Z" fill="url(#ridgeShadeB)" />
+                  <path d="M28 84 C68 74 94 49 134 52 C156 54 166 40 182 36" fill="none" stroke="#22c55e" stroke-width="2.8" stroke-linecap="round" />
+                  <circle cx="182" cy="36" r="16" fill="url(#pinGlowB)" />
+                  <circle cx="28" cy="84" r="4" fill="#7dd3fc" stroke="#071321" stroke-width="1.5" />
+                  <text x="16" y="102" fill="#9cb4c9" font-size="9.2" font-weight="600" font-family="system-ui, sans-serif">Pine Fork</text>
+                  <circle cx="134" cy="52" r="3" fill="#e0f2fe" />
+                  <circle cx="182" cy="36" r="5.5" fill="#22c55e" stroke="#ecfdf5" stroke-width="2" />
+                  <text x="150" y="25" text-anchor="middle" fill="#86efac" font-size="10.2" font-weight="700" font-family="system-ui, sans-serif">North Gate</text>
                 </g>
               </svg>
             </div>
 
             <div class="hw-card-body">
-              <div class="hw-point" id="sim-b-point">Pine Fork</div>
-              <div class="hw-extra" id="sim-b-extra">Earlier confirmed meeting point</div>
-              <div class="hw-status-row">
-                <span class="badge-pending" id="sim-b-status">Outdated copy (rev 1)</span>
+              <div class="card-section">
+                <div class="card-micro">MEETING / RETURN POINT</div>
+                <div class="hw-point" id="sim-b-point">Pine Fork</div>
+                <div class="hw-extra" id="sim-b-extra">Earlier confirmed meeting point</div>
               </div>
-              <div class="hw-hash-line mono tabular" id="sim-b-hash">SQLite · rev1:4c18…07aa</div>
+
+              <div class="checkpoint-chips" aria-hidden="true">
+                <span class="cp-chip cp-active" id="sim-b-cp1">1. Pine Fork</span>
+                <span class="cp-chip cp-ghost" id="sim-b-cp2">2. North Gate</span>
+              </div>
+
+              <div class="status-tray">
+                <div class="hw-status-row">
+                  <span class="badge-pending" id="sim-b-status">Outdated copy (rev 1)</span>
+                </div>
+                <div class="hw-hash-line mono tabular" id="sim-b-hash">SQLite · rev1:4c18…07aa</div>
+              </div>
             </div>
 
-            <div class="hw-nav-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="hw-gesture-wrap" aria-hidden="true"><span class="hw-gesture-pill"></span></div>
           </div>
         </article>
       </div>
 
-      <div class="demo-outcome" id="demo-outcome" role="status" aria-live="polite">
-        A local edit changes only Phone A’s copy. Share revision 2 to watch the encrypted payload commit to SQLite and return a signed receipt.
-      </div>
+      <!-- Integrated balanced action console dock -->
+      <div class="console-dock">
+        <div class="demo-outcome" id="demo-outcome" role="status" aria-live="polite">
+          A local edit changes only Phone A’s copy. Share revision 2 to watch the encrypted payload commit to SQLite and return a signed receipt.
+        </div>
 
-      <div class="demo-controls">
-        <button type="button" class="btn btn-primary" id="btn-share">Share revision 2</button>
-        <button type="button" class="btn btn-light" id="btn-edit" hidden>Add a checkpoint</button>
-        <button type="button" class="btn btn-light" id="btn-poweroff" hidden>Switch off phone A</button>
-        <button type="button" class="btn btn-primary" id="btn-inspect" hidden>Open saved route</button>
-        <button type="button" class="btn btn-light" id="btn-replay">Replay</button>
+        <div class="demo-controls">
+          <button type="button" class="btn btn-primary dock-btn" id="btn-share">
+            <span>Share revision 2</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="btn btn-light dock-btn" id="btn-edit" hidden>Add a checkpoint</button>
+          <button type="button" class="btn btn-dark-warn dock-btn" id="btn-poweroff" hidden>Switch off phone A</button>
+          <button type="button" class="btn btn-primary dock-btn" id="btn-inspect" hidden>Open saved route</button>
+          <button type="button" class="btn btn-quiet dock-btn" id="btn-replay">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Replay</span>
+          </button>
+        </div>
       </div>
 
       <div class="saved-drawer" id="saved-drawer" hidden>
@@ -276,19 +389,16 @@
 
           <!-- Right: tactile perforated thermal/cardstock ECDSA receipt slip -->
           <g transform="translate(298,18)" filter="url(#slipShadow)">
-            <!-- Serrated top & bottom receipt silhouette -->
             <path d="M0 10 L10 0 L20 10 L30 0 L40 10 L50 0 L60 10 L70 0 L80 10 L90 0 L100 10 L110 0 L120 10 L130 0 L140 10 L150 0 L160 10 L170 0 L180 10 L190 0 L200 10 L210 0 L220 10 L230 0 L240 10 L250 0 L260 10 L270 0 L280 10 L280 218 L270 228 L260 218 L250 228 L240 218 L230 228 L220 218 L210 228 L200 218 L190 228 L180 218 L170 228 L160 218 L150 228 L140 218 L130 228 L120 218 L110 228 L100 218 L90 228 L80 218 L70 228 L60 218 L50 228 L40 218 L30 228 L20 218 L10 228 L0 218 Z" fill="#fffdf8" stroke="#d6cfc2" stroke-width="1" />
-            <!-- Header bar -->
             <rect x="20" y="26" width="240" height="2" fill="#0d1b2a" />
             <text x="20" y="47" fill="#0d1b2a" font-size="12" font-weight="800" letter-spacing="1.4" font-family="ui-monospace, Consolas, monospace">LASTPULSE · RECEIPT</text>
             <text x="260" y="47" text-anchor="end" fill="#64748b" font-size="10.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">REV #02</text>
             <line x1="20" y1="58" x2="260" y2="58" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
 
-            <!-- Monospace receipt ledger -->
             <text x="20" y="80" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">MEETING</text>
             <text x="260" y="80" text-anchor="end" fill="#0d1b2a" font-size="11.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">North Gate</text>
             <text x="20" y="100" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">STORAGE</text>
-            <text x="260" y="100" text-anchor="end" fill="#0d1b2a" font-size="11" font-weight="700" font-family="ui-monospace, Consolas, monospace">SQLite COMMIT OK</text>
+            <text x="260" y="100" text-anchor="end" fill="#0d1b2a" font-size="11.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">SQLite COMMIT OK</text>
             <text x="20" y="120" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">HASH</text>
             <text x="260" y="120" text-anchor="end" fill="#0f4c81" font-size="11" font-weight="700" font-family="ui-monospace, Consolas, monospace">9a3f8c…d41b</text>
             <text x="20" y="140" fill="#475569" font-size="10.5" font-family="ui-monospace, Consolas, monospace">SIGNER</text>
@@ -296,7 +406,6 @@
 
             <line x1="20" y1="154" x2="260" y2="154" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
 
-            <!-- Barcode visual strip -->
             <g fill="#1e293b" opacity="0.82" transform="translate(20,166)">
               <rect x="0" width="3" height="22" /><rect x="6" width="1.5" height="22" /><rect x="11" width="4" height="22" />
               <rect x="18" width="2" height="22" /><rect x="24" width="1.5" height="22" /><rect x="29" width="5" height="22" />
@@ -305,7 +414,6 @@
               <rect x="74" width="1.5" height="22" /><rect x="80" width="4" height="22" /><rect x="88" width="2" height="22" />
             </g>
 
-            <!-- Embossed tilted green VERIFIED stamp -->
             <g transform="translate(194,180) rotate(-9)">
               <rect x="-56" y="-17" width="112" height="34" rx="6" fill="rgba(34,197,94,0.12)" stroke="#15803d" stroke-width="2.4" />
               <path d="M-40 0 l5 5 l10 -10" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -330,6 +438,7 @@
   const aStatus = document.getElementById('sim-a-status');
   const aHash = document.getElementById('sim-a-hash');
   const aBranch = document.getElementById('sim-a-branch');
+  const aCp3 = document.getElementById('sim-a-cp3');
   const aVeil = document.getElementById('sim-a-veil');
   const bRev = document.getElementById('sim-b-rev');
   const bPoint = document.getElementById('sim-b-point');
@@ -338,8 +447,13 @@
   const bHash = document.getElementById('sim-b-hash');
   const bOldPin = document.getElementById('sim-b-old-pin');
   const bNewRoute = document.getElementById('sim-b-new-route');
+  const bCp1 = document.getElementById('sim-b-cp1');
+  const bCp2 = document.getElementById('sim-b-cp2');
   const bridgeCap = document.getElementById('bridge-cap');
   const bridgeSvgLabel = document.getElementById('bridge-svg-label');
+  const bridgeLed = document.getElementById('bridge-led');
+  const benchLed = document.getElementById('bench-led');
+  const phoneB = document.getElementById('sim-b');
   const outcome = document.getElementById('demo-outcome');
   const btnShare = document.getElementById('btn-share') as HTMLButtonElement | null;
   const btnEdit = document.getElementById('btn-edit') as HTMLButtonElement | null;
@@ -352,6 +466,8 @@
   const pathRet = document.getElementById('path-ret');
   const pktFwd = document.getElementById('pkt-fwd');
   const pktRet = document.getElementById('pkt-ret');
+  const radioBridge = document.getElementById('radio-bridge');
+  const stepChips = Array.from(document.querySelectorAll('.step-chip'));
 
   let timers: number[] = [];
   let state = 'start'; // start | saved | edited | off | inspected
@@ -363,6 +479,14 @@
     timers = [];
   }
 
+  function updateStepRail(activeNum: number, completedUpTo: number) {
+    stepChips.forEach((el) => {
+      const n = Number(el.getAttribute('data-step'));
+      el.classList.toggle('is-done', n <= completedUpTo);
+      el.classList.toggle('is-current', n === activeNum);
+    });
+  }
+
   function render() {
     if (!board || !aRev || !aPoint || !aExtra || !aStatus || !aHash || !aBranch || !aVeil || !bRev || !bPoint || !bExtra || !bStatus || !bHash || !bOldPin || !bNewRoute || !bridgeCap || !bridgeSvgLabel || !outcome || !btnShare || !btnEdit || !btnOff || !btnInspect || !drawer || !drwMiss || !pathFwd || !pathRet || !pktFwd || !pktRet) return;
     board.dataset.state = state;
@@ -372,11 +496,16 @@
     btnInspect.hidden = state !== 'off';
     drawer.hidden = state !== 'inspected';
     aVeil.classList.toggle('is-dark', state === 'off' || state === 'inspected');
-    aBranch.classList.toggle('show-branch', state === 'edited' || (hadEditBeforeOff && (state === 'off' || state === 'inspected')));
+    const showStone = state === 'edited' || (hadEditBeforeOff && (state === 'off' || state === 'inspected'));
+    aBranch.classList.toggle('show-branch', showStone);
+    aCp3?.classList.toggle('is-visible', showStone);
+    phoneB?.classList.toggle('is-anchor-alive', state === 'off' || state === 'inspected');
+    radioBridge?.classList.remove('is-transmitting');
     pktFwd.classList.remove('in-flight');
     pktRet.classList.remove('in-flight');
 
     if (state === 'start') {
+      updateStepRail(1, 0);
       aRev.textContent = 'rev 2';
       aPoint.textContent = 'North Gate';
       aExtra.textContent = 'Base checkpoints · local save';
@@ -391,12 +520,18 @@
       bHash.textContent = 'SQLite · rev1:4c18…07aa';
       bOldPin.style.opacity = '1';
       bNewRoute.classList.remove('is-shown');
+      bCp1?.classList.add('cp-active');
+      bCp2?.classList.add('cp-ghost');
+      bCp2?.classList.remove('cp-verified');
       bridgeSvgLabel.textContent = 'Nearby · offline';
+      bridgeLed?.setAttribute('fill', '#7dd3fc');
+      benchLed?.setAttribute('style', 'background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,0.18)');
       bridgeCap.textContent = 'Not yet shared';
       outcome.textContent = 'A local edit changes only Phone A’s copy. Share revision 2 to watch the encrypted payload commit to SQLite and return a signed receipt.';
       pathFwd.classList.remove('active');
       pathRet.classList.remove('active');
     } else if (state === 'saved') {
+      updateStepRail(2, 1);
       aRev.textContent = 'rev 2';
       aPoint.textContent = 'North Gate';
       aExtra.textContent = 'Base checkpoints · confirmed';
@@ -411,12 +546,18 @@
       bHash.textContent = 'SQLite · rev2:9a3f…d41b';
       bOldPin.style.opacity = '0';
       bNewRoute.classList.add('is-shown');
+      bCp1?.classList.remove('cp-active');
+      bCp2?.classList.remove('cp-ghost');
+      bCp2?.classList.add('cp-verified');
       bridgeSvgLabel.textContent = 'Receipt OK · r2';
+      bridgeLed?.setAttribute('fill', '#22c55e');
+      benchLed?.setAttribute('style', 'background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,0.2)');
       bridgeCap.textContent = 'ECDSA receipt verified on A';
       outcome.textContent = 'Only after Phone B committed revision 2 and signed a receipt did Phone A turn green. Add a checkpoint or switch Phone A off.';
       pathFwd.classList.add('active');
       pathRet.classList.add('active');
     } else if (state === 'edited') {
+      updateStepRail(3, 2);
       aRev.textContent = 'rev 3';
       aPoint.textContent = 'North Gate';
       aExtra.textContent = '+ Stone Bridge (unsynced)';
@@ -431,19 +572,30 @@
       bHash.textContent = 'SQLite · rev2:9a3f…d41b';
       bOldPin.style.opacity = '0';
       bNewRoute.classList.add('is-shown');
+      bCp1?.classList.remove('cp-active');
+      bCp2?.classList.remove('cp-ghost');
+      bCp2?.classList.add('cp-verified');
       bridgeSvgLabel.textContent = 'r3 unsent';
+      bridgeLed?.setAttribute('fill', '#fbbf24');
+      benchLed?.setAttribute('style', 'background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,0.18)');
       bridgeCap.textContent = 'Stone Bridge not yet confirmed';
       outcome.textContent = 'Stone Bridge exists only on Phone A (rev 3). Phone A preserves the earlier rev 2 receipt until a new rev 3 receipt arrives.';
       pathFwd.classList.add('active');
       pathRet.classList.remove('active');
     } else if (state === 'off' || state === 'inspected') {
+      updateStepRail(state === 'inspected' ? 0 : 4, state === 'inspected' ? 4 : 3);
       bRev.textContent = 'rev 2';
       bPoint.textContent = 'North Gate';
       bStatus.textContent = 'Readable offline (rev 2)';
       bStatus.className = 'badge-verified';
       bOldPin.style.opacity = '0';
       bNewRoute.classList.add('is-shown');
+      bCp1?.classList.remove('cp-active');
+      bCp2?.classList.remove('cp-ghost');
+      bCp2?.classList.add('cp-verified');
       bridgeSvgLabel.textContent = 'Peer A dark';
+      bridgeLed?.setAttribute('fill', '#64748b');
+      benchLed?.setAttribute('style', 'background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,0.2)');
       bridgeCap.textContent = 'Phone B serves local SQLite';
       outcome.textContent = hadEditBeforeOff
         ? 'B still has North Gate, revision 2. Stone Bridge was added later on rev 3 without a receipt.'
@@ -461,8 +613,10 @@
       return;
     }
     btnShare.disabled = true;
+    radioBridge?.classList.add('is-transmitting');
     pathFwd?.classList.add('active');
     pktFwd?.classList.add('in-flight');
+    bridgeLed?.setAttribute('fill', '#ff762e');
     if (bridgeSvgLabel) bridgeSvgLabel.textContent = 'Encrypting…';
     if (bridgeCap) bridgeCap.textContent = 'Sending rev 2 over P2P link…';
     if (outcome) outcome.textContent = 'Sending Tink AEAD encrypted revision 2 to Phone B…';
@@ -475,6 +629,7 @@
       bNewRoute?.classList.add('is-shown');
       pathRet?.classList.add('active');
       pktRet?.classList.add('in-flight');
+      bridgeLed?.setAttribute('fill', '#22c55e');
       if (bridgeSvgLabel) bridgeSvgLabel.textContent = 'Signing r2…';
       if (bridgeCap) bridgeCap.textContent = 'SQLite commit OK → returning receipt…';
       timers.push(window.setTimeout(() => {
@@ -512,6 +667,8 @@
     state = 'start';
     render();
   });
+
+  render();
 </script>
 
 <style>
@@ -541,66 +698,201 @@
     color: var(--muted-light);
     font-size: 1.06rem;
   }
+
+  /* Precision drafting-mat interactive container */
   .field-mat {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(8px);
-    border: 1px solid #c5d6e6;
-    border-radius: 26px;
-    padding: 28px;
-    box-shadow: 0 24px 52px rgba(13, 27, 42, 0.1);
+    background:
+      radial-gradient(circle, rgba(13, 27, 42, 0.055) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(180deg, #f9fcff 0%, #f1f6fc 100%);
+    border: 1px solid #c2d3e4;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 26px 56px rgba(13, 27, 42, 0.11);
   }
+
+  /* Top instrument workbench strip */
+  .bench-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 13px 24px;
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom: 1px solid #d5e2ef;
+  }
+  .bench-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #334e68;
+  }
+  .bench-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    transition: background-color 220ms ease, box-shadow 220ms ease;
+    flex-shrink: 0;
+  }
+  .bench-tag {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #0f2942;
+    font-size: 0.74rem;
+  }
+  .bench-sep { color: #94a3b8; }
+  .bench-route { font-weight: 600; color: #486581; }
+
+  .step-rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #627d98;
+    background: #eef4fa;
+    border: 1px solid #d6e2ee;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+  .step-num {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.68rem;
+    background: #ffffff;
+    color: #486581;
+    border: 1px solid #c9d8e7;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+  .step-chip.is-current {
+    background: #fff4ed;
+    border-color: rgba(255, 118, 46, 0.55);
+    color: #9a3412;
+  }
+  .step-chip.is-current .step-num {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #08121e;
+  }
+  .step-chip.is-done {
+    background: #ecfdf5;
+    border-color: rgba(22, 163, 74, 0.35);
+    color: #166534;
+  }
+  .step-chip.is-done .step-num {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+  }
+
+  /* Phones stage */
   .phones-stage {
     display: grid;
     grid-template-columns: 1fr;
     gap: 20px;
     align-items: center;
+    padding: 34px 24px 30px;
   }
 
-  /* Machined anodized aluminum expedition phone */
+  /* Tall flagship titanium hardware chassis */
   .hw-phone {
     position: relative;
-    max-width: 340px;
+    max-width: 288px;
     width: 100%;
     margin-inline: auto;
-    padding: 8px;
-    border-radius: 32px;
-    background: linear-gradient(145deg, #435c77 0%, #1c2f45 38%, #0b1623 100%);
+    padding: 7px;
+    border-radius: 36px;
+    background: linear-gradient(152deg, #647e99 0%, #253a50 24%, #0f1c2b 60%, #37516b 100%);
     box-shadow:
-      inset 0 1px 1px rgba(224, 242, 254, 0.45),
-      inset 0 -2px 5px rgba(0, 0, 0, 0.65),
-      0 20px 38px rgba(8, 18, 30, 0.28);
+      inset 0 1px 1px rgba(224, 242, 254, 0.52),
+      inset 0 -1.5px 3px rgba(0, 0, 0, 0.72),
+      0 22px 42px -8px rgba(8, 18, 30, 0.32),
+      0 6px 14px rgba(8, 18, 30, 0.14);
+    transition: box-shadow 320ms cubic-bezier(0.23, 1, 0.32, 1), transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .hw-phone-b.is-anchor-alive {
+    box-shadow:
+      0 0 0 2px rgba(34, 197, 94, 0.55),
+      inset 0 1px 1px rgba(224, 242, 254, 0.52),
+      inset 0 -1.5px 3px rgba(0, 0, 0, 0.72),
+      0 26px 48px -8px rgba(21, 128, 61, 0.28);
+    transform: translateY(-2px);
+  }
+  .hw-sim-slot {
+    position: absolute;
+    left: -2.5px;
+    top: 104px;
+    width: 2.5px;
+    height: 36px;
+    border-radius: 3px 0 0 3px;
+    background: linear-gradient(180deg, #4b6580, #162638);
   }
   .hw-btn {
     position: absolute;
     right: -3px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: linear-gradient(180deg, #5a7896, #1b2c40);
+    background: linear-gradient(180deg, #6b88a6, #1b2c40);
   }
-  .hw-pwr { top: 82px; height: 34px; }
-  .hw-vol { top: 128px; height: 52px; }
+  .hw-pwr { top: 96px; height: 32px; }
+  .hw-vol { top: 142px; height: 52px; }
+
   .hw-glass {
     position: relative;
-    border-radius: 24px;
+    border-radius: 29px;
     overflow: hidden;
-    background: radial-gradient(circle at 20% 0%, #132840 0%, #08121e 68%);
+    background: radial-gradient(circle at 22% 0%, #142a43 0%, #08121e 64%, #050c15 100%);
     color: var(--paper);
-    border: 1.5px solid #040912;
+    border: 1.5px solid #03070e;
+    display: flex;
+    flex-direction: column;
+  }
+  .glass-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(132deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 34%, transparent 50%);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .hw-speaker {
+    width: 34px;
+    height: 3px;
+    border-radius: 99px;
+    background: #1a2a3d;
+    margin: 7px auto 0;
+    opacity: 0.9;
   }
   .hw-notch {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #02050a;
-    border: 1px solid rgba(125, 211, 252, 0.22);
-    margin: 8px auto 0;
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    margin: 4px auto 0;
   }
   .hw-statusbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 2px 14px 8px;
-    font-size: 0.72rem;
+    padding: 0 14px 7px;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #b7cde0;
   }
@@ -610,38 +902,62 @@
     gap: 5px;
   }
   .bat-pill {
-    width: 18px;
-    height: 9px;
-    border-radius: 2.5px;
+    width: 17px;
+    height: 8.5px;
+    border-radius: 2px;
     border: 1px solid #9cb4c9;
     padding: 1px;
     display: inline-flex;
   }
   .bat-low span { width: 26%; height: 100%; background: #ff762e; border-radius: 1px; }
   .bat-ok span { width: 86%; height: 100%; background: #22c55e; border-radius: 1px; }
+  .bat-num-low { color: #ffb07d; }
+  .bat-num-ok { color: #86efac; }
 
   .hw-app-bar {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 14px;
-    background: rgba(16, 32, 51, 0.85);
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 11px;
+    background: rgba(16, 32, 51, 0.88);
     border-top: 1px solid rgba(125, 211, 252, 0.12);
     border-bottom: 1px solid rgba(125, 211, 252, 0.12);
-    font-size: 0.82rem;
-    font-weight: 700;
   }
-  .hw-role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .hw-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .pill-creator {
+    background: rgba(255, 118, 46, 0.13);
+    border: 1px solid rgba(255, 118, 46, 0.34);
+    color: #ffd7bf;
+  }
+  .pill-companion {
+    background: rgba(125, 211, 252, 0.12);
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    color: #bae6fd;
+  }
+  .hw-role-dot { width: 6.5px; height: 6.5px; border-radius: 50%; flex-shrink: 0; }
   .dot-orange { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
   .dot-ice { background: var(--ice); box-shadow: 0 0 8px var(--ice); }
-  .hw-role-label { flex: 1; }
   .hw-rev-chip {
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    color: var(--ice);
+    padding: 2px 7.5px;
+    border-radius: 6px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: #e0f2fe;
     background: rgba(125, 211, 252, 0.14);
+    border: 1px solid rgba(125, 211, 252, 0.2);
   }
+
   .oled-map {
     background: #071321;
     border-bottom: 1px solid rgba(125, 211, 252, 0.1);
@@ -653,111 +969,223 @@
   }
   .stone-branch {
     opacity: 0;
-    transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform: translateX(-4px);
+    transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1), transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .stone-branch.show-branch { opacity: 1; }
+  .stone-branch.show-branch { opacity: 1; transform: translateX(0); }
   .new-route-hidden {
     opacity: 0;
     transition: opacity 320ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   .new-route-hidden.is-shown { opacity: 1; }
 
+  /* Structured real-app route card hierarchy */
   .hw-card-body {
-    padding: 14px 16px 10px;
+    padding: 11px 11px 6px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
+  }
+  .card-section {
+    padding: 10px 12px 11px;
+    border-radius: 12px;
+    background: rgba(20, 41, 64, 0.62);
+    border: 1px solid rgba(125, 211, 252, 0.14);
+  }
+  .card-micro {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    color: #7da0be;
+    margin-bottom: 2px;
   }
   .hw-point {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 1.95rem;
-    line-height: 1;
+    font-size: 1.9rem;
+    line-height: 1.02;
+    letter-spacing: 0.005em;
+    color: #f0f9ff;
   }
   .hw-extra {
-    font-size: 0.88rem;
-    color: var(--muted-dark);
+    margin-top: 2px;
+    font-size: 0.78rem;
+    color: #9cb4c9;
   }
-  .hw-status-row { margin-top: 4px; }
-  .hw-hash-line {
-    margin-top: 6px;
-    font-size: 0.72rem;
-    color: #7dd3fc;
-    opacity: 0.82;
-  }
-  .hw-nav-bar {
+
+  .checkpoint-chips {
     display: flex;
-    justify-content: center;
-    gap: 28px;
-    padding: 10px 0 12px;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 22px;
+  }
+  .cp-chip {
+    padding: 2.5px 7px;
+    border-radius: 6px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    background: rgba(16, 32, 51, 0.85);
+    border: 1px solid rgba(125, 211, 252, 0.16);
+    color: #9cb4c9;
+    transition: opacity 200ms ease, border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+  }
+  .cp-active {
+    background: rgba(255, 118, 46, 0.14);
+    border-color: rgba(255, 118, 46, 0.42);
+    color: #ffdbb8;
+  }
+  .cp-verified {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.44);
+    color: #bbf7d0;
+  }
+  .cp-ghost {
+    border-style: dashed;
     opacity: 0.45;
   }
-  .hw-nav-bar span {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    border: 1.5px solid #9cb4c9;
+  .cp-added {
+    opacity: 0;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px dashed rgba(251, 191, 36, 0.52);
+    color: #fde68a;
   }
-  .hw-nav-bar span:nth-child(2) { border-radius: 50%; }
+  .cp-added.is-visible { opacity: 1; }
 
-  /* Realistic OLED power-off collapse */
+  .status-tray {
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(6, 15, 26, 0.72);
+    border: 1px solid rgba(125, 211, 252, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hw-status-row :global(span),
+  .hw-status-row span {
+    font-size: 0.74rem;
+    padding: 3px 9px;
+  }
+  .hw-hash-line {
+    font-size: 0.67rem;
+    color: #7dd3fc;
+    opacity: 0.84;
+  }
+
+  .hw-gesture-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 10px;
+  }
+  .hw-gesture-pill {
+    width: 72px;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(203, 224, 242, 0.36);
+  }
+
+  /* Realistic cold-battery OLED shutdown veil */
   .oled-off {
     position: absolute;
     inset: 0;
-    background: linear-gradient(160deg, #060b12 0%, #02050a 100%);
+    z-index: 5;
+    background: radial-gradient(circle at 50% 48%, #070e18 0%, #020408 74%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .oled-off.is-dark { opacity: 0.96; }
-  .off-line {
-    width: 68%;
+  .oled-off.is-dark { opacity: 1; }
+  .off-scan {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    top: 50%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, #7dd3fc, transparent);
-    opacity: 0.45;
+    background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.38), transparent);
+    transform: translateY(-48px);
   }
-  .off-label {
-    display: inline-flex;
+  .off-badge {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 8px;
+    text-align: center;
+    padding: 0 20px;
+  }
+  .off-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(148, 163, 184, 0.34);
+    background: rgba(15, 23, 42, 0.72);
     color: #94a3b8;
-    font-size: 0.86rem;
+    display: grid;
+    place-items: center;
+  }
+  .off-title {
+    color: #cbd5e1;
+    font-size: 0.92rem;
     font-weight: 700;
   }
+  .off-sub {
+    color: #64748b;
+    font-size: 0.69rem;
+    letter-spacing: 0.03em;
+  }
 
-  /* Bridge */
+  /* Precision Center RF Telemetry Bridge */
   .radio-bridge {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 0;
   }
+  .bridge-track-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #486581;
+  }
+  .dir-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+  }
+  .dot-fwd { background: var(--orange); }
+  .dot-ret { background: #16a34a; }
+
   .bridge-svg {
     width: 100%;
-    max-width: 260px;
+    max-width: 360px;
     height: auto;
   }
   .rail-line {
     fill: none;
-    stroke: #c5d6e6;
+    stroke: #bfd0e1;
     stroke-width: 2;
     stroke-dasharray: 4 5;
   }
   .trace-line {
     fill: none;
-    stroke-width: 3.4;
+    stroke-width: 3.2;
     stroke-linecap: round;
-    stroke-dasharray: 290;
-    stroke-dashoffset: 290;
+    stroke-dasharray: 310;
+    stroke-dashoffset: 310;
     transition: stroke-dashoffset 580ms cubic-bezier(0.77, 0, 0.175, 1);
   }
   .trace-line.active { stroke-dashoffset: 0; }
-  .pkt-chip { opacity: 0; transition: opacity 180ms ease; }
+  .pkt-chip { opacity: 0; transition: opacity 160ms ease; }
   .pkt-fwd.in-flight {
     opacity: 1;
     animation: flyFwd 620ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
@@ -766,65 +1194,119 @@
     opacity: 1;
     animation: flyRet 600ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
   }
+  .radio-bridge.is-transmitting .radio-waves circle {
+    animation: rfPulse 750ms ease-out infinite;
+  }
+  @keyframes rfPulse {
+    0% { opacity: 0.34; transform-origin: 120px 84px; transform: scale(0.92); }
+    100% { opacity: 0.04; transform-origin: 120px 84px; transform: scale(1.18); }
+  }
   @keyframes flyFwd {
-    0% { transform: translate(16px, 52px) scale(0.92); }
-    50% { transform: translate(120px, 24px) scale(1.04); }
-    100% { transform: translate(224px, 52px) scale(0.96); }
+    0% { transform: translate(14px, 44px) scale(0.92); }
+    50% { transform: translate(120px, 16px) scale(1.04); }
+    100% { transform: translate(226px, 44px) scale(0.96); }
   }
   @keyframes flyRet {
-    0% { transform: translate(224px, 108px) scale(0.92); }
-    50% { transform: translate(120px, 136px) scale(1.04); }
-    100% { transform: translate(16px, 108px) scale(0.96); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .oled-off, .trace-line, .stone-branch, .new-route-hidden { transition: none; }
-    .pkt-fwd.in-flight, .pkt-ret.in-flight { animation: none; }
+    0% { transform: translate(226px, 124px) scale(0.92); }
+    50% { transform: translate(120px, 152px) scale(1.04); }
+    100% { transform: translate(14px, 124px) scale(0.96); }
   }
   .bridge-cap {
-    font-size: 0.85rem;
+    margin-top: 6px;
+    font-size: 0.8rem;
     font-weight: 700;
-    color: var(--muted-light);
+    color: #334e68;
     text-align: center;
   }
 
+  /* Integrated balanced bottom console dock */
+  .console-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 24px 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border-top: 1px solid #d5e2ef;
+  }
   .demo-outcome {
-    margin-top: 22px;
-    padding: 14px 18px;
-    border-radius: 12px;
-    background: #f0f6fc;
-    border-left: 4px solid var(--orange);
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f2f7fc;
+    border-left: 3.5px solid var(--orange);
+    font-size: 0.96rem;
     font-weight: 600;
+    line-height: 1.45;
     color: var(--ink-light);
+    transition: border-color 220ms ease, background-color 220ms ease;
+  }
+  .field-mat[data-state='saved'] .demo-outcome,
+  .field-mat[data-state='off'] .demo-outcome,
+  .field-mat[data-state='inspected'] .demo-outcome {
+    border-left-color: #16a34a;
+    background: #f0fdf4;
+  }
+  .field-mat[data-state='edited'] .demo-outcome {
+    border-left-color: #d97706;
+    background: #fffbeb;
   }
   .demo-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 18px;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
   }
+  .dock-btn {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 0.94rem;
+    border-radius: 11px;
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, border-color 140ms ease;
+  }
+  .dock-btn:active {
+    transform: scale(0.97);
+  }
+  .btn-dark-warn {
+    background: #0f1f33;
+    color: #f0f9ff;
+    border-color: #1e3552;
+  }
+  .btn-quiet {
+    background: transparent;
+    color: #334e68;
+    border-color: #c7d7e6;
+    padding: 0 16px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-dark-warn:hover { background: #19314e; border-color: #ff762e; }
+    .btn-quiet:hover { background: #f0f6fc; color: #0d1b2a; border-color: #8aa8c7; }
+    .hw-phone:hover { transform: translateY(-2px); }
+  }
+
   .saved-drawer {
-    margin-top: 18px;
-    padding: 18px;
+    margin: 18px 28px 24px;
+    padding: 18px 22px;
     border-radius: 14px;
     border: 1.5px solid var(--verified-dark);
     background: #f0fdf4;
   }
-  .drawer-title { margin: 0 0 12px; font-size: 1.05rem; color: #052e16; }
+  .drawer-title { margin: 0 0 12px; font-size: 1.02rem; color: #052e16; }
   .drawer-grid {
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: 12px;
   }
   .drawer-grid dt {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #166534;
   }
   .drawer-grid dd { margin: 2px 0 0; font-weight: 700; color: #052e16; }
-  .noscript-note { margin-top: 14px; font-size: 0.94rem; color: var(--muted-light); }
+  .noscript-note { margin: 0 24px 20px; font-size: 0.94rem; color: var(--muted-light); }
 
   /* Physical artifact receipt strip */
   .receipt-strip {
@@ -852,9 +1334,33 @@
     color: var(--muted-light);
     font-size: 1.04rem;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oled-off, .trace-line, .stone-branch, .new-route-hidden, .hw-phone, .dock-btn { transition: none; }
+    .pkt-fwd.in-flight, .pkt-ret.in-flight, .radio-bridge.is-transmitting .radio-waves circle { animation: none; }
+  }
+
+  @media (min-width: 768px) {
+    .drawer-grid {
+      grid-template-columns: 1fr 0.72fr 0.95fr 1.7fr;
+    }
+  }
   @media (min-width: 900px) {
     .phones-stage {
-      grid-template-columns: 1fr 240px 1fr;
+      grid-template-columns: minmax(260px, 294px) minmax(240px, 380px) minmax(260px, 294px);
+      justify-content: center;
+      gap: 16px;
+      padding: 40px 36px 34px;
+    }
+    .console-dock {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 28px;
+    }
+    .demo-outcome {
+      flex: 1;
     }
     .receipt-strip {
       grid-template-columns: 1.2fr 0.8fr;
