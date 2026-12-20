@@ -7,30 +7,123 @@
         <span class="kicker-dot" aria-hidden="true"></span>
         <span>Winter logic &amp; optional cloud recovery</span>
       </div>
-      <h2 id="tech-title" class="display-h2">Three distinct mechanisms, zero plaintext on AWS.</h2>
+      <h2 id="tech-title" class="display-h2">Three distinct instruments, zero plaintext on AWS.</h2>
       <p class="sec-sub">
-        Every animation loads only when scrolled into view and can be paused or replaced with a still frame.
+        Crisp vector instruments (~22 KB total — zero bulky GIF loops). Each animation plays once on scroll and respects reduced-motion settings.
       </p>
     </div>
 
     <div class="tech-list">
-      <!-- 1. Mechanical Cold-Stress Dial -->
-      <article class="tech-row">
+      <!-- 1. Realistic Brushed-Steel Alpine Dual-Needle Cold-Stress Dial -->
+      <article class="tech-row" data-instrument="dial">
         <div class="tech-art">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="/motion/cold-dial-still.webp" />
-            <img
-              class="motion-img"
-              data-motion-webp="/motion/cold-dial.webp"
-              data-motion-still="/motion/cold-dial-still.webp"
-              src="/motion/cold-dial-still.webp"
-              width="560"
-              height="360"
-              alt="Synthetic mechanical dual-needle dial comparing Phone A at 3 degrees Celsius (34 percent, score 60) with Phone B at 18 degrees Celsius (48 percent, score 0)."
-              loading="lazy"
-            />
-          </picture>
-          <button type="button" class="motion-toggle" data-toggle-motion aria-pressed="true">Pause motion</button>
+          <svg viewBox="0 0 560 360" class="inst-svg" role="img" aria-label="Calibrated dual-needle cold-stress instrument comparing Phone A at 3 degrees Celsius (34 percent, CSI 60) with Phone B at 18 degrees Celsius (48 percent, CSI 0).">
+            <defs>
+              <linearGradient id="bezelMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#607b99" />
+                <stop offset="28%" stop-color="#22374f" />
+                <stop offset="56%" stop-color="#4b6684" />
+                <stop offset="100%" stop-color="#0f1e2e" />
+              </linearGradient>
+              <radialGradient id="dialFace" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#142941" />
+                <stop offset="100%" stop-color="#06101c" />
+              </radialGradient>
+              <linearGradient id="glassSheen" x1="0" y1="0" x2="0.8" y2="0.9">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.16" />
+                <stop offset="38%" stop-color="#e0f2fe" stop-opacity="0.02" />
+                <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0" />
+              </linearGradient>
+              <filter id="instShadow" x="-15%" y="-15%" width="130%" height="135%">
+                <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.55" />
+              </filter>
+            </defs>
+
+            <!-- Outer brushed-steel watch bezel -->
+            <g transform="translate(280,174)" filter="url(#instShadow)">
+              <!-- Lug tabs (tactile outdoor field gauge housing) -->
+              <rect x="-18" y="-164" width="36" height="18" rx="5" fill="url(#bezelMetal)" />
+              <circle r="154" fill="url(#bezelMetal)" stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="1" />
+              <circle r="142" fill="#091522" stroke="#1e334a" stroke-width="2" />
+              <circle r="134" fill="url(#dialFace)" />
+
+              <!-- Color-coded temperature zones (-10..5°C orange risk, 5..30°C ice nominal) — exact circle radius 118 -->
+              <path d="M-83.4 83.4 A118 118 0 0 1 -46 -108.6" fill="none" stroke="#ff762e" stroke-width="8.5" stroke-linecap="round" opacity="0.88" />
+              <path d="M-38 -111.7 A118 118 0 0 1 83.4 83.4" fill="none" stroke="#7dd3fc" stroke-width="8.5" stroke-linecap="round" opacity="0.58" />
+
+              <!-- Fine knurled calibration ticks -->
+              <g stroke="#e0f2fe" stroke-linecap="round">
+                <line x1="-88" y1="88" x2="-74" y2="74" stroke-width="2.6" />
+                <line x1="-122" y1="12" x2="-104" y2="10" stroke-width="2.6" />
+                <line x1="-90" y1="-82" x2="-76" y2="-70" stroke-width="2.6" />
+                <line x1="0" y1="-124" x2="0" y2="-106" stroke-width="2.6" />
+                <line x1="90" y1="-82" x2="76" y2="-70" stroke-width="2.6" />
+                <line x1="122" y1="12" x2="104" y2="10" stroke-width="2.6" />
+                <line x1="88" y1="88" x2="74" y2="74" stroke-width="2.6" />
+              </g>
+              <!-- Minor ticks -->
+              <g stroke="#9cb4c9" opacity="0.55" stroke-width="1.3">
+                <line x1="-114" y1="48" x2="-106" y2="44" />
+                <line x1="-116" y1="-34" x2="-108" y2="-31" />
+                <line x1="-54" y1="-110" x2="-50" y2="-102" />
+                <line x1="54" y1="-110" x2="50" y2="-102" />
+                <line x1="116" y1="-34" x2="108" y2="-31" />
+                <line x1="114" y1="48" x2="106" y2="44" />
+              </g>
+
+              <!-- Dial scale numerals -->
+              <g fill="#bae6fd" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle">
+                <text x="-66" y="76">-10°</text>
+                <text x="-82" y="10">0°</text>
+                <text x="0" y="-82">10°</text>
+                <text x="80" y="10">20°</text>
+                <text x="66" y="76">30°</text>
+              </g>
+
+              <!-- Micro dial label & recessed LCD window -->
+              <text y="-44" text-anchor="middle" fill="#9cb4c9" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.6">CELL °C · CSI</text>
+              <rect x="-46" y="42" width="92" height="24" rx="5" fill="#071821" stroke="#2d4c66" stroke-width="1" />
+              <text y="58" text-anchor="middle" fill="#86efac" font-family="ui-monospace, Consolas, monospace" font-size="10.5" font-weight="700">ADV: B (0/100)</text>
+
+              <!-- Dual counter-weighted needles (animate smoothly on scroll!) -->
+              <g class="needle needle-a">
+                <line x1="0" y1="22" x2="0" y2="-98" stroke="#ff762e" stroke-width="4" stroke-linecap="round" />
+                <polygon points="0,-106 -5,-88 5,-88" fill="#ff762e" />
+                <circle cx="0" cy="22" r="4" fill="#ff762e" />
+              </g>
+              <g class="needle needle-b">
+                <line x1="0" y1="18" x2="0" y2="-86" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round" />
+                <polygon points="0,-94 -4.5,-78 4.5,-78" fill="#7dd3fc" />
+                <circle cx="0" cy="18" r="3.5" fill="#7dd3fc" />
+              </g>
+
+              <!-- Center machined spindle cap -->
+              <circle r="11" fill="url(#bezelMetal)" stroke="#e0f2fe" stroke-width="1.5" />
+              <circle r="4" fill="#08121e" />
+
+              <!-- Sapphire crystal glare arc -->
+              <path d="M-128 -24 A130 130 0 0 1 92 -92 L48 44 Z" fill="url(#glassSheen)" pointer-events="none" />
+            </g>
+
+            <!-- Crisp telemetry cards hugging bezel edges -->
+            <g transform="translate(8,228)">
+              <rect width="166" height="84" rx="14" fill="#0e1e30" stroke="#ff762e" stroke-width="1.6" />
+              <text x="14" y="25" fill="#ffb07d" font-size="13" font-weight="800" font-family="system-ui, sans-serif">Phone A · 3 °C</text>
+              <text x="14" y="45" fill="#e0f2fe" font-size="12" font-family="ui-monospace, Consolas, monospace">34% · CSI 60/100</text>
+              <rect x="14" y="56" width="138" height="8" rx="4" fill="#172d45" />
+              <rect x="14" y="56" width="47" height="8" rx="4" fill="#ff762e" />
+            </g>
+            <g transform="translate(386,228)">
+              <rect width="166" height="84" rx="14" fill="#0e1e30" stroke="#7dd3fc" stroke-width="1.6" />
+              <text x="14" y="25" fill="#7dd3fc" font-size="13" font-weight="800" font-family="system-ui, sans-serif">Phone B · 18 °C</text>
+              <text x="14" y="45" fill="#e0f2fe" font-size="12" font-family="ui-monospace, Consolas, monospace">48% · CSI 0/100</text>
+              <rect x="14" y="56" width="138" height="8" rx="4" fill="#172d45" />
+              <rect x="14" y="56" width="66" height="8" rx="4" fill="#22c55e" />
+            </g>
+
+            <text x="280" y="348" text-anchor="middle" fill="#9cb4c9" font-size="11.5" font-weight="600" font-family="system-ui, sans-serif">Synthetic replay · engineering advisory only — the group decides</text>
+          </svg>
+          <button type="button" class="motion-toggle" data-replay-inst="dial">Replay sweep</button>
         </div>
         <div class="tech-copy">
           <h3>Cold-Stress Index (synthetic replay)</h3>
@@ -40,23 +133,99 @@
         </div>
       </article>
 
-      <!-- 2. Isometric AWS Cutaway -->
-      <article class="tech-row tech-row-rev">
+      <!-- 2. Exploded Isometric Glass-Plate AWS Zero-Knowledge Stack -->
+      <article class="tech-row tech-row-rev" data-instrument="cloud">
         <div class="tech-art">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="/motion/cloud-cutaway-still.webp" />
-            <img
-              class="motion-img"
-              data-motion-webp="/motion/cloud-cutaway.webp"
-              data-motion-still="/motion/cloud-cutaway-still.webp"
-              src="/motion/cloud-cutaway-still.webp"
-              width="560"
-              height="360"
-              alt="Cutaway layers showing Cognito issuing an identity token, API Gateway checking access, Lambda validating proofs, and DynamoDB storing encrypted ciphertext only."
-              loading="lazy"
-            />
-          </picture>
-          <button type="button" class="motion-toggle" data-toggle-motion aria-pressed="true">Pause motion</button>
+          <svg viewBox="0 0 560 360" class="inst-svg" role="img" aria-label="Isometric architecture stack showing Phone A uploading AES-256-GCM ciphertext through Cognito PKCE, API Gateway, Lambda, and DynamoDB while private contacts stay local.">
+            <defs>
+              <filter id="plateGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.48" />
+              </filter>
+              <linearGradient id="glassOrange" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff762e" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#1e293b" stop-opacity="0.88" />
+              </linearGradient>
+              <linearGradient id="glassIce" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#0d2238" stop-opacity="0.9" />
+              </linearGradient>
+              <linearGradient id="glassGreen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22c55e" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#072219" stop-opacity="0.92" />
+              </linearGradient>
+            </defs>
+
+            <!-- Vertical guide spines connecting layers -->
+            <g stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.35">
+              <line x1="210" y1="68" x2="210" y2="294" />
+              <line x1="88" y1="184" x2="145" y2="184" />
+            </g>
+
+            <!-- Left local-only vault callout (excluded fields never leave!) -->
+            <g transform="translate(8,136)">
+              <rect width="122" height="96" rx="14" fill="#0d1c2e" stroke="#ff762e" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="12" y="24" fill="#ffb07d" font-size="10.5" font-weight="800" font-family="system-ui, sans-serif">STAYS ON PHONE</text>
+              <text x="12" y="44" fill="#cbd5e1" font-size="11" font-family="system-ui, sans-serif">× Contacts</text>
+              <text x="12" y="61" fill="#cbd5e1" font-size="11" font-family="system-ui, sans-serif">× Private notes</text>
+              <text x="12" y="78" fill="#cbd5e1" font-size="11" font-family="system-ui, sans-serif">× Raw check-ins</text>
+            </g>
+
+            <!-- Isometric glass plates stack -->
+            <g class="cloud-plate plate-4" transform="translate(232,272)" filter="url(#plateGlow)">
+              <polygon points="0,-24 98,0 0,24 -98,0" fill="url(#glassGreen)" stroke="#22c55e" stroke-width="1.8" />
+              <polygon points="-98,0 0,24 0,36 -98,12" fill="#051c14" stroke="#22c55e" stroke-width="1" opacity="0.9" />
+              <polygon points="98,0 0,24 0,36 98,12" fill="#08281c" stroke="#22c55e" stroke-width="1" opacity="0.9" />
+              <!-- Padlocked ciphertext cube -->
+              <rect x="-12" y="-13" width="24" height="17" rx="4" fill="#22c55e" />
+              <path d="M-6 -13 v-5 a6 6 0 0 1 12 0 v5" fill="none" stroke="#86efac" stroke-width="2" />
+            </g>
+            <g class="cloud-plate plate-3" transform="translate(232,206)" filter="url(#plateGlow)">
+              <polygon points="0,-24 98,0 0,24 -98,0" fill="url(#glassIce)" stroke="#7dd3fc" stroke-width="1.6" />
+              <polygon points="-98,0 0,24 0,34 -98,10" fill="#0b1b2c" stroke="#7dd3fc" stroke-width="1" opacity="0.9" />
+              <polygon points="98,0 0,24 0,34 98,10" fill="#10253c" stroke="#7dd3fc" stroke-width="1" opacity="0.9" />
+              <path d="M-24 0 h12 l6 -8 l10 16 l6 -8 h16" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g class="cloud-plate plate-2" transform="translate(232,140)" filter="url(#plateGlow)">
+              <polygon points="0,-24 98,0 0,24 -98,0" fill="url(#glassIce)" stroke="#7dd3fc" stroke-width="1.6" />
+              <polygon points="-98,0 0,24 0,34 -98,10" fill="#0b1b2c" stroke="#7dd3fc" stroke-width="1" opacity="0.9" />
+              <polygon points="98,0 0,24 0,34 98,10" fill="#10253c" stroke="#7dd3fc" stroke-width="1" opacity="0.9" />
+              <rect x="-26" y="-6" width="52" height="12" rx="6" fill="none" stroke="#e0f2fe" stroke-width="1.8" />
+            </g>
+            <g class="cloud-plate plate-1" transform="translate(232,74)" filter="url(#plateGlow)">
+              <polygon points="0,-24 98,0 0,24 -98,0" fill="url(#glassOrange)" stroke="#ff762e" stroke-width="1.8" />
+              <polygon points="-98,0 0,24 0,34 -98,10" fill="#1c120d" stroke="#ff762e" stroke-width="1" opacity="0.9" />
+              <polygon points="98,0 0,24 0,34 98,10" fill="#291911" stroke="#ff762e" stroke-width="1" opacity="0.9" />
+              <circle cx="-12" cy="0" r="6" fill="none" stroke="#fed7aa" stroke-width="2" />
+              <line x1="-6" y1="0" x2="18" y2="0" stroke="#fed7aa" stroke-width="2" />
+              <line x1="12" y1="0" x2="12" y2="5" stroke="#fed7aa" stroke-width="2" />
+            </g>
+
+            <!-- Crisp right-hand architectural callout rail -->
+            <g font-family="system-ui, sans-serif">
+              <line x1="330" y1="74" x2="362" y2="74" stroke="#ff762e" stroke-width="1.8" />
+              <rect x="362" y="49" width="190" height="50" rx="11" fill="#0d1c2e" stroke="#ff762e" stroke-width="1.4" />
+              <text x="376" y="70" fill="#ffb07d" font-size="13" font-weight="800">Cognito PKCE</text>
+              <text x="376" y="88" fill="#cbd5e1" font-size="11.5">Identity token only</text>
+
+              <line x1="330" y1="140" x2="362" y2="140" stroke="#7dd3fc" stroke-width="1.8" />
+              <rect x="362" y="115" width="190" height="50" rx="11" fill="#0d1c2e" stroke="#7dd3fc" stroke-width="1.4" />
+              <text x="376" y="136" fill="#7dd3fc" font-size="13" font-weight="800">API Gateway</text>
+              <text x="376" y="154" fill="#cbd5e1" font-size="11.5">Validates JWT &amp; routes</text>
+
+              <line x1="330" y1="206" x2="362" y2="206" stroke="#7dd3fc" stroke-width="1.8" />
+              <rect x="362" y="181" width="190" height="50" rx="11" fill="#0d1c2e" stroke="#7dd3fc" stroke-width="1.4" />
+              <text x="376" y="202" fill="#7dd3fc" font-size="13" font-weight="800">AWS Lambda</text>
+              <text x="376" y="220" fill="#cbd5e1" font-size="11.5">Verifies proof &amp; seq</text>
+
+              <line x1="330" y1="272" x2="362" y2="272" stroke="#22c55e" stroke-width="1.8" />
+              <rect x="362" y="247" width="190" height="50" rx="11" fill="#0d1c2e" stroke="#22c55e" stroke-width="1.4" />
+              <text x="376" y="268" fill="#86efac" font-size="13" font-weight="800">DynamoDB</text>
+              <text x="376" y="286" fill="#cbd5e1" font-size="11.5">AES-256-GCM ciphertext</text>
+            </g>
+
+            <text x="280" y="346" text-anchor="middle" fill="#9cb4c9" font-size="11.5" font-weight="600" font-family="system-ui, sans-serif">ap-south-1 · Deletion tombstones purged separately via EventBridge Scheduler</text>
+          </svg>
+          <button type="button" class="motion-toggle" data-replay-inst="cloud">Replay stack</button>
         </div>
         <div class="tech-copy">
           <h3>Zero-knowledge optional AWS path</h3>
@@ -66,23 +235,80 @@
         </div>
       </article>
 
-      <!-- 3. Cream Field Sheet Read-Only Restore -->
-      <article class="tech-row">
+      <!-- 3. Realistic Tri-Fold Tyvek Topographic Trail Map with READ-ONLY Stamp -->
+      <article class="tech-row" data-instrument="map">
         <div class="tech-art">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="/motion/route-fold-still.webp" />
-            <img
-              class="motion-img"
-              data-motion-webp="/motion/route-fold.webp"
-              data-motion-still="/motion/route-fold-still.webp"
-              src="/motion/route-fold-still.webp"
-              width="560"
-              height="360"
-              alt="Unfolding cream field route sheet tracing an orange line to North Gate stamped READ-ONLY."
-              loading="lazy"
-            />
-          </picture>
-          <button type="button" class="motion-toggle" data-toggle-motion aria-pressed="true">Pause motion</button>
+          <svg viewBox="0 0 560 360" class="inst-svg" role="img" aria-label="Tri-fold waterproof topographic route sheet tracing an orange trail to North Gate with a tilted READ-ONLY ink stamp.">
+            <defs>
+              <linearGradient id="paperLeft" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#e5dccb" />
+                <stop offset="88%" stop-color="#f5efe3" />
+                <stop offset="100%" stop-color="#d5cab6" />
+              </linearGradient>
+              <linearGradient id="paperMid" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#efe8da" />
+                <stop offset="50%" stop-color="#faf6ee" />
+                <stop offset="100%" stop-color="#dfd5c3" />
+              </linearGradient>
+              <linearGradient id="paperRight" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#dad0bc" />
+                <stop offset="14%" stop-color="#f4eee2" />
+                <stop offset="100%" stop-color="#e6ddcb" />
+              </linearGradient>
+              <filter id="mapShadow" x="-10%" y="-10%" width="120%" height="128%">
+                <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000000" flood-opacity="0.52" />
+              </filter>
+            </defs>
+
+            <!-- Tri-fold perspective map resting on alpine desk -->
+            <g transform="translate(280,174) rotate(-2)" filter="url(#mapShadow)">
+              <polygon points="-228,-112 -78,-122 -78,122 -228,112" fill="url(#paperLeft)" stroke="#c7bba6" stroke-width="1" />
+              <polygon points="-78,-122 78,-112 78,112 -78,122" fill="url(#paperMid)" stroke="#c7bba6" stroke-width="1" />
+              <polygon points="78,-112 228,-122 228,112 78,122" fill="url(#paperRight)" stroke="#c7bba6" stroke-width="1" />
+
+              <!-- Corner brass grommet -->
+              <circle cx="-204" cy="-90" r="8" fill="#08121e" stroke="#b6975f" stroke-width="3" />
+
+              <!-- Real elevation contour curves -->
+              <g fill="none" stroke="#b8ab93" stroke-width="1.1" opacity="0.68">
+                <path d="M-216 44 Q-120 -6 -20 26 T216 -24" />
+                <path d="M-216 14 Q-110 -38 0 -10 T216 -56" />
+                <path d="M-216 74 Q-120 34 -20 62 T216 16" />
+                <ellipse cx="136" cy="-42" rx="48" ry="22" />
+                <ellipse cx="136" cy="-42" rx="28" ry="12" />
+                <ellipse cx="-126" cy="52" rx="42" ry="20" />
+              </g>
+
+              <!-- Minimal compass rose -->
+              <g transform="translate(-180,74)" stroke="#475569" stroke-width="1.2" opacity="0.72">
+                <circle r="14" fill="none" />
+                <polygon points="0,-16 -3,0 3,0" fill="#c2410c" stroke="none" />
+                <text x="0" y="-20" text-anchor="middle" fill="#1e293b" font-size="8.5" font-weight="800" font-family="system-ui, sans-serif">N</text>
+              </g>
+
+              <!-- Map header -->
+              <text x="-176" y="-84" fill="#1e293b" font-size="10.5" font-weight="800" letter-spacing="1.2" font-family="ui-monospace, Consolas, monospace">CLOUD RESTORE · SHEET 01</text>
+              <text x="210" y="96" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">2,420m · REV #1</text>
+
+              <!-- Orange ridge trail tracing to North Gate -->
+              <path class="trail-ink" d="M-162 68 C-112 42 -66 56 -16 20 C36 -18 88 -26 136 -42" fill="none" stroke="#ea580c" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="-162" cy="68" r="5" fill="#0f4c81" stroke="#faf6ee" stroke-width="2" />
+              <circle cx="-16" cy="20" r="4.5" fill="#ea580c" stroke="#faf6ee" stroke-width="2" />
+              <circle cx="136" cy="-42" r="7.5" fill="#ea580c" stroke="#faf6ee" stroke-width="2.5" />
+              <text x="136" y="-60" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="800" font-family="system-ui, sans-serif">North Gate</text>
+
+              <!-- Embossed rubber-ink READ-ONLY stamp -->
+              <g class="ro-stamp" transform="translate(-8,46) rotate(9)">
+                <rect x="-106" y="-32" width="212" height="64" rx="10" fill="rgba(250,246,238,0.82)" stroke="#0e7490" stroke-width="4.2" />
+                <rect x="-99" y="-25" width="198" height="50" rx="6" fill="none" stroke="#0e7490" stroke-width="1.2" opacity="0.65" />
+                <text y="-2" text-anchor="middle" fill="#0e7490" font-size="22" font-weight="900" letter-spacing="2" font-family="system-ui, sans-serif">READ-ONLY</text>
+                <text y="16" text-anchor="middle" fill="#0e7490" font-size="8.5" font-weight="800" letter-spacing="1.4" font-family="ui-monospace, Consolas, monospace">NO EDIT · NO SIGN · NO PEER SYNC</text>
+              </g>
+            </g>
+
+            <text x="280" y="346" text-anchor="middle" fill="#9cb4c9" font-size="11.5" font-weight="600" font-family="system-ui, sans-serif">Requires previously uploaded, unexpired snapshot + user-held recovery code</text>
+          </svg>
+          <button type="button" class="motion-toggle" data-replay-inst="map">Replay stamp</button>
         </div>
         <div class="tech-copy">
           <h3>Read-only clean-device restore</h3>
@@ -97,46 +323,37 @@
 
 <script>
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  const imgs = document.querySelectorAll<HTMLImageElement>('img[data-motion-webp]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-instrument]');
 
-  function setPlaying(img: HTMLImageElement, play: boolean) {
-    const target = play ? img.dataset.motionWebp : img.dataset.motionStill;
-    if (target && img.getAttribute('src') !== target) {
-      img.setAttribute('src', target);
-    }
-    const btn = img.closest('.tech-art')?.querySelector<HTMLButtonElement>('[data-toggle-motion]');
-    if (btn) {
-      btn.setAttribute('aria-pressed', play ? 'true' : 'false');
-      btn.textContent = play ? 'Pause motion' : 'Play motion';
-    }
+  function trigger(row: HTMLElement) {
+    row.classList.remove('is-active');
+    // Reflow once so CSS transition replays cleanly on explicit Replay button click
+    void row.offsetWidth;
+    row.classList.add('is-active');
   }
 
-  if (reduced || saveData) {
-    imgs.forEach((img) => setPlaying(img, false));
+  if (reduced) {
+    rows.forEach((r) => r.classList.add('is-active'));
   } else {
     const io = new IntersectionObserver(
       (entries) => {
         for (const ent of entries) {
           if (ent.isIntersecting) {
-            const img = ent.target as HTMLImageElement;
-            if (img.dataset.userPaused !== '1') setPlaying(img, true);
-            io.unobserve(img);
+            (ent.target as HTMLElement).classList.add('is-active');
+            io.unobserve(ent.target);
           }
         }
       },
-      { rootMargin: '120px 0px' }
+      { threshold: 0.3 }
     );
-    imgs.forEach((img) => io.observe(img));
+    rows.forEach((r) => io.observe(r));
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-toggle-motion]').forEach((btn) => {
+  document.querySelectorAll<HTMLButtonElement>('[data-replay-inst]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const img = btn.closest('.tech-art')?.querySelector<HTMLImageElement>('img[data-motion-webp]');
-      if (!img) return;
-      const nowPlaying = btn.getAttribute('aria-pressed') !== 'true';
-      img.dataset.userPaused = nowPlaying ? '0' : '1';
-      setPlaying(img, nowPlaying);
+      const key = btn.dataset.replayInst;
+      const row = document.querySelector<HTMLElement>(`[data-instrument="${key}"]`);
+      if (row) trigger(row);
     });
   });
 </script>
@@ -146,19 +363,9 @@
     padding: 76px 0;
     border-bottom: 1px solid var(--line-dark);
   }
-  .sec-head {
-    max-width: 720px;
-    margin-bottom: 44px;
-  }
-  .sec-sub {
-    margin: 12px 0 0;
-    color: var(--muted-dark);
-  }
-  .tech-list {
-    display: flex;
-    flex-direction: column;
-    gap: 56px;
-  }
+  .sec-head { max-width: 720px; margin-bottom: 48px; }
+  .sec-sub { margin: 12px 0 0; color: var(--muted-dark); }
+  .tech-list { display: flex; flex-direction: column; gap: 60px; }
   .tech-row {
     display: grid;
     grid-template-columns: 1fr;
@@ -171,13 +378,14 @@
     align-items: center;
     gap: 12px;
   }
-  .tech-art img {
+  .inst-svg {
     width: 100%;
-    max-width: 520px;
+    max-width: 560px;
     height: auto;
+    display: block;
   }
   .motion-toggle {
-    min-height: 40px;
+    min-height: 38px;
     padding: 0 16px;
     border-radius: 999px;
     border: 1px solid var(--line-dark);
@@ -185,12 +393,12 @@
     color: var(--ice);
     font-family: var(--font-body);
     font-weight: 700;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     cursor: pointer;
   }
   .tech-copy h3 {
     font-family: var(--font-display);
-    font-size: 2.2rem;
+    font-size: 2.25rem;
     margin: 0 0 10px;
     color: var(--paper);
   }
@@ -199,9 +407,51 @@
     color: #c6d9ea;
     max-width: 560px;
   }
+
+  /* Dial needle settle (strong ease-out, compositor transform only!) */
+  .needle-a {
+    transform: rotate(35deg);
+    transition: transform 950ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .needle-b {
+    transform: rotate(22deg);
+    transition: transform 950ms 90ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-instrument='dial'].is-active .needle-a { transform: rotate(-62deg); } /* 3°C */
+  [data-instrument='dial'].is-active .needle-b { transform: rotate(52deg); }  /* 18°C */
+
+  /* Cloud stack subtle vertical settle */
+  .cloud-plate { transition: transform 620ms cubic-bezier(0.23, 1, 0.32, 1), opacity 450ms ease; opacity: 0.85; }
+  .plate-1 { transition-delay: 0ms; }
+  .plate-2 { transition-delay: 90ms; }
+  .plate-3 { transition-delay: 180ms; }
+  .plate-4 { transition-delay: 270ms; }
+  [data-instrument='cloud'].is-active .cloud-plate { opacity: 1; }
+
+  /* Map trail ink & READ-ONLY stamp press */
+  .trail-ink {
+    stroke-dasharray: 380;
+    stroke-dashoffset: 380;
+    transition: stroke-dashoffset 900ms cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  [data-instrument='map'].is-active .trail-ink { stroke-dashoffset: 0; }
+  .ro-stamp {
+    opacity: 0;
+    transform-origin: -8px 46px;
+    transition: opacity 260ms 650ms ease-out;
+  }
+  [data-instrument='map'].is-active .ro-stamp { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .needle-a, .needle-b, .cloud-plate, .trail-ink, .ro-stamp { transition: none; }
+    [data-instrument='dial'] .needle-a { transform: rotate(-62deg); }
+    [data-instrument='dial'] .needle-b { transform: rotate(52deg); }
+    [data-instrument='map'] .trail-ink { stroke-dashoffset: 0; }
+    [data-instrument='map'] .ro-stamp { opacity: 1; }
+  }
   @media (min-width: 880px) {
     .tech-row {
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.08fr 0.92fr;
       gap: 48px;
     }
     .tech-row-rev .tech-art {
