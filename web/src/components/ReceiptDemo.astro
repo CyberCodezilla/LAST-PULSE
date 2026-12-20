@@ -1,0 +1,482 @@
+---
+---
+<section id="how-it-works" class="section-snow handoff-sec" aria-labelledby="handoff-title">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" style="color: #0f4c81;">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>Interactive simulation · fictional data</span>
+      </div>
+      <h2 id="handoff-title" class="display-h2">Switch off the lead phone yourself.</h2>
+      <p class="sec-sub">
+        Follow one orange route line from Phone A to Phone B. Try saving, editing, and turning Phone A off — this runs locally in your browser and never touches Bluetooth, battery sensors, or AWS.
+      </p>
+    </div>
+
+    <div class="demo-board" id="receipt-demo" data-state="start">
+      <div class="phones-row">
+        <!-- Phone A (Creator) -->
+        <article class="sim-phone" id="sim-a" aria-label="Phone A creator state">
+          <header class="sim-top">
+            <span class="sim-role">Phone A · Creator</span>
+            <span class="sim-rev tabular" id="sim-a-rev">rev 2</span>
+          </header>
+          <div class="sim-screen">
+            <div class="sim-point" id="sim-a-point">North Gate</div>
+            <div class="sim-extra" id="sim-a-extra">Base checkpoints only</div>
+            <div class="sim-status badge-pending" id="sim-a-status">Local edit only — awaiting receipt</div>
+            <div class="sim-dark-veil" id="sim-a-veil" aria-hidden="true">
+              <span>Phone A powered off</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Route & receipt connector -->
+        <div class="sim-bridge" aria-hidden="true">
+          <svg viewBox="0 0 220 72" width="220" height="72" class="bridge-svg">
+            <path class="rail-fwd" d="M 8 24 Q 110 2 212 24" />
+            <path class="rail-ret" d="M 212 48 Q 110 70 8 48" />
+            <path class="pulse-fwd" id="path-fwd" d="M 8 24 Q 110 2 212 24" />
+            <path class="pulse-ret" id="path-ret" d="M 212 48 Q 110 70 8 48" />
+          </svg>
+          <div class="bridge-cap" id="bridge-cap">Not yet shared</div>
+        </div>
+
+        <!-- Phone B (Companion) -->
+        <article class="sim-phone sim-phone-b" id="sim-b" aria-label="Phone B companion state">
+          <header class="sim-top">
+            <span class="sim-role">Phone B · Companion</span>
+            <span class="sim-rev tabular" id="sim-b-rev">rev 1</span>
+          </header>
+          <div class="sim-screen">
+            <div class="sim-point" id="sim-b-point">Pine Fork</div>
+            <div class="sim-extra" id="sim-b-extra">Earlier confirmed meeting point</div>
+            <div class="sim-status badge-pending" id="sim-b-status">Outdated copy (rev 1)</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="demo-outcome" id="demo-outcome" role="status" aria-live="polite">
+        A local edit changes only Phone A’s copy. Share revision 2 to see when the receipt proves Phone B saved it.
+      </div>
+
+      <div class="demo-controls">
+        <button type="button" class="btn btn-primary" id="btn-share">Share revision 2</button>
+        <button type="button" class="btn btn-light" id="btn-edit" hidden>Add a checkpoint</button>
+        <button type="button" class="btn btn-light" id="btn-poweroff" hidden>Switch off phone A</button>
+        <button type="button" class="btn btn-primary" id="btn-inspect" hidden>Open saved route</button>
+        <button type="button" class="btn btn-light" id="btn-replay">Replay</button>
+      </div>
+
+      <div class="saved-drawer" id="saved-drawer" hidden>
+        <h3 class="drawer-title">Phone B’s offline SQLite copy</h3>
+        <dl class="drawer-grid tabular">
+          <div><dt>Meeting point</dt><dd id="drw-point">North Gate</dd></div>
+          <div><dt>Saved revision</dt><dd id="drw-rev">rev 2</dd></div>
+          <div><dt>Signed receipt</dt><dd id="drw-rcpt">Matches rev 2</dd></div>
+          <div><dt>Missing edit</dt><dd id="drw-miss">Stone Bridge (added later on rev 3)</dd></div>
+        </dl>
+      </div>
+
+      <noscript>
+        <p class="noscript-note">
+          <strong>Without scripts:</strong> Phone A edits North Gate (rev 2). Phone B saves it offline and returns a signed receipt matching rev 2. If Phone A later adds Stone Bridge (rev 3) and shuts down before another receipt arrives, Phone B still holds North Gate rev 2 — and knows Stone Bridge is not yet confirmed.
+        </p>
+      </noscript>
+    </div>
+
+    <div class="receipt-strip">
+      <div class="receipt-art">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="/motion/receipt-still.webp" />
+          <img
+            data-motion-webp="/motion/receipt.webp"
+            data-motion-still="/motion/receipt-still.webp"
+            src="/motion/receipt-still.webp"
+            width="640"
+            height="260"
+            alt="Animated receipt diagram showing Phone A sending North Gate rev 2 and Phone B returning a green signed ECDSA receipt."
+            loading="lazy"
+          />
+        </picture>
+      </div>
+      <div class="receipt-copy">
+        <h3>Why a receipt matters</h3>
+        <p>Plain Bluetooth only says “Sent”. LASTPULSE writes to SQLite on Phone B <strong>first</strong>, then signs a receipt tied to the exact revision hash — so Phone A never displays green until the save is durable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const board = document.getElementById('receipt-demo');
+  const aRev = document.getElementById('sim-a-rev');
+  const aPoint = document.getElementById('sim-a-point');
+  const aExtra = document.getElementById('sim-a-extra');
+  const aStatus = document.getElementById('sim-a-status');
+  const aVeil = document.getElementById('sim-a-veil');
+  const bRev = document.getElementById('sim-b-rev');
+  const bPoint = document.getElementById('sim-b-point');
+  const bExtra = document.getElementById('sim-b-extra');
+  const bStatus = document.getElementById('sim-b-status');
+  const bridgeCap = document.getElementById('bridge-cap');
+  const outcome = document.getElementById('demo-outcome');
+  const btnShare = document.getElementById('btn-share') as HTMLButtonElement | null;
+  const btnEdit = document.getElementById('btn-edit') as HTMLButtonElement | null;
+  const btnOff = document.getElementById('btn-poweroff') as HTMLButtonElement | null;
+  const btnInspect = document.getElementById('btn-inspect') as HTMLButtonElement | null;
+  const btnReplay = document.getElementById('btn-replay') as HTMLButtonElement | null;
+  const drawer = document.getElementById('saved-drawer');
+  const drwMiss = document.getElementById('drw-miss');
+  const pathFwd = document.getElementById('path-fwd');
+  const pathRet = document.getElementById('path-ret');
+
+  let timers: number[] = [];
+  let state = 'start'; // start | saved | edited | off | inspected
+  let hadEditBeforeOff = false;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clearTimers() {
+    timers.forEach((t) => window.clearTimeout(t));
+    timers = [];
+  }
+
+  function render() {
+    if (!board || !aRev || !aPoint || !aExtra || !aStatus || !aVeil || !bRev || !bPoint || !bExtra || !bStatus || !bridgeCap || !outcome || !btnShare || !btnEdit || !btnOff || !btnInspect || !drawer || !drwMiss || !pathFwd || !pathRet) return;
+    board.dataset.state = state;
+    btnShare.hidden = state !== 'start';
+    btnEdit.hidden = state !== 'saved';
+    btnOff.hidden = state !== 'saved' && state !== 'edited';
+    btnInspect.hidden = state !== 'off';
+    drawer.hidden = state !== 'inspected';
+    aVeil.classList.toggle('is-dark', state === 'off' || state === 'inspected');
+
+    if (state === 'start') {
+      aRev.textContent = 'rev 2';
+      aPoint.textContent = 'North Gate';
+      aExtra.textContent = 'Base checkpoints only';
+      aStatus.textContent = 'Local edit only — awaiting receipt';
+      aStatus.className = 'sim-status badge-pending';
+      bRev.textContent = 'rev 1';
+      bPoint.textContent = 'Pine Fork';
+      bExtra.textContent = 'Earlier confirmed meeting point';
+      bStatus.textContent = 'Outdated copy (rev 1)';
+      bStatus.className = 'sim-status badge-pending';
+      bridgeCap.textContent = 'Not yet shared';
+      outcome.textContent = 'A local edit changes only Phone A’s copy. Share revision 2 to see when the receipt proves Phone B saved it.';
+      pathFwd.classList.remove('active');
+      pathRet.classList.remove('active');
+    } else if (state === 'saved') {
+      aRev.textContent = 'rev 2';
+      aPoint.textContent = 'North Gate';
+      aExtra.textContent = 'Base checkpoints only';
+      aStatus.textContent = '1 verified peer copy (rev 2)';
+      aStatus.className = 'sim-status badge-verified';
+      bRev.textContent = 'rev 2';
+      bPoint.textContent = 'North Gate';
+      bExtra.textContent = 'Saved offline in SQLite';
+      bStatus.textContent = 'Signed receipt returned (rev 2)';
+      bStatus.className = 'sim-status badge-verified';
+      bridgeCap.textContent = 'Receipt confirmed · rev 2';
+      outcome.textContent = 'Only after Phone B committed revision 2 and signed a receipt did Phone A turn green. Add a checkpoint or switch Phone A off.';
+      pathFwd.classList.add('active');
+      pathRet.classList.add('active');
+    } else if (state === 'edited') {
+      aRev.textContent = 'rev 3';
+      aPoint.textContent = 'North Gate';
+      aExtra.textContent = '+ Stone Bridge (unsynced)';
+      aStatus.textContent = 'rev 3 awaiting receipt · rev 2 confirmed';
+      aStatus.className = 'sim-status badge-pending';
+      bRev.textContent = 'rev 2';
+      bPoint.textContent = 'North Gate';
+      bExtra.textContent = 'Saved offline in SQLite';
+      bStatus.textContent = 'Still holds confirmed rev 2';
+      bStatus.className = 'sim-status badge-verified';
+      bridgeCap.textContent = 'rev 3 not yet confirmed';
+      outcome.textContent = 'Stone Bridge exists only on Phone A (rev 3). Phone A keeps the earlier rev 2 receipt until a new rev 3 receipt arrives.';
+      pathFwd.classList.add('active');
+      pathRet.classList.remove('active');
+    } else if (state === 'off' || state === 'inspected') {
+      bRev.textContent = 'rev 2';
+      bPoint.textContent = 'North Gate';
+      bStatus.textContent = 'Readable offline (rev 2)';
+      bStatus.className = 'sim-status badge-verified';
+      bridgeCap.textContent = 'Phone A offline';
+      outcome.textContent = hadEditBeforeOff
+        ? 'B still has North Gate, revision 2. Stone Bridge was added later on rev 3 without a receipt.'
+        : 'B still has North Gate, revision 2 saved offline even after Phone A shut down.';
+      drwMiss.textContent = hadEditBeforeOff ? 'Stone Bridge (added later on rev 3)' : 'None — rev 2 was the latest revision';
+    }
+  }
+
+  btnShare?.addEventListener('click', () => {
+    if (state !== 'start') return;
+    clearTimers();
+    if (reduced) {
+      state = 'saved';
+      render();
+      return;
+    }
+    btnShare.disabled = true;
+    pathFwd?.classList.add('active');
+    if (bridgeCap) bridgeCap.textContent = 'Saving to SQLite on B...';
+    if (outcome) outcome.textContent = 'Sending encrypted revision 2 to Phone B...';
+    timers.push(window.setTimeout(() => {
+      pathRet?.classList.add('active');
+      if (bridgeCap) bridgeCap.textContent = 'Returning signed receipt...';
+      if (bRev) bRev.textContent = 'rev 2';
+      if (bPoint) bPoint.textContent = 'North Gate';
+      timers.push(window.setTimeout(() => {
+        btnShare.disabled = false;
+        state = 'saved';
+        render();
+      }, 420));
+    }, 450));
+  });
+
+  btnEdit?.addEventListener('click', () => {
+    if (state !== 'saved') return;
+    hadEditBeforeOff = true;
+    state = 'edited';
+    render();
+  });
+
+  btnOff?.addEventListener('click', () => {
+    if (state !== 'saved' && state !== 'edited') return;
+    hadEditBeforeOff = state === 'edited';
+    state = 'off';
+    render();
+  });
+
+  btnInspect?.addEventListener('click', () => {
+    if (state !== 'off') return;
+    state = 'inspected';
+    render();
+  });
+
+  btnReplay?.addEventListener('click', () => {
+    clearTimers();
+    if (btnShare) btnShare.disabled = false;
+    hadEditBeforeOff = false;
+    state = 'start';
+    render();
+  });
+</script>
+
+<style>
+  .handoff-sec {
+    padding: 72px 0;
+  }
+  .sec-head {
+    max-width: 720px;
+    margin-bottom: 34px;
+  }
+  .sec-sub {
+    margin: 14px 0 0;
+    color: var(--muted-light);
+    font-size: 1.08rem;
+  }
+  .demo-board {
+    background: var(--snow-surface);
+    border: 1px solid var(--snow-line);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 18px 40px rgba(13, 27, 42, 0.08);
+  }
+  .phones-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  .sim-phone {
+    border-radius: 18px;
+    background: var(--navy);
+    color: var(--paper);
+    border: 2px solid #243b55;
+    overflow: hidden;
+  }
+  .sim-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #0d1c2e;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.14);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .sim-rev {
+    color: var(--ice);
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(125, 211, 252, 0.14);
+  }
+  .sim-screen {
+    position: relative;
+    padding: 22px 18px 20px;
+    min-height: 152px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+  }
+  .sim-point {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .sim-extra {
+    font-size: 0.94rem;
+    color: var(--muted-dark);
+  }
+  .sim-status {
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+  .sim-dark-veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 9, 16, 0.92);
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease-out;
+  }
+  .sim-dark-veil.is-dark {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sim-dark-veil {
+      transition: none;
+    }
+  }
+  .sim-bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .bridge-svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .rail-fwd,
+  .rail-ret {
+    fill: none;
+    stroke: #cbd5e1;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 5;
+  }
+  .pulse-fwd,
+  .pulse-ret {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    transition: stroke-dashoffset 450ms ease-out;
+  }
+  .pulse-fwd {
+    stroke: var(--orange);
+  }
+  .pulse-ret {
+    stroke: var(--verified);
+  }
+  .pulse-fwd.active,
+  .pulse-ret.active {
+    stroke-dashoffset: 0;
+  }
+  .bridge-cap {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted-light);
+    text-align: center;
+  }
+  .demo-outcome {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f0f6fc;
+    border-left: 4px solid var(--orange);
+    font-weight: 600;
+    color: var(--ink-light);
+  }
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .saved-drawer {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1.5px solid var(--verified-dark);
+    background: #f0fdf4;
+  }
+  .drawer-title {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    color: #052e16;
+  }
+  .drawer-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .drawer-grid dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #166534;
+  }
+  .drawer-grid dd {
+    margin: 2px 0 0;
+    font-weight: 700;
+    color: #052e16;
+  }
+  .noscript-note {
+    margin-top: 14px;
+    font-size: 0.94rem;
+    color: var(--muted-light);
+  }
+  .receipt-strip {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .receipt-art img {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .receipt-copy h3 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    margin: 0 0 8px;
+    color: var(--ink-light);
+  }
+  .receipt-copy p {
+    margin: 0;
+    color: var(--muted-light);
+  }
+  @media (min-width: 860px) {
+    .phones-row {
+      grid-template-columns: 1fr 220px 1fr;
+    }
+    .receipt-strip {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+</style>

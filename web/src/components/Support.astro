@@ -1,0 +1,138 @@
+---
+import { FAQS, SITE } from '../data/site';
+---
+<section id="help" class="section-dark help-sec" aria-labelledby="help-title">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" style="color: #7dd3fc;">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>Troubleshooting &amp; honest limits</span>
+      </div>
+      <h2 id="help-title" class="display-h2">Common questions before you head out.</h2>
+    </div>
+
+    <div class="faq-list">
+      {FAQS.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="f-brand">{SITE.appName} <span>{SITE.teamCredit}</span></div>
+      <p class="f-note">
+        <strong>Sahil</strong> built the Android client, offline Nearby replication, cryptography, cold-stress scoring, and shared contracts. <strong>Yash</strong> built and deployed the AWS backend (<span class="mono">ap-south-1</span>) and production Cognito sign-in.
+      </p>
+      <p class="f-limit">
+        Not certified rescue gear or an SOS transmitter. Carry independent maps and emergency equipment. Missions expire after 1–7 days; deleting locally cannot erase copies already stored on companions’ phones.
+      </p>
+    </div>
+
+    <nav class="f-links" aria-label="Project and policy links">
+      <a href={SITE.releasesUrl} target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+      <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">Source code</a>
+      <a href={SITE.privacyUrl} target="_blank" rel="noopener noreferrer">Privacy notice</a>
+      <a href={SITE.securityUrl} target="_blank" rel="noopener noreferrer">Security policy</a>
+      <a href={SITE.devicesUrl} target="_blank" rel="noopener noreferrer">Supported devices</a>
+      <a href={SITE.twoPhoneGuideUrl} target="_blank" rel="noopener noreferrer">Two-phone test guide</a>
+      <a href={SITE.licenseUrl} target="_blank" rel="noopener noreferrer">MIT License</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .help-sec {
+    padding: 72px 0;
+  }
+  .sec-head {
+    margin-bottom: 28px;
+  }
+  .faq-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .faq-item {
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line-dark);
+  }
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--paper);
+    font-size: 1.04rem;
+    min-height: 32px;
+  }
+  .faq-item p {
+    margin: 10px 0 0;
+    color: var(--muted-dark);
+    font-size: 0.96rem;
+  }
+  .site-footer {
+    background: var(--navy-deep);
+    border-top: 1px solid var(--line-dark);
+    padding: 44px 0 56px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .f-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.7rem;
+    letter-spacing: 0.08em;
+  }
+  .f-brand span {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted-dark);
+    margin-left: 8px;
+  }
+  .f-note {
+    margin: 10px 0;
+    color: #c6d9ea;
+    max-width: 640px;
+    font-size: 0.95rem;
+  }
+  .f-limit {
+    margin: 0;
+    color: var(--muted-dark);
+    max-width: 640px;
+    font-size: 0.88rem;
+  }
+  .f-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .f-links a {
+    color: var(--ice);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.96rem;
+  }
+  .f-links a:hover {
+    text-decoration: underline;
+  }
+  @media (min-width: 860px) {
+    .faq-list {
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .footer-grid {
+      grid-template-columns: 1.35fr 0.65fr;
+    }
+  }
+</style>

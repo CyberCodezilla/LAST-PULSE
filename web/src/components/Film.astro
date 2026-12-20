@@ -1,0 +1,217 @@
+---
+import { SITE } from '../data/site';
+
+const hasYoutube = Boolean(SITE.film.youtubeId);
+const hasWatchUrl = Boolean(SITE.film.watchUrl);
+---
+<section id="demo" class="section-dark film-sec" aria-labelledby="film-title">
+  <div class="container film-grid">
+    <div class="film-copy">
+      <div class="kicker" style="color: #7dd3fc;">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        <span>Recorded on two real Android 12 phones · {SITE.film.durationLabel}</span>
+      </div>
+      <h2 id="film-title" class="display-h2">See the real offline transfer and live AWS recovery.</h2>
+      <p class="film-lead">
+        Zero internet for Nearby pairing and Phone A shutdown survival, followed by live zero-knowledge upload, read-only restore, and signed deletion on AWS <span class="mono">ap-south-1</span>.
+      </p>
+      <p class="film-note">No video bytes load until you choose Play.</p>
+      {hasWatchUrl && (
+        <a class="btn btn-ghost" href={SITE.film.watchUrl} target="_blank" rel="noopener noreferrer">
+          Open on YouTube
+        </a>
+      )}
+    </div>
+
+    <div class="film-player-box" id="film-box" data-youtube-id={SITE.film.youtubeId}>
+      <img
+        src={SITE.film.posterSrc}
+        width="1280"
+        height="720"
+        alt={SITE.film.title}
+        class="film-poster"
+        loading="lazy"
+      />
+      {hasYoutube ? (
+        <button type="button" class="play-btn" id="film-play" aria-label={`Play ${SITE.film.title} (${SITE.film.durationLabel})`}>
+          <span class="play-circle" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+          </span>
+          <span class="play-meta">Play demo · {SITE.film.durationLabel}</span>
+        </button>
+      ) : (
+        <div class="film-pending-badge">
+          YouTube link pending confirmation — poster shows actual shutdown capture ({SITE.film.durationLabel})
+        </div>
+      )}
+      <button type="button" class="film-close" id="film-close" hidden aria-label="Close video player">Close player</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <details class="transcript-box">
+      <summary>Read chapter summary &amp; transcript outline</summary>
+      <p>{SITE.film.transcriptSummary}</p>
+    </details>
+  </div>
+</section>
+
+<script>
+  const box = document.getElementById('film-box');
+  const playBtn = document.getElementById('film-play');
+  const closeBtn = document.getElementById('film-close');
+  const ytId = box?.dataset.youtubeId || '';
+
+  if (box && playBtn && closeBtn && /^[A-Za-z0-9_-]{11}$/.test(ytId)) {
+    let iframe: HTMLIFrameElement | null = null;
+    playBtn.addEventListener('click', () => {
+      iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
+      iframe.title = 'LASTPULSE v1.2 demo video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'film-iframe';
+      box.appendChild(iframe);
+      playBtn.hidden = true;
+      closeBtn.hidden = false;
+      closeBtn.focus();
+    });
+    closeBtn.addEventListener('click', () => {
+      iframe?.remove();
+      iframe = null;
+      closeBtn.hidden = true;
+      playBtn.hidden = false;
+      playBtn.focus();
+    });
+  }
+</script>
+
+<style>
+  .film-sec {
+    padding: 72px 0;
+    border-top: 1px solid var(--line-dark);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .film-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .film-lead {
+    margin: 16px 0 12px;
+    color: #cfe3f4;
+  }
+  .film-note {
+    margin: 0 0 20px;
+    font-size: 0.92rem;
+    color: var(--muted-dark);
+  }
+  .film-player-box {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1.5px solid rgba(125, 211, 252, 0.28);
+    background: #040912;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+  }
+  .film-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .play-btn {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(8, 18, 30, 0.34);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: background-color 150ms ease;
+  }
+  .play-btn:hover {
+    background: rgba(8, 18, 30, 0.18);
+  }
+  .play-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--orange-ink);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 12px 32px rgba(255, 118, 46, 0.45);
+  }
+  .play-meta {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(8, 18, 30, 0.85);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .film-pending-badge {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(8, 18, 30, 0.88);
+    border: 1px solid rgba(255, 118, 46, 0.45);
+    color: #ffd7bf;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .film-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .film-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line-dark);
+    background: rgba(8, 18, 30, 0.92);
+    color: var(--paper);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .transcript-box {
+    margin-top: 24px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line-dark);
+    color: var(--muted-dark);
+    font-size: 0.94rem;
+  }
+  .transcript-box summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ice);
+  }
+  .transcript-box p {
+    margin: 10px 0 0;
+  }
+  @media (min-width: 900px) {
+    .film-grid {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 44px;
+    }
+  }
+</style>

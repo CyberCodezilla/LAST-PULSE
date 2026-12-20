@@ -4,7 +4,7 @@
 
 LASTPULSE lets two nearby Android phones share a winter route offline and confirm which revision reached the other phone.
 
-[Watch](docs/media/north-gate.gif) · [Try](#try-lastpulse) · [Evidence](#evidence)
+[Watch demo (3:06)](https://youtu.be/ZcpOQkgkR0E) · [Download APK](https://lastpulse-frostrelay.vercel.app) · [Release v1.2.0](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Evidence](#evidence)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/north-gate-still.webp">
@@ -103,9 +103,31 @@ A replacement phone can sign into the creator account, fetch eligible unexpired 
 
 If the creator never uploaded a snapshot, a new installation has nothing to restore. A companion can still open the revision it previously saved offline.
 
-## Try LASTPULSE
+## Download and install
 
-Use Java 21, Android SDK Platform 36 and platform-tools. To try Nearby, use two [Android 10 or newer phones](docs/supported-devices.md) with Google Play services, Wi-Fi and Bluetooth. Run this from the repository root in PowerShell.
+**[Open the LASTPULSE launch page](https://lastpulse-frostrelay.vercel.app)** · [Direct APK (`v1.2.0`, 4.3 MB)](https://github.com/CyberCodezilla/LAST-PULSE/releases/download/v1.2.0/LASTPULSE-v1.2.0-release.apk) · [Release notes & SHA-256](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Demo video (3:06)](https://youtu.be/ZcpOQkgkR0E)
+
+<a href="https://lastpulse-frostrelay.vercel.app">
+  <img src="docs/media/site/landing-desktop.webp" width="800" alt="LASTPULSE by FrostRelay landing page with live Download APK action and real Android Route Card capture inside a dimensional phone frame.">
+</a>
+
+Install the same `v1.2.0` edition on two [Android 10 or newer phones](docs/supported-devices.md) with Google Play services, Wi-Fi and Bluetooth. Open the downloaded APK from **Files → Downloads**, review Android's installation prompt (keep Play Protect enabled), and compare the pairing codes aloud in person.
+
+<details>
+<summary>Preview the two-phone field guide and interactive handoff</summary>
+
+<img src="docs/media/site/first-mission.webp" width="800" alt="Two-phone field guide showing creator and companion steps with real sanitized Android screenshots.">
+
+<p>
+  <img src="docs/media/site/install-android.webp" width="390" alt="Mobile install steps for Android 10 and newer.">
+  <img src="docs/media/site/verified-copy.webp" width="390" alt="Mobile interactive handoff showing confirmed revision 2 on Phone B.">
+</p>
+
+</details>
+
+### Build from source (developers)
+
+Use Java 21, Android SDK Platform 36 and platform-tools. Run this from the repository root in PowerShell.
 
 ```powershell
 Push-Location android
@@ -113,7 +135,7 @@ Push-Location android
 Pop-Location
 ```
 
-Follow the [two-phone guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md) to install the demo APK on both phones. Disconnect internet access, keep both radios on and compare the pairing codes in person. Change a fictional meeting point on A. Check the revision number on A’s receipt against the copy on B. The demo uses a local cloud simulator.
+Follow the [two-phone guide](docs/testing/PHYSICAL_TWO_PHONE_TEST.md) to install on both phones. Disconnect internet access, keep both radios on and compare the pairing codes in person. Change a fictional meeting point on A. Check the revision number on A’s receipt against the copy on B. The demo flavor uses a local cloud simulator.
 
 ## Evidence
 
@@ -122,7 +144,9 @@ On 18 December 2026, [mobile and contract checks](https://github.com/CyberCodezi
 | Check | Recorded outcome |
 | --- | --- |
 | Synthetic replay | 17 Dec 2026 · [Five cases passed](docs/evidence/experiments.csv). |
-| Physical phones | 19 Dec 2026 · Pairing and shutdown [await a two-phone test](docs/evidence/manual-tests.json). |
+| Demo video & physical run | 20 Dec 2026 · Recorded on two Android 12 phones (offline Airplane Mode transfer, Phone A shutdown survival, live AWS `ap-south-1` upload, read-only restore, and signed deletion): [Watch on YouTube (3:06)](https://youtu.be/ZcpOQkgkR0E). |
+| Physical test ledger | [`docs/evidence/manual-tests.json`](docs/evidence/manual-tests.json) retains its pre-release checklist until the full formal matrix is updated per device. |
+| Release binary | 20 Dec 2026 · [`v1.2.0`](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) signed with FrostRelay RSA-4096 release key (v3 verified, anonymous download SHA-256 matched). |
 | Database integration | 18 Dec 2026 · [PR #2](https://github.com/CyberCodezilla/LAST-PULSE/pull/2) reports one [live DynamoDB test](backend/test/live/dynamodb_live.test.ts) passed, including duplicate handling and cleanup. |
 | Authenticated recovery | 19 Dec 2026 · The [AWS deployment report](docs/STATUS.md) records a health check (200) and a request without sign-in (401). [Signed-in Android restore](https://github.com/CyberCodezilla/LAST-PULSE/pull/2) remains unverified. |
 

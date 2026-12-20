@@ -1,0 +1,27 @@
+{
+  "name": "lastpulse-frostrelay-web",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check && node scripts/validate-site.mjs",
+    "build": "node scripts/validate-site.mjs && astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "validate:dist": "node scripts/validate-site.mjs --dist"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.2.5",
+    "@fontsource/source-sans-3": "^5.2.5",
+    "astro": "^5.14.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,215 @@
+---
+import { MISSION_STEPS } from '../data/site';
+---
+<section id="guide" class="section-snow guide-sec" aria-labelledby="guide-title">
+  <div class="container">
+    <div class="guide-head">
+      <div>
+        <div class="kicker" style="color: #0f4c81;">
+          <span class="kicker-dot" aria-hidden="true"></span>
+          <span>Two-phone field guide · actual Android captures</span>
+        </div>
+        <h2 id="guide-title" class="display-h2">What you tap on both phones.</h2>
+        <p class="sec-sub">
+          Button labels match the current LASTPULSE build. Live pairing digits are covered for privacy; compare them aloud in person.
+        </p>
+      </div>
+
+      <div class="role-switch" role="group" aria-label="Highlight phone role">
+        <button type="button" class="role-btn is-active" data-role="both" aria-pressed="true">Both phones</button>
+        <button type="button" class="role-btn" data-role="creator" aria-pressed="false">I’m creating</button>
+        <button type="button" class="role-btn" data-role="companion" aria-pressed="false">I’m joining</button>
+      </div>
+    </div>
+
+    <div class="guide-list" id="guide-list" data-active-role="both">
+      {MISSION_STEPS.map((s) => (
+        <article class="g-row">
+          <div class="g-shot">
+            <img src={s.screen} width="540" height="1204" alt={s.alt} loading="lazy" />
+          </div>
+          <div class="g-body">
+            <div class="g-meta">
+              <span class="g-num tabular">Step {s.step}</span>
+              <h3 class="g-moment">{s.moment}</h3>
+            </div>
+            <div class="g-roles">
+              <div class="role-block role-a">
+                <div class="role-tag">Phone A · Creator</div>
+                <p>{s.creator}</p>
+              </div>
+              <div class="role-block role-b">
+                <div class="role-tag">Phone B · Companion</div>
+                <p>{s.companion}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const list = document.getElementById('guide-list');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.role-btn');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const role = btn.dataset.role || 'both';
+      if (list) list.dataset.activeRole = role;
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  });
+</script>
+
+<style>
+  .guide-sec {
+    padding: 0 0 80px;
+  }
+  .guide-head {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--snow-line);
+  }
+  .sec-sub {
+    margin: 12px 0 0;
+    color: var(--muted-light);
+    max-width: 640px;
+  }
+  .role-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-self: flex-start;
+  }
+  .role-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--snow-line);
+    background: var(--snow-surface);
+    color: var(--ink-light);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+  .role-btn.is-active {
+    background: var(--navy);
+    color: var(--paper);
+    border-color: var(--navy);
+  }
+  .guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .g-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+    background: var(--snow-surface);
+    border: 1px solid var(--snow-line);
+    border-radius: 20px;
+    align-items: center;
+  }
+  .g-shot {
+    max-width: 196px;
+    margin-inline: auto;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid #0d1c2e;
+    background: #08121e;
+    box-shadow: 0 14px 28px rgba(8, 18, 30, 0.16);
+  }
+  .g-shot img {
+    width: 100%;
+    height: auto;
+  }
+  .g-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .g-num {
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9a3412;
+  }
+  .g-moment {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--ink-light);
+  }
+  .g-roles {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .role-block {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--snow-line);
+    background: #f5f9fd;
+    transition: opacity 150ms ease, border-color 150ms ease;
+  }
+  .role-tag {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .role-a .role-tag {
+    color: #b44b16;
+  }
+  .role-b .role-tag {
+    color: #0369a1;
+  }
+  .role-block p {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--ink-light);
+  }
+  .guide-list[data-active-role='creator'] .role-b,
+  .guide-list[data-active-role='companion'] .role-a {
+    opacity: 0.42;
+  }
+  .guide-list[data-active-role='creator'] .role-a {
+    border-color: var(--orange);
+    background: #fff7ed;
+  }
+  .guide-list[data-active-role='companion'] .role-b {
+    border-color: #0284c7;
+    background: #f0f9ff;
+  }
+  @media (min-width: 820px) {
+    .guide-head {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .g-row {
+      grid-template-columns: 168px 1fr;
+      gap: 28px;
+      padding: 24px;
+    }
+    .g-roles {
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+  }
+</style>

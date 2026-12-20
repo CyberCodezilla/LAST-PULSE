@@ -45,3 +45,11 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Web landing page build/deploy artifacts
+web/node_modules/
+web/dist/
+web/.astro/
+web/.vercel/
+web/playwright-report/
+web/test-results/
