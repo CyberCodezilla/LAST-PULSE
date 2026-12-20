@@ -4,7 +4,7 @@
 
 LASTPULSE lets two nearby Android phones share a winter route offline and confirm which revision reached the other phone.
 
-[Watch demo (2:57)](https://youtu.be/OK9AzPCjnZY) · [Download APK](https://lastpulse-frostrelay.vercel.app) · [Release v1.2.0](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Evidence](#evidence)
+[Watch demo (2:57)](#watch-the-demo) · [Download APK](https://lastpulse-frostrelay.vercel.app) · [Release v1.2.0](https://github.com/CyberCodezilla/LAST-PULSE/releases/tag/v1.2.0) · [Evidence](#evidence)
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/north-gate-still.webp">
@@ -102,6 +102,36 @@ A replacement phone can sign into the creator account, fetch eligible unexpired 
 *Illustrated protocol · requires an eligible, unexpired uploaded snapshot · signed-in Android restore remains unverified* · [Still image](docs/media/read-only-restore-still.webp)
 
 If the creator never uploaded a snapshot, a new installation has nothing to restore. A companion can still open the revision it previously saved offline.
+
+## Watch the demo
+
+<a href="https://youtu.be/OK9AzPCjnZY">
+  <img src="docs/media/demo-player-frame.webp" width="800" alt="LASTPULSE by FrostRelay 2:57 demo video thumbnail framed inside a slim cinema player with a play button, showing a gloved hand holding a rugged phone displaying Winter Ridge and North Gate above a snowy trail. Click to watch on YouTube.">
+</a>
+
+*Live demo (2:57 · 1080p · captions) · Recorded on two Android 12 phones + live AWS `ap-south-1` · Thumbnail illustration*<br>
+**[Watch on YouTube](https://youtu.be/OK9AzPCjnZY)** · [0:54 SAS Pairing](https://youtu.be/OK9AzPCjnZY?t=54) · [1:32 Phone Dies](https://youtu.be/OK9AzPCjnZY?t=92) · [2:04 Live AWS](https://youtu.be/OK9AzPCjnZY?t=124) · [2:18 Read-Only Restore](https://youtu.be/OK9AzPCjnZY?t=138) · [2:32 Signed Delete](https://youtu.be/OK9AzPCjnZY?t=152)
+
+<details>
+<summary>Jump to any of the 13 chapters</summary>
+
+| Time | Chapter |
+| --- | --- |
+| [`0:00`](https://youtu.be/OK9AzPCjnZY?t=0) | The cold-trail problem |
+| [`0:13`](https://youtu.be/OK9AzPCjnZY?t=13) | Why plain Bluetooth and Quick Share fall short |
+| [`0:32`](https://youtu.be/OK9AzPCjnZY?t=32) | Air-gapped setup (Airplane Mode, no internet) |
+| [`0:44`](https://youtu.be/OK9AzPCjnZY?t=44) | Creating a route offline (cloud opt-in off by default) |
+| [`0:54`](https://youtu.be/OK9AzPCjnZY?t=54) | Nearby Connections pairing and 4-digit SAS verification |
+| [`1:07`](https://youtu.be/OK9AzPCjnZY?t=67) | SQLite commit first and signed ECDSA receipt |
+| [`1:21`](https://youtu.be/OK9AzPCjnZY?t=81) | Live Cold-Stress Index (battery, temperature and voltage) |
+| [`1:32`](https://youtu.be/OK9AzPCjnZY?t=92) | Survival test: Phone A dies, route survives offline |
+| [`1:46`](https://youtu.be/OK9AzPCjnZY?t=106) | Optional zero-knowledge AWS architecture |
+| [`2:04`](https://youtu.be/OK9AzPCjnZY?t=124) | Live AWS upload (`ap-south-1`, Cognito PKCE) |
+| [`2:18`](https://youtu.be/OK9AzPCjnZY?t=138) | Clean-device read-only restore and restart persistence |
+| [`2:32`](https://youtu.be/OK9AzPCjnZY?t=152) | Signed deletion (`DELETING`, Gen 2) |
+| [`2:45`](https://youtu.be/OK9AzPCjnZY?t=165) | Recap and team credits |
+
+</details>
 
 ## Download and install
 
