@@ -119,6 +119,26 @@ def main():
             sha = pg.locator("#apk-sha256").inner_text().strip()
             if len(sha) != 64:
                 errors.append(f"Invalid SHA-256 length in DOM: {sha}")
+
+            # 4b. Verify click-to-load YouTube iframe fills #film-box cleanly (catches scoped-CSS clipping!)
+            pg.locator("#film-play").scroll_into_view_if_needed()
+            pg.locator("#film-play").click()
+            pg.wait_for_timeout(400)
+            yt_check = pg.evaluate("""() => {
+              const box = document.querySelector('#film-box').getBoundingClientRect();
+              const f = document.querySelector('#film-box iframe');
+              if (!f) return { ok: false, reason: 'no iframe' };
+              const fr = f.getBoundingClientRect();
+              return {
+                ok: f.src.includes('ZcpOQkgkR0E') && Math.abs(fr.y - box.y) < 3 && Math.abs(fr.width - box.width) < 3 && Math.abs(fr.height - box.height) < 3,
+                src: f.src, topDelta: fr.y - box.y, dw: fr.width - box.width, dh: fr.height - box.height
+              };
+            }""")
+            if not yt_check["ok"]:
+                errors.append(f"YouTube iframe geometry failed: {yt_check}")
+            pg.locator("#film-close").click()
+            if pg.locator("#film-box iframe").count() != 0:
+                errors.append("Close player did not remove iframe")
             ctx.close()
 
             # 5. Reduced motion check (ensures static still posters used!)
